@@ -14,7 +14,7 @@ import { PassLevelPreference } from './passLevel';
 import { OpponentStopsPreference } from './opponentStops';
 import { createTurnNotice } from './turnNotice';
 import { createTurnBuzz } from './turnBuzz';
-import { watchRowEdges } from './cardRow';
+import { syncFieldRowEdges, watchRowEdges } from './cardRow';
 import { type DiagnosticEntry } from './matchDiagnostics';
 import { fixPossessives } from './forgeText';
 import { choiceNotice, pilesNotice } from './forgeRequest';
@@ -43,6 +43,7 @@ import './optionalCosts.css';
 import './splitDestinations.css';
 import './questionBeside.css';
 import './gameplay.css';
+import './tableChrome.css';
 import './stack.css';
 import './permanentEffects.css';
 import './handSwap.css';
@@ -502,6 +503,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
       slots.slice(0, -1).forEach(slot => slot.querySelectorAll<HTMLElement>('[tabindex]').forEach(el => { el.tabIndex = -1; }));
     });
     root.querySelectorAll<HTMLElement>('.row, .hand, .exile-shelf-track, .table-seat > .field').forEach(el => { const position = scrollPositions.get(el.id); el.scrollLeft = position?.left ?? 0; el.scrollTop = position?.top ?? 0; });
+    syncFieldRowEdges(root);
     applyOpeningPresentation(root, s, currentStartingRoll(timeline.history));
     applyStartingRoll(root, s, timeline.history, timeline.matchId, motion, () => {
       const now = client?.state;

@@ -20,6 +20,7 @@ import { attachTileMenus } from './tileMenus';
 import { createFirstVisitTour } from './firstVisitTour';
 import { WELCOME_DECKS, welcomeDecks, welcomeDecksHTML } from './welcomeView';
 import { mountDeckLayout } from './deckLayout';
+import { createHomeMotion } from './homeMotion';
 import './deckFilters.css';
 import './lobby.css';
 import { prefsChanged } from '../conta/sync';
@@ -125,6 +126,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   root.innerHTML = lobbyHTML();
   const $ = finder(root);
   mountDeckLayout($('#deckLayoutControl'), $('.deck-collection'), KEYS.deckLayoutHome);
+  const motion = createHomeMotion(root);
   const roomLobby = mountRoomLobby($('#roomLobby'), {onSay: key => opts.onSay(key), onFillWithComputers: () => opts.onFillWithComputers(), onReady: on => opts.onReady(on), onLeave: () => { opts.onCancelRoom(); waitingRoom = null; refresh(); }});
   $('#netName').setAttribute('value', load(KEYS.name) ?? '');
   // O nome veio da conta (outro aparelho, ou o primeiro nome do Google): atualiza o campo, se ninguém estiver digitando.
@@ -217,6 +219,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     if (focusedOpponent !== undefined) root.querySelector<HTMLElement>(`[data-opponent-slot="${CSS.escape(focusedOpponent)}"]`)?.focus({preventScroll: true});
     if (focusId) root.querySelector<HTMLElement>(`[data-${focusAttribute}="${CSS.escape(focusId)}"]`)?.focus({preventScroll: true});
     rooms.sync();
+    motion.afterRender(youId);
   }
   /** As prateleiras de decks (os seus e os prontos) e os filtros acima delas. */
   function renderShelves() {

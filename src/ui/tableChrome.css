@@ -1,0 +1,15 @@
+/* Acabamento da mesa: a barra e as pontas das fileiras que rolam e os botões do topo. */
+/*
+ * A barra de rolagem só aparece com o mouse em cima da fileira (cheia, a mesa de Commander tinha seis linhas claras); a ponta
+ * que ainda tem cartas some suave (cardRow.ts marca .more-start/.more-end), como nas janelas de escolha.
+ */
+@media (hover: hover) and (pointer: fine) { .forge .row:hover { scrollbar-color: rgb(255 255 255 / .22) transparent; } }
+.forge .row.more-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+.forge .row.more-start { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px); mask-image: linear-gradient(to right, transparent, #000 56px); }
+.forge .row.more-start.more-end { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+/* Botões do topo: anel translúcido no lugar da borda sólida; o dourado do hover só com mouse. */
+.forge .topbar .icon-btn {
+  border-color: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .05), 0 2px 8px rgb(0 0 0 / .35);
+  transition: transform 160ms var(--ease-out-strong), color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .forge .topbar .icon-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgb(242 181 76 / .5), inset 0 1px 0 rgb(255 255 255 / .05), 0 2px 8px rgb(0 0 0 / .35); } }

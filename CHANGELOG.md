@@ -8,6 +8,24 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.262.0] - 2026-11-29
+
+### Mudou
+
+- **Tela inicial com entrada.** Na primeira vez que a tela inicial aparece, a arte do fundo se aproxima devagar, o título e o texto sobem e os decks das boas-vindas entram um depois do outro; o resto da tela só aparece. Dá para clicar em tudo enquanto isso acontece, e quem pede menos movimento no sistema vê só um esmaecer curto.
+- **Decks com contorno novo.** Os cards de deck da tela inicial trocam a borda sólida por um contorno claro por cima da arte e uma sombra mais funda. O deck escolhido ganha o mesmo anel dourado das boas-vindas, o ✓ aparece com um pequeno salto e, na barra ao lado, o nome e a arte do deck trocam com um esmaecer.
+- **Botões que afundam ao apertar.** Decks, abas, escolhas da barra, oponentes, links e os botões redondos do cabeçalho, das fileiras e de cada jogador afundam de leve ao apertar, na tela inicial e na partida. Nos decks da lista isso também passa a acontecer com o mouse, que antes ficava escondido pelo "levantar" do card.
+- **Destaque que desliza nas escolhas.** Em Formato, Jogadores, Partida e nas abas de sala da barra da tela inicial, o destaque dourado desliza até a opção escolhida em vez de pular de um botão para o outro.
+- **Artes dos decks carregando.** Enquanto a arte de um deck não chega, o card mostra um brilho de carregamento no lugar do bloco vazio, e a arte entra com um esmaecer. A que já está no aparelho aparece direto.
+- **Menus que abrem do botão.** O ⋮ dos decks, o ⋯ e a conta do cabeçalho, as Novidades, o Menu da partida e o menu do olho de cada jogador crescem do botão que os abriu, com contorno claro e sombra em camadas. O Menu da partida abre mais rápido.
+- **Fileiras da mesa mais limpas.** Na partida, as fileiras de cartas não mostram mais a barra de rolagem clara embaixo (ela aparece com o mouse em cima da fileira), a ponta que ainda tem cartas some suave e as setas para ver o resto viram botões redondos.
+- **Textos da tela inicial mais arrumados.** Títulos e descrições não deixam mais uma palavra sozinha na última linha, e a linha embaixo do cabeçalho some suave nas pontas.
+- **Mão e janelas mais ágeis.** Na mão, a carta sobe com resposta imediata ao passar o mouse e volta mais rápido; as janelas de escolha e o dado de quem começa fecham mais rápido.
+
+### Corrigido
+
+- **Botões levantados depois do toque no celular.** Tocar num deck da tela inicial não o deixa mais levantado com o ✓ apagado à mostra, e Jogar, Fim de turno e Para o combate não ficam mais levantados depois do toque; o mesmo nos botões do topo da partida e no olho de cada jogador.
+
 ## [0.261.0] - 2026-11-29
 
 ### Mudou

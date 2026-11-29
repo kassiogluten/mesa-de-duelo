@@ -66,7 +66,8 @@
 .seat-menu-btn .seat-menu-caret { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .seat-menu.open .seat-menu-btn { color: var(--gold-light); border-color: var(--gold); }
 .seat-menu.open .seat-menu-caret { transform: rotate(180deg); }
-.seat-menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; gap: 2px; min-width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--azul-0a1322, #0a1322) 97%, transparent); box-shadow: 0 10px 28px #000a; }
+.seat-menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; gap: 2px; min-width: 190px; padding: 6px; border: 1px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--azul-0a1322, #0a1322) 97%, transparent); box-shadow: var(--menu-shadow);
+  transform-origin: top right; animation: menu-pop 150ms var(--ease-out-strong); }
 .seat-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); font: 500 13px var(--body); text-align: left; white-space: nowrap; cursor: pointer; }
 .seat-menu-item svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .seat-menu-item:hover, .seat-menu-item:focus-visible { background: #ffffff0f; border-color: var(--line); outline: none; }

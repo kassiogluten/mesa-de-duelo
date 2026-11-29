@@ -1,4 +1,28 @@
 {
+  "0.262.0": {
+    "Tela inicial com entrada": [
+      { "img": "0.262.0/entrada-boas-vindas.webp", "legenda": "As boas-vindas depois da entrada: a arte do deck escolhido ao fundo, o título e os quatro decks, que chegam um depois do outro." }
+    ],
+    "Decks com contorno novo": [
+      { "img": "0.262.0/decks-contorno.webp", "legenda": "Cards de deck com o contorno claro por cima da arte; o escolhido, no meio, com o anel dourado e o ✓." }
+    ],
+    "Destaque que desliza nas escolhas": [
+      { "img": "0.262.0/destaque-desliza.webp", "legenda": "Formato na barra da tela inicial: o destaque dourado em Commander, que desliza até Outros quando ele é escolhido." }
+    ],
+    "Artes dos decks carregando": [
+      { "img": "0.262.0/artes-carregando.webp", "legenda": "Dois decks cuja arte ainda não chegou: o brilho de carregamento no lugar do bloco vazio." }
+    ],
+    "Menus que abrem do botão": [
+      { "img": "0.262.0/menu-do-deck.webp", "legenda": "O menu ⋮ de um deck, aberto do botão, com o contorno claro e a sombra em camadas." },
+      { "img": "0.262.0/menu-do-assento.webp", "legenda": "Na partida, o menu do olho de um jogador, que cresce do botão." }
+    ],
+    "Fileiras da mesa mais limpas": [
+      { "img": "0.262.0/fileiras-limpas.webp", "legenda": "O campo de uma jogadora numa mesa de Commander cheia: sem a barra clara embaixo das fileiras, a ponta com mais cartas some suave e as setas redondas." }
+    ],
+    "Textos da tela inicial mais arrumados": [
+      { "img": "0.262.0/texto-sem-orfa.webp", "legenda": "Banquete de Sangue nas boas-vindas: a descrição termina com \"ao atacar.\" junto, sem a palavra sozinha na última linha." }
+    ]
+  },
   "0.261.0": {
     "Escolher de quem ver a mesa ao assistir": [
       { "img": "0.261.0/lista-assistir.webp", "legenda": "Assistindo a uma partida de Commander: a lista com o jogador cuja mesa está à vista; ao tocar, aparecem os outros." }

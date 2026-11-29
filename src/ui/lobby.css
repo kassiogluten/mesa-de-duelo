@@ -116,8 +116,19 @@
 .shelf-actions .arena-btn { min-width: 105px; font-size: 14px; }
 .shelf-actions .ghost-btn { font-size: 14px; }
 .library-home .deck-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.library-home .deck-tile { border: 1px solid #ffffff18; background: var(--azul-101b2d, #101b2d); box-shadow: 0 6px 16px #0004, 0 1px 1px #ffffff05; border-radius: 12px; }
-.library-home .deck-tile.on { border-color: var(--gold); box-shadow: 0 0 0 1px #e7b04b80, 0 0 20px #f2b54c24, 0 8px 20px #0005; }
+/* Cards: um anel translúcido por cima da arte (::after) e sombra em camadas no lugar da borda sólida; o escolhido, anel dourado. */
+.library-home .deck-tile { border: 0; background: var(--azul-101b2d, #101b2d); box-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 12px 28px -14px rgb(0 0 0 / .7); border-radius: 12px; }
+.library-home .deck-tile:not(.new-deck-tile)::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .07); transition: box-shadow 200ms var(--ease-out-strong);
+}
+.library-home :is(.tile-check, .tile-tag) { z-index: 2; }
+@media (hover: hover) and (pointer: fine) {
+  .library-home .tile-wrap:hover .deck-tile { box-shadow: 0 2px 4px rgb(0 0 0 / .3), 0 22px 38px -16px rgb(0 0 0 / .85); }
+  .library-home .tile-wrap:hover .deck-tile:not(.new-deck-tile)::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .1); }
+}
+.library-home .deck-tile.on, .library-home .tile-wrap:hover .deck-tile.on { box-shadow: 0 0 0 4px rgb(242 181 76 / .18), 0 18px 40px -14px rgb(242 181 76 / .35); }
+.library-home .deck-tile.on::after, .library-home .tile-wrap:hover .deck-tile.on::after { box-shadow: inset 0 0 0 2px var(--gold); }
 .library-home .tile-art { aspect-ratio: 1.55; background-position: center 30%; }
 /* Cores do deck sobre a arte, no canto inferior esquerdo, num selo com o fundo desfocado. */
 .tile-cover { position: relative; display: block; overflow: hidden; }
@@ -304,4 +315,46 @@
 }
 @media (max-width: 360px) {
   .match-ready .arena-btn.big { min-width: 96px; }
+}
+
+/* Controles da barra e links: afundam de leve ao apertar. */
+.choice-segments button, .opponent-card, .link-btn, .shelf-actions > button, .setup-summary, .cf {
+  transition: transform 160ms var(--ease-out-strong), color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, box-shadow 200ms var(--ease-out-strong);
+}
+:is(.choice-segments button, .opponent-card, .link-btn, .shelf-actions > button, .setup-summary):active:not(:disabled) { transform: scale(.97); }
+.cf:active { transform: scale(.92); }
+/*
+ * Segmentos com uma fileira só: o dourado de escolhido vira uma pílula que desliza até a escolha (homeMotion.ts mede o
+ * botão e põe .has-pill com a posição; .pill-ready liga a transição depois da primeira posição, para ela não vir voando).
+ */
+.choice-segments.has-pill { position: relative; isolation: isolate; }
+.choice-segments.has-pill::before {
+  content: ''; position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: var(--pill-w, 0); border-radius: 7px;
+  transform: translateX(var(--pill-x, 0)); opacity: var(--pill-o, 0); pointer-events: none;
+  background: var(--on-bg, linear-gradient(#3b332599, #2b281f99)); box-shadow: inset 0 0 0 1px var(--on-line, #f2b54c55), 0 2px 4px #0003;
+}
+.choice-segments.has-pill.pill-ready::before { transition: transform 240ms cubic-bezier(0.77, 0, 0.175, 1), width 240ms cubic-bezier(0.77, 0, 0.175, 1), opacity 150ms ease; }
+.choice-segments.has-pill button { position: relative; z-index: 1; }
+.choice-segments.has-pill button:is([aria-pressed=true], [aria-selected=true]) { background: none; border-color: transparent; box-shadow: none; }
+/* Arte de deck que demora a chegar (homeMotion.ts): um brilho no lugar do bloco vazio, e a arte entra com fade. */
+@keyframes art-shimmer { from { background-position: 150% 0, 0 0; } to { background-position: -50% 0, 0 0; } }
+.art-pending {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .07) 50%, transparent 70%), linear-gradient(var(--azul-142138, #142138), var(--azul-142138, #142138)) !important;
+  background-size: 200% 100%, 100% 100% !important; animation: art-shimmer 1.3s linear infinite;
+}
+.art-in { animation: fade-in 320ms var(--ease-out-strong); }
+/* Trocou o deck escolhido: o nome e a arte do resumo entram com fade e um desfoque de 2px. */
+@keyframes deck-swap { from { opacity: 0; filter: blur(2px); transform: translateY(3px); } }
+.chosen-deck.swap > * { animation: deck-swap 240ms var(--ease-out-strong) both; }
+.chosen-deck.swap > .chosen-art { animation-name: fade-in; }
+/* Texto: títulos equilibrados, parágrafos sem palavra sozinha na última linha, números de largura fixa. */
+.library-home :is(.welcome h2, .replay h2, .shelf-heading h2, .personal-empty h3, .welcome-deck-name) { text-wrap: balance; }
+.library-home :is(.welcome-lede, .welcome-deck-plan, .setup-explanation, .shelf-heading p, .personal-empty p, .replay-summary) { text-wrap: pretty; }
+.shelf-heading h2 { letter-spacing: -.015em; }
+.library-home :is(.tile-meta, .chosen-deck > span, .welcome-summary) { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.choice-segments button, .opponent-card, .link-btn, .shelf-actions > button, .setup-summary, .cf):active { transform: none; }
+  .choice-segments.has-pill.pill-ready::before { transition: opacity 150ms ease; }
+  .art-pending { animation: none; }
+  .chosen-deck.swap > * { animation-name: fade-in; }
 }

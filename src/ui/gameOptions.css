@@ -1,6 +1,6 @@
 .forge .game-menu-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding-inline: 14px; }
 .game-menu-trigger svg, .game-options-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.forge .game-menu { top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)); width: min(270px, calc(100vw - 24px)); padding: 8px; gap: 3px; border-radius: 16px; box-shadow: 0 4px 8px #0003, 0 16px 40px #0005; animation: game-menu-in .475s var(--ease-settle) both; transform-origin: top left; }
+.forge .game-menu { top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)); width: min(270px, calc(100vw - 24px)); padding: 8px; gap: 3px; border-radius: 16px; border-color: transparent; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .06), 0 4px 8px #0003, 0 16px 40px #0006; animation: game-menu-in 200ms var(--ease-out-strong) both; transform-origin: top left; }
 /* O menu da partida desce do botão com mola, em vez de aparecer de uma vez. */
 /* Celular deitado: o menu nunca passa do pé da tela; o que não couber rola dentro dele. */
 .forge .game-menu { max-height: calc(100dvh - max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) - max(8px, env(safe-area-inset-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain; }

@@ -5,7 +5,7 @@
 .forge .mat::before { content: ''; position: absolute; inset: 0; background: var(--mat-textura); }
 /* Os campos não cortam nada (cada fileira rola na horizontal): cartas que sobem no ataque passam por cima da linha do meio. */
 .forge .field { min-width: 0; padding: 0 58px; gap: 0; overflow: visible; justify-content: safe center; }
-.forge .row { min-width: 0; width: 100%; flex-shrink: 0; justify-content: safe center; overflow-x: auto; overflow-y: hidden; min-height: calc(var(--ch) + 24px); padding: 12px 12px; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; scroll-padding: 20px; }
+.forge .row { min-width: 0; width: 100%; flex-shrink: 0; justify-content: safe center; overflow-x: auto; overflow-y: hidden; min-height: calc(var(--ch) + 24px); padding: 12px 12px; scrollbar-width: thin; scrollbar-color: transparent transparent; scroll-padding: 20px; }
 /*
  * A fileira rola na horizontal e por isso corta na vertical (o CSS não deixa uma direção rolar e a outra vazar). Para
  * os selos, marcas e efeitos que saem da carta caberem, o conteúdo ganha uma folga em cima e embaixo que a fileira
@@ -86,7 +86,8 @@
 @keyframes fly-wind { 0% { opacity: 0; transform: translateX(-30%); } 20% { opacity: .9; } 70% { opacity: .6; } 100% { opacity: 0; transform: translateX(var(--wind-to, 100%)); } }
 .forge .slot.has-flying > .bfc .face { translate: 0 -3px; box-shadow: 0 10px 12px -4px #0008, 0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent); }
 .forge .slot.has-flying > .bfc.actionable .face { box-shadow: 0 8px 12px #0007, 0 0 0 2px var(--glow); }
-.inspect-card { display: grid; place-items: center; position: absolute; z-index: 7; left: -7px; top: -9px; width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); color: var(--ink); cursor: zoom-in; }
+.inspect-card { display: grid; place-items: center; position: absolute; z-index: 7; left: -7px; top: -9px; width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); color: var(--ink); cursor: zoom-in; transition: opacity 120ms ease, transform 160ms var(--ease-out-strong); }
+.inspect-card:active { transform: scale(.9); }
 .inspect-card svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .forge .hand { left: 190px; right: var(--hand-right); transform: none; max-width: none; justify-content: safe center; height: clamp(144px, 23vh, 215px); overflow-x: auto; overflow-y: hidden; padding: 22px 12px 7px; align-items: flex-end; scrollbar-width: thin; }
 .hand-slot { position: relative; width: clamp(74px, 13.5vh, 126px); height: calc(clamp(74px, 13.5vh, 126px) / .716); flex: 0 0 auto; margin-left: -12px; }
@@ -108,7 +109,9 @@
 .forge .hand:not(.crowded) .hcard:focus-visible { transform: translateY(5%) scale(1.04); }
 /* Com o mouse, a carta sobe só no desenho (o que está dentro dela): a área que pega o mouse fica onde ela estava. Levantada
    por inteiro, ela cobria os terrenos e artefatos logo acima da mão e continuava com o mouse enquanto ele subia para eles. */
-.forge .hand:not(.crowded) .hcard > * { transition: translate .18s ease, rotate .18s ease, scale .18s ease; }
+/* A carta sobe com resposta imediata e volta mais rápido do que subiu (a volta não precisa ser assistida). */
+.forge .hand:not(.crowded) .hcard > * { transition: translate 120ms var(--ease-out-strong), rotate 120ms var(--ease-out-strong), scale 120ms var(--ease-out-strong); }
+.forge .hand:not(.crowded) .hcard:hover:not(:focus-visible) > * { transition-duration: 170ms; }
 .forge .hand:not(.crowded) .hcard:hover:not(:focus-visible) > * { translate: 0 calc(var(--hch) * -.29 - var(--dy, 0px)); rotate: calc(var(--rot, 0deg) * -1); }
 .forge .hand:not(.crowded) .hcard:hover:not(:focus-visible) > .face { scale: 1.04; }
 /* O desenho levantado deixa o mouse passar (o navegador o testaria na posição nova): quem pega é a carta, no lugar dela.
@@ -586,3 +589,4 @@
 .forge .hcard.pile .face { --pile-edges: -5px -6px 0 -1px var(--azul-0b1526, #0b1526), -5px -6px 0 0 #f2b54c99, -10px -12px 0 -1px var(--azul-0b1526, #0b1526), -10px -12px 0 0 #f2b54c66; box-shadow: var(--pile-edges); }
 .forge .hcard.pile.playable .face { box-shadow: 0 0 0 2px var(--glow), var(--pile-edges); }
 .forge .hcard .hand-copies { position: absolute; inset: 40px auto auto -10px; width: auto; height: auto; z-index: 3; min-width: 22px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: color-mix(in srgb, var(--azul-080c18, #080c18) 90%, transparent); border: 1px solid rgba(242, 181, 76, .7); color: var(--ink); font: 700 12px/1.3 var(--display); text-align: center; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .inspect-card:active { transform: none; } }

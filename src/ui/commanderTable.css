@@ -227,7 +227,17 @@
 @media (max-height: 500px), (max-width: 760px) { .forge .stack-panel.minimized { top: 4px; } }
 
 .seat-row { position: relative; min-width: 0; flex: 0 0 auto; }
-.seat-scroll { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 25px; height: 36px; padding: 0; border: 1px solid #bba47b90; border-radius: 6px; color: #ffe5ac; background: color-mix(in srgb, var(--azul-0a1425, #0a1425) 92.9%, transparent); font: 600 25px/1 var(--body); cursor: pointer; box-shadow: 0 2px 8px #0008; }
+/* Seta das fileiras: botão redondo de vidro com anel claro (dourado com o mouse em cima), que afunda ao apertar. */
+.seat-scroll {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; display: grid; place-items: center; width: 30px; height: 30px; padding: 0 0 2px;
+  border: 0; border-radius: 50%; color: var(--ink); font: 600 19px/1 var(--body); cursor: pointer;
+  background: color-mix(in srgb, var(--azul-0a1425, #0a1425) 72%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), inset 0 1px 0 rgb(255 255 255 / .08), 0 4px 12px rgb(0 0 0 / .5);
+  transition: transform 160ms var(--ease-out-strong), color 150ms ease, box-shadow 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .seat-scroll:hover { color: var(--gold-light); box-shadow: inset 0 0 0 1px rgb(242 181 76 / .55), inset 0 1px 0 rgb(255 255 255 / .08), 0 4px 12px rgb(0 0 0 / .5); } }
+.seat-scroll:active { transform: translateY(-50%) scale(.9); }
+@media (prefers-reduced-motion: reduce) { .seat-scroll:active { transform: translateY(-50%); } }
 .seat-scroll.back-scroll { left: 0; }
 .seat-scroll.forward-scroll { right: 0; }
 .seat-scroll:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
@@ -255,9 +265,13 @@
 /* Escolher quais oponentes ver: botões no cabeçalho de cada campo e o oponente oculto como coluna estreita. */
 .forge.multiplayer { --collapsed-seat: minmax(118px, 150px); }
 .seat-view { display: flex; gap: 4px; margin-left: auto; flex: 0 0 auto; }
-.seat-view-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; min-width: 30px; padding: 4px 6px; border: 1px solid #ffffff1f; border-radius: 8px; background: color-mix(in srgb, var(--azul-0d1626, #0d1626) 80%, transparent); color: var(--muted); font: 600 11.5px var(--body); cursor: pointer; }
+.seat-view-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; min-width: 30px; padding: 4px 6px; border: 1px solid transparent; border-radius: 8px; background: color-mix(in srgb, var(--azul-0d1626, #0d1626) 80%, transparent); color: var(--muted); font: 600 11.5px var(--body); cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 2px 8px rgb(0 0 0 / .35); transition: transform 160ms var(--ease-out-strong), color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+.seat-view-btn:active { transform: scale(.92); }
+@media (prefers-reduced-motion: reduce) { .seat-view-btn:active { transform: none; } }
 .seat-view-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.seat-view-btn:hover, .seat-view-btn[aria-pressed='true'] { color: var(--gold-light); border-color: #e7b04b80; }
+.seat-view-btn[aria-pressed='true'] { color: var(--gold-light); border-color: #e7b04b80; }
+@media (hover: hover) and (pointer: fine) { .seat-view-btn:hover { color: var(--gold-light); border-color: #e7b04b80; } }
 /* Só o ícone: o "Só este" ligado ganha o fundo dourado, já que não há mais o texto "Ver todos". */
 .seat-view-btn[aria-pressed='true'] { background: #e7b04b2e; }
 .seat-view-btn:focus-visible, .seat-show:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
