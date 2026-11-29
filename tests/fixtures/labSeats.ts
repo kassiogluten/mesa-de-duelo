@@ -1,4 +1,5 @@
 // Os dois oponentes a mais do laboratório de efeitos com 4 jogadores (?jogadores=4): Commander com o campo de cada um já cheio, para o teste de desempenho pesar como uma mesa de Commander de verdade.
+import { tokenImage } from './tokenArt';
 
 const CREATURES: [string, number, number, string, string[]][] = [
   ['Llanowar Elves', 1, 1, '{G}', []], ['Serra Angel', 4, 4, '{3}{W}{W}', ['FLYING', 'VIGILANCE']], ['Vampire Nighthawk', 2, 3, '{1}{B}{B}', ['FLYING', 'DEATHTOUCH', 'LIFELINK']],
@@ -21,7 +22,7 @@ export function extraOpponents(newId: () => number) {
       base(n, { creature: true, power: p, toughness: t, basePower: p, baseToughness: t, damage: 0, manaCost: c, typeLine: 'Creature', keywords: k, ...extra });
     const battlefield = [
       ...CREATURES.map((c, k) => creature(c, { tapped: (k + i) % 3 === 0 })),
-      ...Array.from({ length: 5 }, () => base(i ? 'Goblin' : 'Saproling', { creature: true, token: true, power: 1, toughness: 1, basePower: 1, baseToughness: 1, damage: 0, typeLine: 'Token Creature' })),
+      ...Array.from({ length: 5 }, () => base(i ? 'Goblin' : 'Saproling', { creature: true, token: true, power: 1, toughness: 1, basePower: 1, baseToughness: 1, damage: 0, typeLine: 'Token Creature', ...tokenImage(i ? 'Goblin' : 'Saproling') })),
       ...OTHERS.map(([n, extra]) => base(n, extra)),
       ...Array.from({ length: 6 }, (_, k) => base(land, { land: true, typeLine: `Basic Land — ${land}`, tapped: k < 3 })),
     ];

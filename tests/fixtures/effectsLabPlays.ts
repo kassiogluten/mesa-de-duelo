@@ -1,4 +1,6 @@
 // Jogadas simuladas do laboratório de efeitos: cada botão monta a mesa e encadeia os eventos na ordem de uma partida (turno, mágicas, combate, cemitério, valor e Commander), como o servidor mandaria.
+import { COMMANDER_PLAY_BUTTONS, createCommanderPlays } from './commanderLabPlays';
+import { tokenImage } from './tokenArt';
 
 type Side = 'me' | 'opp';
 type Ref = { card: number } | { player: number };
@@ -38,6 +40,7 @@ export const PLAY_BUTTONS: [group: string, plays: [key: string, label: string][]
   ['Cemitério e exílio', [['graveyard', 'Moer e reanimar'], ['blink', 'Blink com gatilho'], ['sacrifice', 'Sacrificar para comprar'], ['flashback', 'Conjurar do cemitério'], ['removal', 'Exilar uma ameaça']]],
   ['Momentos da partida', [['creatures', 'Criaturas com som'], ['firstBlood', 'Primeiro sangue'], ['doubleKill', 'Eliminação dupla'], ['comeback', 'Virada no fim do jogo'], ['byAThread', 'Vitória por um fio'], ['crowded', 'Campo lotado range'], ['longTurn', 'Turno longo (ampulheta)']]],
   ['Valor e Commander', [['walker', 'Planeswalker'], ['tokens', 'Fichas e marcadores'], ['commander', 'Comandante'], ['commanderStrike', 'Golpe de comandante'], ['commanderThreat', 'Comandante ameaça (18/21)'], ['commanderLethal', 'Comandante chega a 21'], ['tutor', 'Tutor'], ['gameChanger', 'Game Changer']]],
+  ['Comandantes de deck pronto', COMMANDER_PLAY_BUTTONS],
 ];
 
 export function createLabPlays(lab: LabApi) {
@@ -53,7 +56,7 @@ export function createLabPlays(lab: LabApi) {
   function stage(mine: (string | (() => any))[], theirs: (string | (() => any))[], life: [number, number] = [20, 20]) {
     const s = lab.state();
     for (const p of [me(), opp()]) { p.battlefield = []; p.graveyard = []; p.exile = []; p.pool = {}; p.counters = {}; p.preventDamage = undefined; p.commanderDamage = undefined; }
-    opp().commanders = undefined; opp().commandZone = undefined;
+    for (const p of [me(), opp()]) { p.commanders = undefined; p.commandZone = undefined; }
     me().life = life[0]; opp().life = life[1];
     // Só a jogada do Game Changer põe a mesa no Commander; as outras voltam à mesa livre.
     Object.assign(s, { stack: [], combat: [], phase: 'MAIN1', activePlayer: ME, gameOver: false, winner: undefined, config: { ...s.config, format: 'free' } });
@@ -649,7 +652,7 @@ export function createLabPlays(lab: LabApi) {
         [2200, () => {
           const stackId = lab.newId();
           for (let i = 0; i < 3; i++) {
-            const t = put('me', { ...lab.creature('Squirrel', 1, 1, ''), typeLine: 'Token Creature — Squirrel', token: true });
+            const t = put('me', { ...lab.creature('Squirrel', 1, 1, ''), typeLine: 'Token Creature — Squirrel', token: true, ...tokenImage('Squirrel') });
             lab.emit('entered', { card: structuredClone(t), sourceId: t.id, actor: ME, from: 'None', to: 'Battlefield', stackId });
           }
         }],
@@ -716,6 +719,8 @@ export function createLabPlays(lab: LabApi) {
         [1500, () => { resolve(held.tutor, held.tutorStack); lab.run({ cmd: 'extra', kind: 'search', side: 'me' }); }],
       ],
     },
+    // As jogadas de comandantes de deck pronto (commanderLabPlays.ts).
+    ...createCommanderPlays({ lab, held: () => held, stage, put, basic, cast, resolve, attack, endCombat, pay, spellCard }),
   };
 
   // Os passos da jogada em andamento (outra jogada, ou a mesma de novo, cancela o resto) e a fila do "Todas em sequência".

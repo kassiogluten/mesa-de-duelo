@@ -46,7 +46,7 @@ function fakeTable() {
 
 test('every lab play button runs and sends events or panel commands, with a note for the panel', () => {
   const keys = PLAY_BUTTONS.flatMap(([, list]) => list.map(([key]) => key));
-  assert.equal(keys.length, 43);
+  assert.equal(keys.length, 54);
   for (const key of keys) {
     const t = fakeTable();
     const note = createLabPlays(t.lab).start(key);
@@ -54,6 +54,25 @@ test('every lab play button runs and sends events or panel commands, with a note
     assert.ok(t.events.length + t.commands.length > 1, `${key}: nothing happened`);
     assert.ok(playButtons().includes(`data-play="${key}"`), `${key}: no button`);
   }
+});
+
+test('commander plays: the hand only has cards of that commander deck, and Krenko doubles the goblins each activation', () => {
+  const hands = {
+    krenkoDouble: ['Mountain', 'Goblin Warchief', 'Lightning Bolt', 'Goblin Instigator', 'Skirk Prospector', 'Shared Animosity'],
+    edgarEminence: ['Sacred Foundry', 'Swords to Plowshares', 'Sorin, Imperious Bloodlord', 'Boros Charm'],
+    atarkaStrike: ['Forest', 'Mountain', 'Dragon Tempest', 'Cultivate', 'Savage Ventmaw', 'Chaos Warp'],
+  };
+  for (const [key, names] of Object.entries(hands)) {
+    const t = fakeTable();
+    createLabPlays(t.lab).start(key);
+    // As mágicas conjuradas saem da mão (os vampiros do Edgar); o resto fica.
+    assert.deepEqual(t.players[0].hand.map(c => c.name), names, key);
+  }
+  const t = fakeTable();
+  createLabPlays(t.lab).start('krenkoDouble');
+  const goblinsEntered = t.events.filter(e => e.type === 'entered' && e.sourceName === 'Krenko, Mob Boss').length;
+  assert.equal(goblinsEntered, 1 + 2 + 4);
+  assert.ok(t.events.filter(e => e.type === 'ability-activated').every(e => e.text.startsWith('{T}: Create X')), 'Krenko ability text with the cost symbol');
 });
 
 test('ward plays: the trigger names the Bolt it answered; unpaid it counters the Bolt and holds, paid the Bolt resolves', () => {

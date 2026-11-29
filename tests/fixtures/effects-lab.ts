@@ -6,6 +6,7 @@ import { center } from '../../src/ui/motionKit';
 import { createLabPlays, playButtons } from './effectsLabPlays';
 import { markNewButtons, NEW_BUTTON_CSS } from './effectsLabNew';
 import { extraOpponents } from './labSeats';
+import { tokenImage } from './tokenArt';
 
 /*
  * Laboratório de efeitos (item 18 do roadmap): a mesa de verdade, sem a ponte, para montar o campo e disparar os
@@ -46,7 +47,7 @@ const TEMPLATES: Record<string, [string, () => Record<string, unknown>]> = {
   ramgang: ['Murchar (Boggart Ram-Gang)', () => creature('Boggart Ram-Gang', 3, 3, '{R/G}{R/G}{R/G}', ['HASTE', 'WITHER'])],
   spawn: ['Ward {2} (Aboleth Spawn)', () => ({ ...creature('Aboleth Spawn', 2, 3, '{2}{U}', ['WARD']), ward: '{2}' })],
   myr: ['Indestrutível (Darksteel Myr)', () => ({ ...creature('Darksteel Myr', 0, 1, '{3}', ['INDESTRUCTIBLE']), typeLine: 'Artifact Creature — Myr' })],
-  token: ['Ficha (Goblin)', () => ({ ...creature('Goblin', 1, 1, ''), token: true, typeLine: 'Token Creature — Goblin' })],
+  token: ['Ficha (Goblin)', () => ({ ...creature('Goblin', 1, 1, ''), token: true, typeLine: 'Token Creature — Goblin', ...tokenImage('Goblin') })],
   walker: ['Planeswalker (Jace Beleren)', () => card('Jace Beleren', { planeswalker: true, typeLine: 'Legendary Planeswalker — Jace', manaCost: '{1}{U}{U}', counters: { LOYALTY: 3 } })],
   artifact: ['Artefato (Sol Ring)', () => card('Sol Ring', { typeLine: 'Artifact', manaCost: '{1}' })],
   enchantment: ['Encantamento (Oblivion Ring)', () => card('Oblivion Ring', { typeLine: 'Enchantment', manaCost: '{2}{W}' })],
@@ -382,7 +383,7 @@ function table() {
       const kinds: [string, string][] = c.mixed ? [['Soldier', 'Token Creature — Soldier'], ['Spirit', 'Token Creature — Spirit']] : [['Soldier', 'Token Creature — Soldier']];
       for (let i = 0; i < n; i++) {
         const [name, typeLine] = kinds[i % kinds.length];
-        const token = { id: nextId++, controller: owner.id, ...card(name, { token: true, creature: true, power: 1, toughness: 1, basePower: 1, baseToughness: 1, damage: 0, sick: true, typeLine, keywords: name === 'Spirit' ? ['FLYING'] : [] }) };
+        const token = { id: nextId++, controller: owner.id, ...card(name, { token: true, creature: true, power: 1, toughness: 1, basePower: 1, baseToughness: 1, damage: 0, sick: true, typeLine, keywords: name === 'Spirit' ? ['FLYING'] : [], ...tokenImage(name) }) };
         owner.battlefield.push(token);
         emit('entered', { card: structuredClone(token), sourceId: token.id, actor: owner.id, from: null, to: 'Battlefield', stackId: resolution, sourceName: 'Raise the Alarm' });
       }
@@ -393,7 +394,7 @@ function table() {
       const owner = sideOf(c.side), resolution = nextId++;
       const names: string[] = c.kind === 'all' ? ['Treasure', 'Clue', 'Food', 'Blood'] : [c.kind];
       for (const name of names) {
-        const token = { id: nextId++, controller: owner.id, ...card(name, { token: true, typeLine: `Token Artifact — ${name}` }) };
+        const token = { id: nextId++, controller: owner.id, ...card(name, { token: true, typeLine: `Token Artifact — ${name}`, ...tokenImage(name) }) };
         owner.battlefield.push(token);
         emit('entered', { card: structuredClone(token), sourceId: token.id, actor: owner.id, from: null, to: 'Battlefield', stackId: resolution, sourceName: 'Lab' });
       }
