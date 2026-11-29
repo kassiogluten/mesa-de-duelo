@@ -4,7 +4,8 @@ import type { PresentationEvent } from './presentationTimeline';
 /** O dano de um mesmo comandante que elimina, de quanto em diante o contador pulsa vermelho e de quanto em diante ele treme. */
 export const COMMANDER_LIMIT = 21, COMMANDER_NEAR = 15, COMMANDER_CRITICAL = 18;
 /** A classe do contador pelo maior dano de comandante recebido: em alerta (pulsa) ou por um golpe (treme). */
-export const commanderThreat = (highest: number) => highest >= COMMANDER_CRITICAL ? ' danger critical' : highest >= COMMANDER_NEAR ? ' danger' : '';
+/** Quem já foi eliminado não corre mais perigo: o contador fica parado (classe `out`), só com o valor. */
+export const commanderThreat = (highest: number, eliminated = false) => eliminated ? ' out' : highest >= COMMANDER_CRITICAL ? ' danger critical' : highest >= COMMANDER_NEAR ? ' danger' : '';
 /** O dano de comandante que o jogador recebeu, como o contador guarda (`data-commander-damage="12:5,40:13"`). */
 export function countsOf(el: HTMLElement | null): Map<number, number> {
   const out = new Map<number, number>();

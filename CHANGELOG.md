@@ -8,6 +8,16 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.261.0] - 2026-11-29
+
+### Mudou
+
+- **Escolher de quem ver a mesa ao assistir.** Quem assiste a uma partida escolhe de qual jogador ver a mesa numa lista, em "Assistindo. Ver a mesa de:", no lugar de um botão para cada jogador, que com quatro jogadores ou nomes longos ocupavam a caixa de ação inteira. O jogador eliminado continua na lista, marcado como eliminado.
+
+### Corrigido
+
+- **Dano de comandante parado em jogador eliminado.** O contador de dano de comandante de quem já foi eliminado continuava em alerta, com o brilho vermelho pulsando e o número tremendo, chamando a atenção para quem já saiu da partida. Agora ele fica parado, só com o valor, e continua abrindo os detalhes no toque.
+
 ## [0.260.1] - 2026-11-29
 
 ### Corrigido

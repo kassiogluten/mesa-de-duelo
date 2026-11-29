@@ -42,10 +42,14 @@ export function gameResult(s: FState) {
   };
 }
 
-/** Quem assiste: o aviso e um botão por jogador, para ver a partida da mesa de cada um. */
+/**
+ * Quem assiste: o aviso e uma lista com os jogadores, para ver a partida da mesa de cada um (a escolha vai ao servidor
+ * em tableClicks.ts). Uma lista, e não um botão por jogador: com quatro jogadores ou nomes longos, os botões ocupavam
+ * a caixa de ação inteira. O jogador eliminado continua na lista, marcado.
+ */
 export function watchBarHTML(s: FState) {
-  const seats = s.players.map(p => `<button class="arena-btn ${p.id === s.you ? 'primary' : 'secondary'}" data-ui="watch-player" data-player="${p.id}" aria-pressed="${p.id === s.you}" title="${esc(p.name)}">${esc(p.name)}</button>`).join('');
-  return `<span class="spectating-label">Assistindo. Ver a mesa de:</span><span class="watch-seats" role="group" aria-label="Ver a mesa de">${seats}</span>`;
+  const options = s.players.map(p => `<option value="${p.id}"${p.id === s.you ? ' selected' : ''}>${esc(p.name)}${p.eliminated ? ' (eliminado)' : ''}</option>`).join('');
+  return `<label class="watch-pick" for="fWatchSelect"><span class="spectating-label">Assistindo. Ver a mesa de:</span><select id="fWatchSelect" class="input-field watch-select">${options}</select></label>`;
 }
 
 export function rematchButton(s: FState) {

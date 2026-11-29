@@ -2,6 +2,12 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.261.0] - 2026-11-29
+
+### Corrigido
+
+- **Dano de comandante parado em jogador eliminado.** O contador de dano de comandante de quem já foi eliminado continuava em alerta, vermelho e pulsando, chamando a atenção para quem já saiu da partida. Agora ele fica neutro, só com o valor.
+
 ## [0.257.0] - 2026-11-26
 
 ### Novo

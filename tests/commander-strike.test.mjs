@@ -47,6 +47,9 @@ test('the counter carries the damage of each commander and goes on alert from 15
   assert.match(damageButton(p(COMMANDER_NEAR)), /class="commander-damage danger"/);
   assert.match(damageButton(p(17)), /class="commander-damage danger"/, 'pulses from 15');
   assert.match(damageButton(p(18)), /class="commander-damage danger critical"/, 'shakes from 18');
+  const out = damageButton({ ...p(22), eliminated: true });
+  assert.match(out, /class="commander-damage out"/, 'an eliminated player is no longer in danger');
+  assert.match(out, /<b>22\/21<\/b>/, 'but still shows the damage');
 });
 
 test('the frame of each step carries the commander damage of that moment', () => {

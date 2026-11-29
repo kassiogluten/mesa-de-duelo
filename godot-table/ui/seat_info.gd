@@ -168,7 +168,8 @@ static func commander_damage(p: Dictionary) -> Dictionary:
 	var highest: int = 0
 	for raw: Variant in _list(p, "commanderDamage"):
 		highest = maxi(highest, int((raw as Dictionary).get("damage", 0)))
-	var level: int = 2 if highest >= COMMANDER_CRITICAL else (1 if highest >= COMMANDER_NEAR else 0)
+	# Quem já saiu da partida não corre mais perigo: o contador fica parado, só com o valor.
+	var level: int = 0 if bool(p.get("eliminated", false)) else (2 if highest >= COMMANDER_CRITICAL else (1 if highest >= COMMANDER_NEAR else 0))
 	return {"highest": highest, "text": "Dano %d/%d" % [highest, COMMANDER_LIMIT] if highest > 0 else "", "level": level}
 
 

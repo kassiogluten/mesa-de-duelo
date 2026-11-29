@@ -1687,6 +1687,20 @@ Decidido: **não** separar as telas do app em páginas próprias. A partida, a m
 - [x] Convites (`?sala=`, `?criar-sala=1`, `src/app/startupLinks.ts`) continuam funcionando, inclusive vindos de links antigos.
 - [x] Testes de navegador do voltar (sair de Meus decks volta ao início; na partida, pergunta) e do recarregar em cada rota. `tests/app-routes.browser.mjs` (Meus decks, editor, Novidades, Laboratório, mesa livre, `/partida` sem partida) e `tests/router.test.mjs` (o roteador, inclusive a pergunta da partida, que no navegador precisa do servidor).
 
+## 156. ✅ Escolher de quem é a mesa ao assistir, numa lista
+
+Pedido em 28/11/2026, entregue em 29/11/2026 (`novidades-pendentes/espectador-e-dano-de-comandante`). Quem assiste a uma partida escolhia de qual jogador ver a mesa por um botão para cada um ("Assistindo. Ver a mesa de:", `watchBarHTML` em `src/ui/resultView.ts`); com quatro jogadores, ou nomes longos, a fileira de botões ocupava muito espaço.
+
+- [x] Trocar os botões por uma lista suspensa com os jogadores, mostrando o atual, que manda o mesmo `watch-player` ao escolher. Decidido nesse dia: a lista nativa do navegador (`<select>`, no estilo dos campos de formulário da mesa), que no celular abre o seletor do sistema; a escolha vai ao servidor pelo `change` em `tableClicks.ts`.
+- [x] Funcionar com teclado e leitor de tela e no celular deitado (a lista tem o rótulo "Assistindo. Ver a mesa de:" e o foco volta a ela depois de trocar, pelo `id`); jogador eliminado continua na lista, marcado como eliminado. A mesa no PC não tem esse seletor.
+
+## 155. ✅ Dano de comandante sem alerta em jogador eliminado
+
+Pedido em 28/11/2026, entregue em 29/11/2026 (`novidades-pendentes/espectador-e-dano-de-comandante`). O contador de dano de comandante de um jogador já eliminado continuava com o alerta de perigo (o brilho vermelho pulsando e o número tremendo de 15 e de 18 em diante).
+
+- [x] Jogador eliminado: o contador fica parado, sem `danger` nem `critical` (classe `out` em `commanderThreat`, e o `motionCommander.ts` não liga o alerta num contador `out`), mas continua mostrando o valor e abrindo os detalhes no toque.
+- [x] Conferido no duelo de Commander, no Commander com 4 (mesmo `damageButton`) e na mesa no PC, que tinha o mesmo alerta (`SeatInfo.commander_damage` devolve o nível 0 para o eliminado).
+
 ## 153. ✅ Mesa no PC: arte da capa da tela inicial sem cara de imagem esticada
 
 Pedido em 24/11/2026, entregue em 25/11/2026. A capa (`godot-table/menu/home_cover.gd`) estica o `art_crop` do Scryfall (626×457) cerca de 2,5× em 1920×1080 e 2,8× em 2560×1080, com blocos do JPEG e borrado visíveis. Agora a arte passa por um filtro de pintura e lê como a capa de um jogo.

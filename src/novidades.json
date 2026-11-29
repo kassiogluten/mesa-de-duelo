@@ -1,4 +1,13 @@
 {
+  "0.261.0": {
+    "Escolher de quem ver a mesa ao assistir": [
+      { "img": "0.261.0/lista-assistir.webp", "legenda": "Assistindo a uma partida de Commander: a lista com o jogador cuja mesa está à vista; ao tocar, aparecem os outros." }
+    ],
+    "Dano de comandante parado em jogador eliminado": [
+      { "img": "0.261.0/dano-eliminado.webp", "legenda": "Na mesa do navegador, Diego, eliminado com 22 de dano de comandante: o contador fica parado, sem o brilho vermelho." },
+      { "img": "0.261.0/dano-eliminado-pc.webp", "legenda": "Na mesa no PC, Ana, ainda na partida, com o alerta vermelho em 16/21; Bruno, eliminado, com o contador neutro em 21/21." }
+    ]
+  },
   "0.260.0": {
     "Canto arredondado da carta aberta nos detalhes": [
       { "img": "0.260.0/canto.webp", "legenda": "Uma mítica aberta nos detalhes, com o canto arredondado acompanhando a borda preta da carta." }

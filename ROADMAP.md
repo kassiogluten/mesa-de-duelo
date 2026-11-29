@@ -687,17 +687,3 @@ Pedido em 26/11/2026. Os decks prontos têm o preço em reais (LigaMagic, `price
 
 - [ ] Mostrar o preço (as cartas com o sideboard) no ladrilho e onde a mesa no PC mostrar os detalhes do deck, com a explicação do valor (só o deck principal, as cartas sem cotação e a data), como na mesa do navegador.
 - [ ] Cotação de mais de 30 dias apagada, como o preço das cartas (`cards/card_prices.gd`).
-
-## 155. Dano de comandante sem alerta em jogador eliminado
-
-Pedido em 28/11/2026. O contador de dano de comandante de um jogador já eliminado continua com o alerta de perigo (o brilho vermelho pulsando e o número tremendo de 15 e de 18 em diante, `commanderThreat` em `src/ui/commanderCounter.ts` e `commanderTable.css`), chamando a atenção para quem já saiu da partida.
-
-- [ ] Jogador eliminado: o contador fica parado, sem `danger` nem `critical` (no `seatView.ts` e na atualização do `motionCommander.ts`), mas continua mostrando o valor e abrindo os detalhes no toque.
-- [ ] Conferir no duelo de Commander, no Commander com 4 e na mesa no PC, se ela tiver o mesmo alerta.
-
-## 156. Escolher de quem é a mesa ao assistir, numa lista
-
-Pedido em 28/11/2026. Quem assiste a uma partida escolhe de qual jogador ver a mesa por um botão para cada um ("Assistindo. Ver a mesa de:", `watchBarHTML` em `src/ui/resultView.ts`). Com quatro jogadores, ou nomes longos, a fileira de botões ocupa muito espaço.
-
-- [ ] Trocar os botões por uma lista suspensa (dropdown) com os jogadores, mostrando o atual, que manda o mesmo `watch-player` ao escolher.
-- [ ] Funcionar com teclado e leitor de tela e no celular deitado; jogador eliminado continua na lista, marcado como eliminado.

@@ -72,6 +72,9 @@ func test_commander_damage_text_and_alert() -> void:
 	check_eq(low["level"], 0, "12 não pulsa")
 	check_eq(SeatInfo.commander_damage({"commanderDamage": [{"commanderId": 5, "damage": 15}]})["level"], 1, "15 pulsa")
 	check_eq(SeatInfo.commander_damage({"commanderDamage": [{"commanderId": 5, "damage": 18}]})["level"], 2, "18 treme")
+	var out: Dictionary = SeatInfo.commander_damage({"eliminated": true, "commanderDamage": [{"commanderId": 5, "damage": 22}]})
+	check_eq(out["level"], 0, "eliminado não pulsa nem treme")
+	check_eq(out["text"], "Dano 22/21", "eliminado continua mostrando o valor")
 
 
 func test_commander_lines_name_the_owner() -> void:

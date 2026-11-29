@@ -158,11 +158,6 @@ export function createUiActions(d: UiActionDeps) {
     'fullscreen': () => { void toggleFullscreen(); },
     'menu-fullscreen': () => { d.setMenu(false); void toggleFullscreen(); },
     'undo': () => { const client = d.client(), state = client?.state; if (state && !undoButtonState(state).disabled) client!.send({ type: 'undo-request' }); },
-    'watch-player': (t) => {
-      const client = d.client();
-      const player = Number(t.closest<HTMLElement>('[data-player]')?.dataset.player);
-      if (client?.state?.watching && Number.isInteger(player) && player !== client.state.you) client.send({ type: 'watch-player', player });
-    },
     'exit': () => {
       const client = d.client();
       if (client?.state?.watching) { d.stopPresentation(); hideCardPreview(true); d.turnNotice.reset(); d.opts.onExit(); return; }

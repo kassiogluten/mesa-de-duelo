@@ -20,8 +20,10 @@ export function createCommanderMotion(kit: MotionKit) {
   function show(counter: HTMLElement, value: number) {
     const b = counter.querySelector('b');
     if (b) b.textContent = `${value}/${COMMANDER_LIMIT}`;
-    counter.classList.toggle('danger', value >= COMMANDER_NEAR);
-    counter.classList.toggle('critical', value >= COMMANDER_CRITICAL);
+    // O jogador já eliminado (o golpe que chega a 21 também) fica sem o alerta: a mesa desenhou o contador com `out`.
+    const calm = counter.classList.contains('out');
+    counter.classList.toggle('danger', !calm && value >= COMMANDER_NEAR);
+    counter.classList.toggle('critical', !calm && value >= COMMANDER_CRITICAL);
   }
   /** Mostra o contador de volta, se o golpe o tinha escondido (o primeiro dano de comandante: antes, nem havia contador). */
   function reveal(counter: HTMLElement) {

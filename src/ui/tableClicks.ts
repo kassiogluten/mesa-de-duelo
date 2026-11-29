@@ -55,6 +55,13 @@ export function attachTableClicks(d: ClickDeps) {
   /** Manutenção (partida e turno) em que o jogador já confirmou gerar mana mesmo assim. */
   let upkeepManaConfirmed = '';
 
+  // Quem assiste escolhe na lista de quem é a mesa que vê (watchBarHTML, em resultView.ts).
+  root.addEventListener('change', e => {
+    if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'fWatchSelect') return;
+    const client = d.client(), player = Number(e.target.value);
+    if (client?.state?.watching && Number.isInteger(player) && player !== client.state.you) client.send({ type: 'watch-player', player });
+  });
+
   root.addEventListener('click', e => {
     const t = e.target as HTMLElement;
     const ui = t.closest<HTMLElement>('[data-ui]')?.dataset.ui;
