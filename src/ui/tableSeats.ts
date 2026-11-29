@@ -64,6 +64,31 @@ export function createTableSeats(d: SeatsDeps) {
     if (el.getAttribute('style') !== matStyle(art)) el.setAttribute('style', matStyle(art));
   }
 
+  /** O HTML de cada assento dos oponentes no último desenho, com o elemento dele. */
+  let seatHTML: { html: string; el: Element }[] = [];
+  /**
+   * Os assentos dos oponentes, um por um: só o assento cujo HTML mudou é trocado. Trocar os três a cada desenho fazia o
+   * navegador montar, estilizar e medir de novo os três campos cheios mesmo quando só um tinha mudado (no celular,
+   * centenas de ms a cada jogada). Se alguém mexeu na lista por fora, ou o número de assentos mudou, troca tudo.
+   */
+  function renderSeatList(host: HTMLElement, htmls: string[]) {
+    const kept = seatHTML.length === htmls.length && host.children.length === htmls.length && seatHTML.every((seat, i) => host.children[i] === seat.el);
+    if (!kept) {
+      host.innerHTML = htmls.join('');
+      seatHTML = host.children.length === htmls.length ? htmls.map((html, i) => ({ html, el: host.children[i]! })) : [];
+      return;
+    }
+    htmls.forEach((html, i) => {
+      if (seatHTML[i]!.html === html) return;
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      const el = template.content.firstElementChild;
+      if (!el || template.content.childElementCount !== 1) { seatHTML = []; renderSeatList(host, htmls); return; }
+      seatHTML[i]!.el.replaceWith(el);
+      seatHTML[i] = { html, el };
+    });
+  }
+
   /** Os marcadores de jogador que mudaram desde o último desenho. */
   function trackCounters(players: FPlayer[]) { counterBumps = trackCounterBumps(lastPlayerCounters, players); }
 
@@ -83,8 +108,8 @@ export function createTableSeats(d: SeatsDeps) {
     // Ocultos viram uma coluna estreita; o espaço que sobra vai para os campos à vista.
     $('#fOpponents').style.gridTemplateColumns = opponents.map(p => shownSeats.has(p.id) ? 'minmax(0, 1fr)' : 'var(--collapsed-seat)').join(' ');
     $('#fOpponents').dataset.shown = String(shownSeats.size);
-    d.setHTML($('#fOpponents'), multiplayer ? opponents.map((player, i) => shownSeats.has(player.id)
-      ? opponentSeat(seatView(), visual, player, i, opponents.length, forcedSeatReason(visual, player)) : collapsedSeat(seatView(), visual, player, i)).join('') : '');
+    renderSeatList($('#fOpponents'), multiplayer ? opponents.map((player, i) => shownSeats.has(player.id)
+      ? opponentSeat(seatView(), visual, player, i, opponents.length, forcedSeatReason(visual, player)) : collapsedSeat(seatView(), visual, player, i)) : []);
     const command = $('#fCommand');
     command.hidden = !(me.commanders?.length);
     d.setHTML(command, command.hidden ? '' : `<span class="command-heading">Comando</span><div class="command-track">${commandCards(seatView(), s, me)}</div>${damageButton(me)}`);

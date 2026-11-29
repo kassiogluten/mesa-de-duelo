@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.260.1] - 2026-11-29
+
+### Corrigido
+
+- **Mesa travando no celular deitado.** Com o celular deitado, a cada jogada a mesa media de novo o tamanho de todos os campos, um por um, e o celular ficava parado por até um ou dois segundos, mesmo os mais fortes: no Commander, com quatro campos cheios, a mesa caía para poucos quadros por segundo. Agora a mesa só mede o campo que mudou, mede todos de uma vez e, no Commander, troca só o assento do oponente que mudou. No Teste de desempenho de Commander, num celular forte simulado, a mesa passou de 27 para 48 quadros por segundo em média (num mais simples, de 2 para 33). O jeito da mesa não muda: os campos ficam do mesmo tamanho e no mesmo lugar.
+
 ## [0.260.0] - 2026-11-26
 
 ### Mudou

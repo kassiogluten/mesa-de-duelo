@@ -442,7 +442,7 @@ Pedido em 08/11/2026. Em celulares e computadores mais simples a mesa pesa: muit
 
 - [ ] Partida de referência gravada (Commander com 4 jogadores, mesa cheia, combate grande) para repetir sempre igual na página de repetição.
 - [ ] Medir no Chrome com a CPU 4× e 6× mais lenta e num celular de entrada de verdade: quadros por segundo, tarefas longas, tempo de cada `state` até a mesa pintar, memória e tamanho da árvore da página (o Lighthouse contou 6.111 elementos, item 106). A parte dos efeitos (quadros longos, tarefas longas e bloqueio com a CPU 1×, 4× e 6×, nas cenas de dano, voos e campo cheio) foi medida em 13/11/2026 pelo item 125 (`scripts/medir-efeitos.mjs`, números em `docs/spec-mesa-webgl.md`); faltam o tempo de cada `state` até pintar, a memória e o celular de verdade. Desde 26/11/2026 o celular de verdade pode ser medido pelo Teste de desempenho (`/desempenho`, no menu ⋯: partida simulada de duelo ou Commander com 4, `tests/fixtures/benchmark.ts`), e os resultados de cada aparelho ficam na área de admin, aba Desempenho.
-- [ ] Lista dos maiores culpados, em ordem, antes de mexer.
+- [ ] Lista dos maiores culpados, em ordem, antes de mexer. O primeiro saiu em 28/11/2026, medindo a mesa do laboratório como celular deitado (915×412, densidade 3, toque, CPU 2× e 4× mais lenta) e o Teste de desempenho: as medidas dos campos (`tableLayout.ts`) alternavam escrever classe e ler tamanho, campo a campo e fileira a fileira, e cada leitura recalculava o estilo da mesa inteira; com o celular deitado (o único caso em que o `fitFieldLines` mede), eram mais de cem recálculos por desenho na mesa de Commander, de 1 a 2,5 s de página parada a cada jogada com a CPU 2×, o que derrubava até celulares fortes (a placa de vídeo não era o gargalo). Corrigido (`novidades-pendentes/mesa-leve-no-celular`): medidas em fases, só nos campos que mudaram, e só o assento do oponente que mudou é trocado. Teste de desempenho de Commander com a CPU 2×: nota 23 (27 FPS) → 43 (48 FPS); com a 4×: nota 2 (2 FPS) → 29 (33 FPS). Falta conferir num celular de verdade e pelos resultados da aba Desempenho da área de admin. O que sobrou, em ordem: (1) cada recálculo de estilo custa ~20 µs por elemento, e a mesa de Commander cheia tem ~2.600 elementos nos campos; a regra `.fb` do `style.css` (a moldura da carta, dezenas de `calc(var(--u) * …)` por carta) é a mais cara do `style.css`, que sozinho responde por ~65% do tempo de estilo; (2) toda imagem de carta que chega redesenha a mesa inteira (`renderArtwork`), o que troca as fileiras e mede os campos de novo; (3) o `layoutStack` tira e põe `stack-tight` na mesa toda a cada desenho com a pilha aberta.
 
 **Mesa mais leve (sem mudar o que se vê).**
 
@@ -687,3 +687,17 @@ Pedido em 26/11/2026. Os decks prontos têm o preço em reais (LigaMagic, `price
 
 - [ ] Mostrar o preço (as cartas com o sideboard) no ladrilho e onde a mesa no PC mostrar os detalhes do deck, com a explicação do valor (só o deck principal, as cartas sem cotação e a data), como na mesa do navegador.
 - [ ] Cotação de mais de 30 dias apagada, como o preço das cartas (`cards/card_prices.gd`).
+
+## 155. Dano de comandante sem alerta em jogador eliminado
+
+Pedido em 28/11/2026. O contador de dano de comandante de um jogador já eliminado continua com o alerta de perigo (o brilho vermelho pulsando e o número tremendo de 15 e de 18 em diante, `commanderThreat` em `src/ui/commanderCounter.ts` e `commanderTable.css`), chamando a atenção para quem já saiu da partida.
+
+- [ ] Jogador eliminado: o contador fica parado, sem `danger` nem `critical` (no `seatView.ts` e na atualização do `motionCommander.ts`), mas continua mostrando o valor e abrindo os detalhes no toque.
+- [ ] Conferir no duelo de Commander, no Commander com 4 e na mesa no PC, se ela tiver o mesmo alerta.
+
+## 156. Escolher de quem é a mesa ao assistir, numa lista
+
+Pedido em 28/11/2026. Quem assiste a uma partida escolhe de qual jogador ver a mesa por um botão para cada um ("Assistindo. Ver a mesa de:", `watchBarHTML` em `src/ui/resultView.ts`). Com quatro jogadores, ou nomes longos, a fileira de botões ocupa muito espaço.
+
+- [ ] Trocar os botões por uma lista suspensa (dropdown) com os jogadores, mostrando o atual, que manda o mesmo `watch-player` ao escolher.
+- [ ] Funcionar com teclado e leitor de tela e no celular deitado; jogador eliminado continua na lista, marcado como eliminado.
