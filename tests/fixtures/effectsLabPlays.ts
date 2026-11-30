@@ -719,7 +719,7 @@ export function createLabPlays(lab: LabApi) {
         [1500, () => { resolve(held.tutor, held.tutorStack); lab.run({ cmd: 'extra', kind: 'search', side: 'me' }); }],
       ],
     },
-    // As jogadas de comandantes de deck pronto (commanderLabPlays.ts).
+    // As jogadas de comandantes de deck pronto (commanderPlays/, um arquivo por comandante).
     ...createCommanderPlays({ lab, held: () => held, stage, put, basic, cast, resolve, attack, endCombat, pay, spellCard }),
   };
 
