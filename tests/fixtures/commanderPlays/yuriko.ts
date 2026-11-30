@@ -3,15 +3,20 @@ import { land, type CommanderButtons, type CommanderKit, type CommanderPlay, typ
 
 export const HANDS = {
   yuriko: [land('Island'), ['Brainstorm', 'Instant', '{U}'], ['Force of Will', 'Instant', '{3}{U}{U}'], ['Ponder', 'Sorcery', '{U}'], ['Rhystic Study', 'Enchantment', '{2}{U}']],
+  /** Mecânicas e sinergias: o Brainstorm põe o Shadow of Mortality (valor de mana 15) no topo antes do dano. */
+  mecanicas: [['Brainstorm', 'Instant', '{U}'], ['Shadow of Mortality', 'Creature — Avatar', '{13}{B}{B}', [7, 7]], ['Counterspell', 'Instant', '{U}{U}'], ['Ornithopter', 'Artifact Creature — Thopter', '{0}', [0, 2]]],
 } satisfies Record<string, HandCard[]>;
 
 export const buttons: CommanderButtons = {
-  tutorial: [['yurikoTutorial', 'Tutorial da Yuriko (ninjutsu, mesa de 4)']],
+  tutorial: [
+    ['yurikoTutorial', 'Tutorial da Yuriko (ninjutsu, mesa de 4)'],
+    ['yurikoMecanicas', 'Mecânicas da Yuriko: morfoloide, Brainstorm e Shadow of Mortality (mesa de 4)'],
+  ],
 };
 
 export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
   const { lab, ME, OPP, held, put, basic, cast, resolve, attack, endCombat, pay, spellCard, me, opp, opponents, creatureCard, stageFor, toHand,
-    toCommandZone, after, castCreature, ability, nextTurn, strike } = kit;
+    toCommandZone, after, castCreature, ability, nextTurn, strike, onField, fromHand, payWith } = kit;
 
   // Uma partida só, mesa de 4 (?jogadores=4), deck Sombra de Yuriko. Turno 1: o Slither Blade ataca sem bloqueio, o
   // ninjutsu de comandante ({U}{B}) traz a Yuriko da zona de comando virada e atacando, e o gatilho dela revela o
@@ -25,6 +30,9 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
   const yurikoCard = () => creatureCard("Yuriko, the Tiger's Shadow", 1, 3, '{1}{U}{B}', 'Legendary Creature — Human Ninja', [], { commander: true, text: YURIKO_TEXT });
   const slitherBlade = () => creatureCard('Slither Blade', 1, 2, '{U}', 'Creature — Naga Rogue', [], { text: 'This creature can\'t be blocked.' });
   const ornithopter = () => creatureCard('Ornithopter', 0, 2, '{0}', 'Artifact Creature — Thopter', ['FLYING'], { artifact: true });
+  const INFILTRATOR_TRIGGER = 'Whenever a Ninja you control deals combat damage to a player, draw a card.';
+  const ingeniousInfiltrator = () => creatureCard('Ingenious Infiltrator', 2, 3, '{2}{U}{B}', 'Creature — Vedalken Ninja', [], { text: `Ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\n${INFILTRATOR_TRIGGER}` });
+  const changelingOutcast = () => creatureCard('Changeling Outcast', 1, 1, '{B}', 'Creature — Shapeshifter', ['CHANGELING'], { text: 'Changeling (This card is every creature type.)\nThis creature can\'t block and can\'t be blocked.' });
   const libCard = (name: string, typeLine: string, manaCost: string, extra: Record<string, unknown> = {}) =>
     ({ id: lab.newId(), controller: ME, ...lab.card(name, { typeLine, manaCost, land: /Land/.test(typeLine), ...extra }) });
   /** Ninjutsu de comandante: o atacante não bloqueado volta para a mão (custo) e a habilidade vai à pilha com a carta da Yuriko. */
@@ -142,6 +150,79 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
         ...after(1050, revealTop(() => held().trespass)),
         after(1320, [eachOpponentLoses(11)])[0]!,
         [1610, () => {}],
+      ],
+    },
+    yurikoMecanicas: {
+      note: 'Mecânicas da Yuriko (mesa de 4): o Changeling Outcast (morfoloide: é Ninja, e não pode ser bloqueado) ataca; antes do dano, o Brainstorm ({U}) compra três e devolve dois ao topo, o Shadow of Mortality em cima. O dano dispara os gatilhos da Yuriko e do Ingenious Infiltrator: o da Yuriko resolve primeiro, revela o Shadow (valor de mana 15) e cada oponente perde 15; o do Infiltrator compra o card seguinte.',
+      steps: [
+        [0, () => {
+          stageFor(HANDS.mecanicas, [() => basic('Island'), () => basic('Island'), () => basic('Swamp'), () => basic('Swamp')],
+            [() => basic('Plains'), () => basic('Plains'), () => basic('Island'), 'small'], [40, 40]);
+          for (const p of opponents()) p.life = 40;
+          me().library = 60;
+          held().cmd = onField(yurikoCard());
+          held().infiltrator = put('me', { ...ingeniousInfiltrator(), sick: false });
+          held().outcast = put('me', { ...changelingOutcast(), sick: false });
+          lab.state().phase = 'COMBAT_BEGIN';
+        }],
+        // O Changeling Outcast ataca: ninguém pode bloquear.
+        [1000, () => { attack([held().outcast]); lab.state().phase = 'COMBAT_DECLARE_BLOCKERS'; }],
+        // Depois dos bloqueios, Brainstorm ({U}): compra três e põe dois no topo, o Shadow of Mortality em cima.
+        ...payWith(['Island'], '{U}', 900),
+        [0, () => {
+          fromHand('Brainstorm');
+          held().brainstorm = spellCard('Brainstorm', 'Instant', '{U}', 'Draw three cards, then put two cards from your hand on top of your library in any order.');
+          held().brainstormStack = cast(held().brainstorm);
+        }],
+        [1200, () => {
+          const drawn = [libCard('Ponder', 'Sorcery', '{U}'), creatureCard('Ninja of the Deep Hours', 2, 2, '{3}{U}', 'Creature — Human Ninja'), libCard('Island', 'Basic Land — Island', '')];
+          for (const c of drawn) { me().library--; toHand(c); }
+          lab.emit('draw', { actor: ME, count: 3 });
+        }],
+        [1000, () => {
+          const back = ['Counterspell', 'Shadow of Mortality'].map(n => me().hand.find((c: any) => c.name === n));
+          held().back = back;
+          lab.state().question = { id: lab.newId(), method: 'orderTop', kind: 'order', purpose: 'library', library: 'top', title: 'Brainstorm', card: structuredClone(held().brainstorm),
+            options: back.map((c: any) => ({ label: c.name, card: structuredClone(c) })) };
+        }],
+        [900, () => { (globalThis.document?.querySelector('[data-lib-move="1:-1"]') as HTMLElement | null)?.click(); }],
+        [900, () => {
+          const s = lab.state(); delete s.question;
+          // O Counterspell vai primeiro e o Shadow of Mortality por cima dele.
+          for (const c of held().back) {
+            fromHand(c.name); me().library++;
+            lab.emit('left', { card: structuredClone(c), sourceId: c.id, actor: ME, from: 'Hand', to: 'Library' });
+          }
+          resolve(held().brainstorm, held().brainstormStack);
+        }],
+        // Dano de combate: 1 no oponente atacado.
+        [1300, () => { strike([held().outcast], 'regular'); }],
+        // Os dois gatilhos juntos na pilha: o do Infiltrator embaixo, o da Yuriko em cima (resolve primeiro e revela o Shadow).
+        [1050, () => {
+          const s = lab.state();
+          for (const [key, source, text] of [['infiltratorStack', held().infiltrator, INFILTRATOR_TRIGGER], ['yurikoStack', held().cmd, TRIGGER_TEXT]] as const) {
+            const id = lab.newId(); held()[key] = id;
+            s.stack.push({ id, text, kind: 'trigger', source: structuredClone(source), controller: ME });
+            lab.emit('ability-activated', { card: structuredClone(source), sourceId: source.id, actor: ME, trigger: true, text, stackId: id, to: 'Stack' });
+          }
+        }],
+        [1300, () => {
+          const s = lab.state(), y = held().cmd, c = held().back[1];
+          s.stack = s.stack.filter((e: any) => e.id !== held().yurikoStack);
+          me().library--; toHand(c);
+          s.revealView = { seq: lab.newId(), source: structuredClone(y), cards: [structuredClone(c)], waiting: false, mine: true };
+          lab.emit('resolved', { card: structuredClone(y), sourceId: y.id, actor: ME, trigger: true, stackId: held().yurikoStack, from: 'Stack', to: 'Battlefield' });
+        }],
+        after(1400, [eachOpponentLoses(15)])[0]!,
+        // O gatilho do Infiltrator compra o card de baixo, o Counterspell. A mão termina com seis cards.
+        [1600, () => {
+          const s = lab.state(), inf = held().infiltrator;
+          s.stack = s.stack.filter((e: any) => e.id !== held().infiltratorStack);
+          me().library--; toHand(held().back[0]);
+          lab.emit('draw', { actor: ME });
+          lab.emit('resolved', { card: structuredClone(inf), sourceId: inf.id, actor: ME, trigger: true, stackId: held().infiltratorStack, from: 'Stack', to: 'Battlefield' });
+        }],
+        [1500, () => { endCombat(); }],
       ],
     },
   };

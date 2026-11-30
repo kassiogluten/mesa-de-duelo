@@ -46,7 +46,7 @@ function fakeTable() {
 
 test('every lab play button runs and sends events or panel commands, with a note for the panel', () => {
   const keys = PLAY_BUTTONS.flatMap(([, list]) => list.map(([key]) => key));
-  assert.equal(keys.length, 60);
+  assert.equal(keys.length, 61);
   for (const key of keys) {
     const t = fakeTable();
     const note = createLabPlays(t.lab).start(key);
@@ -73,6 +73,19 @@ test('commander plays: the hand only has cards of that commander deck, and Krenk
   const goblinsEntered = t.events.filter(e => e.type === 'entered' && e.sourceName === 'Krenko, Mob Boss').length;
   assert.equal(goblinsEntered, 1 + 2 + 4);
   assert.ok(t.events.filter(e => e.type === 'ability-activated').every(e => e.text.startsWith('{T}: Create X')), 'Krenko ability text with the cost symbol');
+});
+
+test('yurikoMecanicas: Brainstorm puts Shadow of Mortality on top, the Yuriko trigger reveals it (-15) before the Infiltrator draws', () => {
+  const t = fakeTable();
+  createLabPlays(t.lab).start('yurikoMecanicas');
+  // Na mesa de 2 do teste: 1 de dano de combate do Changeling Outcast e 15 de perda de vida no oponente.
+  assert.deepEqual(t.events.filter(e => e.type === 'damage').map(e => [e.from, e.amount, e.combat]), [['Changeling Outcast', 1, true]]);
+  assert.equal(t.players[1].life, 40 - 15);
+  assert.deepEqual(t.players[0].hand.map(c => c.name), ['Ornithopter', 'Ponder', 'Ninja of the Deep Hours', 'Island', 'Shadow of Mortality', 'Counterspell']);
+  const toLibrary = t.events.filter(e => e.type === 'left' && e.to === 'Library').map(e => e.card.name);
+  assert.deepEqual(toLibrary, ['Counterspell', 'Shadow of Mortality']);
+  const loss = t.events.find(e => e.type === 'life-changed' && e.loss);
+  assert.equal(loss.delta, -15);
 });
 
 test('ward plays: the trigger names the Bolt it answered; unpaid it counters the Bolt and holds, paid the Bolt resolves', () => {
