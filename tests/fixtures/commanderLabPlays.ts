@@ -31,6 +31,8 @@ export const COMMANDER_PLAY_BUTTONS: [key: string, label: string][] = [
   ['krenkoTutorial', 'Tutorial do Krenko (mesa de 4, turnos 1 a 3)'], ['krenkoWipe', 'Krenko: varredura e taxa +2'],
   // ---- botões do tutorial da Yuriko
   ['yurikoTutorial', 'Tutorial da Yuriko (ninjutsu, mesa de 4)'],
+  // ---- botões do tutorial do Edgar
+  ['edgarTutorial', 'Tutorial do Edgar Markov (eminência, mesa de 4)'],
 ];
 
 const KRENKO_TEXT ='{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.';
@@ -70,6 +72,11 @@ export function createCommanderPlays(kit: PlayKit): Record<string, CommanderPlay
       ['Savage Ventmaw', 'Creature — Dragon', '{4}{R}{G}', [4, 4]], ['Chaos Warp', 'Instant', '{2}{R}']],
     // ---- mão do tutorial da Yuriko (deck Sombra de Yuriko)
     yuriko: [land('Island'), ['Brainstorm', 'Instant', '{U}'], ['Force of Will', 'Instant', '{3}{U}{U}'], ['Ponder', 'Sorcery', '{U}'], ['Rhystic Study', 'Enchantment', '{2}{U}']],
+    // ---- mão do tutorial do Edgar: só cartas que estão nos dois decks do Edgar (Sede de Sangue Vampírica e Banquete de Sangue).
+    // Os terrenos dos turnos 2 e 3 na frente (a Montanha primeiro), depois os quatro vampiros que a partida conjura.
+    edgarTutorial: [land('Mountain'), land('Swamp'), ['Blood Artist', 'Creature — Vampire', '{1}{B}', [0, 1]], ['Vampire Nighthawk', 'Creature — Vampire Shaman', '{1}{B}{B}', [2, 3]],
+      ['Captivating Vampire', 'Creature — Vampire', '{1}{B}{B}', [2, 2]], ['Stromkirk Captain', 'Creature — Vampire Soldier', '{1}{B}{R}', [2, 2]],
+      ['Swords to Plowshares', 'Instant', '{W}'], ['Mortify', 'Instant', '{1}{W}{B}']],
   };
   function setHand(deck: keyof typeof HANDS) {
     me().hand = HANDS[deck]!.map(([name, typeLine, manaCost, stats]) => ({
@@ -649,6 +656,97 @@ export function createCommanderPlays(kit: PlayKit): Record<string, CommanderPlay
           ...after(1050, revealTop(() => held().trespass)),
           after(1320, [eachOpponentLoses(11)])[0]!,
           [1610, () => {}],
+        ],
+      };
+    })(),
+    // ---- tutorial do Edgar (edgarTutorial)
+    edgarTutorial: (() => {
+      // Uma partida só, mesa de 4 (?jogadores=4), deck Sede de Sangue Vampírica (a mão só tem cartas que também estão no
+      // Banquete de Sangue). O Edgar começa na zona de comando e os três oponentes com 40. Turno 1 (cinco terrenos): Blood
+      // Artist e Vampire Nighthawk, cada um com a ficha da eminência, que dispara da zona de comando ao conjurar e resolve
+      // antes do vampiro (2 e 4 vampiros). Turno 2 (seis terrenos): o Edgar é conjurado da zona de comando (a eminência não
+      // dispara com ele), chega com ímpeto e ataca sozinho; o gatilho de ataque põe um marcador +1/+1 em cada um dos cinco
+      // vampiros, e ele causa 5 com iniciativa (40 → 35). Turno 3 (sete terrenos): Captivating Vampire e Stromkirk Captain,
+      // cada um com a sua ficha (7 e 9 vampiros); Edgar, Blood Artist, Nighthawk e as duas primeiras fichas atacam, outro
+      // marcador em todos os nove, e 8 + 4 + 6 + 5 + 5 = 28 com iniciativa, sem bloqueio (35 → 7).
+      const EMINENCE_TEXT = 'Eminence — Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.';
+      const ATTACK_TEXT = 'Whenever Edgar attacks, put a +1/+1 counter on each Vampire you control.';
+      const edgarCard = () => creatureCard('Edgar Markov', 4, 4, '{3}{R}{W}{B}', 'Legendary Creature — Vampire Knight', ['FIRST_STRIKE', 'HASTE'], { commander: true });
+      const bloodArtist = () => creatureCard('Blood Artist', 0, 1, '{1}{B}', 'Creature — Vampire');
+      const nighthawk = () => creatureCard('Vampire Nighthawk', 2, 3, '{1}{B}{B}', 'Creature — Vampire Shaman', ['FLYING', 'DEATHTOUCH', 'LIFELINK']);
+      const captivating = () => creatureCard('Captivating Vampire', 2, 2, '{1}{B}{B}', 'Creature — Vampire');
+      const stromkirk = () => creatureCard('Stromkirk Captain', 2, 2, '{1}{B}{R}', 'Creature — Vampire Soldier', ['FIRST_STRIKE']);
+      const opponents = () => (lab.state().players ?? [opp()]).filter((p: any) => p.id !== ME); // sem a lista (mesa de 2 do teste): só o oponente
+      const vampires = () => me().battlefield.filter((x: any) => x.creature && /Vampire/.test(x.typeLine ?? ''));
+      /** Joga o terreno da frente da mão (a Montanha no turno 2, o Pântano no turno 3). */
+      const landDrop = () => { lab.run({ cmd: 'hand', kind: 'land' }); };
+      /** Os senhores e o que dão aos outros vampiros, além do +1/+1. */
+      const LORDS: Record<string, string[]> = { 'Captivating Vampire': [], 'Stromkirk Captain': ['FIRST_STRIKE'] };
+      const grant = (c: any, keywords: string[]) => { c.power++; c.toughness++; c.keywords = [...new Set([...(c.keywords ?? []), ...keywords])]; };
+      /** O vampiro `c`, que está entrando, com o bônus de cada senhor já em campo: os números da mesa vêm prontos. */
+      const withLords = (c: any) => { for (const l of me().battlefield) if (l !== c && LORDS[l.name]) grant(c, LORDS[l.name]!); return c; };
+      /**
+       * Paga `cost` virando, um depois do outro, um terreno desvirado com cada nome (as cores certas do custo), com a mana
+       * voando como no `pay`.
+       */
+      function payWith(names: string[], cost: string, wait: number, gap = 380): Step[] {
+        const input = (paying: boolean) => { const s = lab.state(); s.input = { ...s.input, paying, message: paying ? `Pague ${cost}` : 'Laboratório de efeitos: use o painel.' }; };
+        const tap = (name: string) => {
+          const x = me().battlefield.find((y: any) => y.land && !y.tapped && y.name === name) ?? me().battlefield.find((y: any) => y.land && !y.tapped);
+          if (x) x.tapped = true;
+        };
+        return [...names.map((name, i): Step => [i ? gap : wait, () => { if (!i) input(true); tap(name); }]), [450, () => { input(false); }]];
+      }
+      /**
+       * Um vampiro da mão: paga, vai à pilha e a eminência do Edgar (`edgar`, na zona de comando ou no campo) dispara em
+       * cima dele; a ficha resolve primeiro e, depois, o vampiro entra (se for senhor, os outros vampiros ganham o bônus).
+       */
+      function vampireSpell(make: () => any, key: string, lands: string[], cost: string, wait: number, edgar: () => any): Step[] {
+        const [castStep, [, arrive]] = castCreature(make, key) as [Step, Step];
+        return [
+          ...payWith(lands, cost, wait),
+          castStep,
+          ...after(650, ability(edgar, EMINENCE_TEXT, () => tokens(1, () => withLords(vampireToken()), 'Edgar Markov'), 900)),
+          [900, () => {
+            withLords(held()[key]); // ainda na pilha: entra já com os números dos senhores em campo
+            arrive();
+            const c = held()[key];
+            if (LORDS[c.name]) for (const v of vampires()) if (v !== c) grant(v, LORDS[c.name]!);
+          }],
+        ];
+      }
+      return {
+        note: 'Tutorial do Edgar Markov (mesa de 4): turno 1, Blood Artist e Vampire Nighthawk com a eminência disparando da zona de comando (4 vampiros); turno 2, o Edgar é conjurado, ataca sozinho com ímpeto, marcador +1/+1 em cada vampiro e 5 de dano com iniciativa (40 → 35); turno 3, Captivating Vampire e Stromkirk Captain com as suas fichas (9 vampiros) e o ataque com outro marcador em todos: 28 de dano (35 → 7).',
+        steps: [
+          [0, () => {
+            stageFor('edgarTutorial', [() => basic('Plains'), () => basic('Swamp'), () => basic('Plains'), () => basic('Swamp'), () => basic('Swamp')],
+              [() => basic('Plains'), () => basic('Island'), () => basic('Island'), 'artifact'], [40, 40]);
+            for (const p of opponents()) p.life = 40;
+            toCommandZone(edgarCard(), 0);
+            held().edgar = me().commandZone[0];
+          }],
+          // ---- turno 1: Blood Artist e Vampire Nighthawk, cada um com a ficha da eminência (0 → 2 → 4)
+          ...vampireSpell(bloodArtist, 'artist', ['Swamp', 'Plains'], '{1}{B}', 1000, () => held().edgar),
+          ...vampireSpell(nighthawk, 'hawk', ['Swamp', 'Swamp', 'Plains'], '{1}{B}{B}', 1000, () => held().edgar),
+          // ---- turno 2: Montanha, Edgar da zona de comando ({3}{R}{W}{B}), ataca sozinho, +1/+1 em cada vampiro (5), 5 de dano
+          [1300, () => { nextTurn(); }], [500, main],
+          [500, landDrop],
+          ...payWith(['Mountain', 'Plains', 'Swamp', 'Swamp', 'Swamp', 'Plains'], '{3}{R}{W}{B}', 600, 300),
+          ...castCommander(1300, true),
+          [1000, () => { attack([held().cmd]); }],
+          ...after(500, ability(() => held().cmd, ATTACK_TEXT, () => addCounter(vampires(), 'P1P1'), 1000)),
+          [1100, () => { strike([held().cmd], 'first-strike'); }],
+          [1100, endCombat],
+          // ---- turno 3: Pântano, Captivating Vampire e Stromkirk Captain com as fichas (7, 9), ataque com cinco: 28 de dano
+          [1300, () => { nextTurn(); }], [500, main],
+          [500, landDrop],
+          ...vampireSpell(captivating, 'captivating', ['Swamp', 'Swamp', 'Plains'], '{1}{B}{B}', 700, () => held().cmd),
+          ...vampireSpell(stromkirk, 'stromkirk', ['Swamp', 'Mountain', 'Plains'], '{1}{B}{R}', 1000, () => held().cmd),
+          // Atacam o Edgar e os que estavam desde o turno 1; os que entraram agora estão com enjoo de invocação.
+          [1100, () => { held().attackers = vampires().filter((x: any) => !x.sick); attack(held().attackers); }],
+          ...after(500, ability(() => held().cmd, ATTACK_TEXT, () => addCounter(vampires(), 'P1P1'), 1000)),
+          [1100, () => { strike(held().attackers, 'first-strike'); }],
+          [1000, endCombat],
         ],
       };
     })(),
