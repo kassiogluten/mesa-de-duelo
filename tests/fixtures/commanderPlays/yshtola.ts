@@ -223,8 +223,9 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
           }],
           // O gatilho da Y'shtola por cima do Snuff Out: 2 em cada oponente, +2 para você.
           ...castTrigger(700),
-          // Os gatilhos do Curiosity, um por oponente atingido, vão juntos à pilha (por cima do Snuff Out) e resolvem um a um.
-          [700, () => {
+          // Os gatilhos do Curiosity, um por oponente atingido, vão juntos à pilha (por cima do Snuff Out) e resolvem um a um,
+          // depois que a mesa mostra o dano nos três retratos e a sua vida subindo.
+          [3300, () => {
             const c = held().curiosity;
             held().curiosityStack = opponents().map(() => {
               const id = lab.newId();
@@ -233,20 +234,20 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
               return id;
             });
           }],
-          ...CURIOSITY_DRAWS.map(([name, typeLine, manaCost], i): Step => [i ? 750 : 900, () => {
+          ...CURIOSITY_DRAWS.map(([name, typeLine, manaCost], i): Step => [i ? 1000 : 1200, () => {
             const id = held().curiosityStack?.[i]; if (id === undefined) return;
             const s = lab.state(), c = held().curiosity; s.stack = s.stack.filter((x: any) => x.id !== id);
             me().library--; toHand(libCard(name, typeLine, manaCost)); lab.emit('draw', { actor: ME });
             lab.emit('resolved', { card: structuredClone(c), sourceId: c.id, actor: ME, trigger: true, stackId: id, from: 'Stack', to: 'Battlefield' });
           }]),
           // O Snuff Out resolve: a criatura do Oponente 1 é destruída.
-          [1000, () => {
+          [1400, () => {
             const s = lab.state(); s.stack = s.stack.filter((x: any) => x.id !== held().snuffStack);
             lab.leave(held().victim, 'Graveyard', 'destroyed', { stackId: held().snuffStack, sourceName: 'Snuff Out' });
             resolve(held().snuff, held().snuffStack);
           }],
           // Etapa final: você perdeu 4 no turno; a compra da Y'shtola.
-          ...endStepDraw(1100, () => libCard('Sublime Epiphany', 'Instant', '{4}{U}{U}')),
+          ...endStepDraw(1600, () => libCard('Sublime Epiphany', 'Instant', '{4}{U}{U}')),
           backToStart(setupMecanicas),
         ],
       };
