@@ -131,4 +131,26 @@ public class AdminTest {
         assertNull(store().status(first));
         assertEquals(second, store().entries().get(0).code());
     }
+
+    @Test public void listsMutedAccountsAndBlocksTheirChat() throws IOException {
+        Admin admin = new Admin(store(), "abre-te", now::get);
+        String auth = login(admin);
+        assertEquals("Sem as contas, não há chat", 404, admin.handle("GET", "chat", auth, new byte[0], "ip").status());
+        ChatModeration chat = new ChatModeration(tmp.getRoot().toPath().resolve("chat-moderacao.json"), now::get);
+        admin.chat(chat);
+        String ana = "a".repeat(64), bia = "b".repeat(64), caio = "c".repeat(64);
+        chat.mute(ana, caio, "Caio", true);
+        chat.mute(bia, caio, "Caio", true);
+        JsonObject first = json(admin.handle("GET", "chat", auth, new byte[0], "ip")).getAsJsonArray("contas").get(0).getAsJsonObject();
+        assertEquals(caio, first.get("conta").getAsString());
+        assertEquals(2, first.get("contas").getAsInt());
+        assertFalse(first.get("bloqueado").getAsBoolean());
+
+        assertEquals(400, admin.handle("PUT", "chat/" + caio + "/bloqueio", auth, body("{}"), "ip").status());
+        assertEquals(400, admin.handle("PUT", "chat/nada/bloqueio", auth, body("{\"on\":true}"), "ip").status());
+        JsonObject after = json(admin.handle("PUT", "chat/" + caio + "/bloqueio", auth, body("{\"on\":true}"), "ip"));
+        assertTrue(after.getAsJsonArray("contas").get(0).getAsJsonObject().get("bloqueado").getAsBoolean());
+        assertTrue(chat.blocked(caio));
+        assertEquals(401, admin.handle("GET", "chat", "Bearer errado", new byte[0], "ip").status());
+    }
 }

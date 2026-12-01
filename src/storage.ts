@@ -32,6 +32,8 @@ export const KEYS = {
   audio: 'mesa:audio:v1',
   /** Aviso de "seu turno" com a aba em segundo plano ('on'/'off'). Opções da mesa. */
   turnNotice: 'mesa:turnNotice',
+  /** Chat da partida: '1' esconde as mensagens e reações de todos os outros. Painel do chat; acompanha a conta. */
+  chatMuteAll: 'mesa:chatMuteAll',
   /** Ritmo da mesa: 'fast' (rápido sem resposta) ou 'normal'. Opções da mesa. */
   pace: 'mesa:pace',
   /** Janela de remoção: 'min' (sempre minimizada), 'max' (sempre expandida); sem a chave, Misto. Opções da mesa. */

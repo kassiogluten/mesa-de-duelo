@@ -61,6 +61,8 @@ import io.netty.handler.codec.http.QueryStringDecoder;
  *                                  conexões abertas o receberiam
  *   PUT    aviso {text, at}        marca o aviso e o manda a todos (at: horário em ms desde 1970; ausente, sem horário)
  *   DELETE aviso                   retira o aviso de todas as telas
+ *   GET    chat                    {contas: [...]}: as contas silenciadas no chat da partida e as bloqueadas ({@link ChatModeration#adminJson})
+ *   PUT    chat/{conta}/bloqueio {on}  bloqueia (ou libera) o chat da conta
  *   POST   logout
  */
 final class Admin {
@@ -89,6 +91,8 @@ final class Admin {
     private volatile Funnel funnel;
     /** Resultados do teste de desempenho; null nos testes que não os usam. */
     private volatile Benchmarks benchmarks;
+    /** Moderação do chat da partida; null com as contas desligadas. */
+    private volatile ChatModeration chat;
     private final byte[] password;
     private final FeedbackRateLimit failures = new FeedbackRateLimit(MAX_FAILURES, FAILURE_WINDOW);
     /** Sessões abertas: token → fim. Só em memória: reiniciar a ponte pede login de novo. */
@@ -118,6 +122,7 @@ final class Admin {
     void accounts(Accounts a) { accounts = a; }
     void funnel(Funnel f) { funnel = f; }
     void benchmarks(Benchmarks b) { benchmarks = b; }
+    void chat(ChatModeration c) { chat = c; }
     /** O aviso do servidor e quantas conexões estão abertas. */
     void notice(ServerNotice n, java.util.function.IntSupplier connections) { notice = n; this.connections = connections; }
 
@@ -141,6 +146,7 @@ final class Admin {
             }
             if (path.equals("desempenho") || path.startsWith("desempenho/")) return benchmarks(method, path.substring("desempenho".length()));
             if (path.equals("aviso")) return notice(method, body);
+            if (path.equals("chat") || path.startsWith("chat/")) return chat(method, path, body);
             if ((path.equals("historico") || path.startsWith("historico/")) && "GET".equals(method)) return history(path.substring("historico".length()));
             if ((path.equals("ranking") || path.startsWith("ranking/")) && "GET".equals(method)) return ranking(path.substring("ranking".length()));
             String[] parts = path.split("/");
@@ -167,6 +173,23 @@ final class Admin {
         String id = rest.substring(1);
         if (!"DELETE".equals(method)) return Response.error(405, "Use DELETE.");
         return b.delete(id) ? Response.json(200, new JsonObject()) : Response.error(404, "Resultado " + id + " não encontrado.");
+    }
+
+    /** GET chat e PUT chat/{conta}/bloqueio {on}. */
+    private Response chat(String method, String path, byte[] body) {
+        ChatModeration c = chat;
+        if (c == null) return Response.error(404, "Chat desligado: as contas não estão ligadas.");
+        Accounts a = accounts;
+        if (path.equals("chat")) return "GET".equals(method) ? Response.json(200, c.adminJson(id -> a == null ? null : a.nicknameOf(id))) : Response.error(405, "Use GET.");
+        String[] parts = path.split("/");
+        if (parts.length != 3 || !parts[2].equals("bloqueio") || !"PUT".equals(method)) return Response.error(404, "Rota desconhecida do chat.");
+        if (!parts[1].matches("[0-9a-f]{64}")) return Response.error(400, "Conta inválida.");
+        boolean on;
+        try { on = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject().get("on").getAsBoolean(); }
+        catch (RuntimeException e) { return Response.error(400, "Mande {on}."); }
+        c.block(parts[1], on);
+        Log.bridge().info("Admin: chat de uma conta " + (on ? "bloqueado" : "liberado"));
+        return Response.json(200, c.adminJson(id -> a == null ? null : a.nicknameOf(id)));
     }
 
     private Response notice(String method, byte[] body) {

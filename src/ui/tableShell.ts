@@ -36,6 +36,7 @@ export function tableShellHTML(o: { feedback: boolean; download: boolean; buzz: 
       <button class="icon-btn undo-btn" id="fUndo" data-ui="undo" hidden>${UNDO_ICON}<span class="undo-label">Desfazer</span></button>
       <button class="icon-btn lab-restart-btn" id="fLabRestart" data-ui="lab-restart" aria-label="Reiniciar cenário" title="Reiniciar o cenário: a partida volta à mesa montada, para os dois lados" hidden>${ICON_REFRESH}<span class="lab-restart-label">Reiniciar cenário</span></button>
       <button class="icon-btn log-btn" data-ui="log" aria-label="Histórico da partida" title="Histórico da partida" aria-expanded="false" aria-controls="fLogDrawer">${ICON_HISTORY}</button>
+      <button class="icon-btn chat-btn" id="fChatBtn" data-ui="chat" aria-label="Chat da partida" title="Chat da partida" aria-expanded="false" aria-controls="fChat" hidden>${ICON_BALLOON}<b class="chat-unread" id="fChatUnread" aria-hidden="true" hidden></b></button>
       <div class="turn-info" id="fTurnInfo"></div>
       <ul class="match-bar" id="fMatchBar" aria-label="Partida"></ul>
     </div>
@@ -94,6 +95,7 @@ export function tableShellHTML(o: { feedback: boolean; download: boolean; buzz: 
       <ul id="fErrors"></ul>
       <div class="errors-actions"><button class="ghost-btn" data-ui="errors-report" aria-haspopup="dialog"${o.feedback ? '' : ' hidden'}>Relatar este erro</button><button class="ghost-btn" data-ui="errors-copy">Copiar relatório</button><button class="ghost-btn" data-ui="errors-download"${o.download ? '' : ' hidden'}>Baixar gravação</button><button class="ghost-btn" data-ui="errors-clear">Limpar</button></div>
       <p class="errors-status" id="fErrorsStatus" role="status" aria-live="polite"></p></aside>
+    <aside class="chat-panel" id="fChat" aria-labelledby="fChatTitle" hidden></aside>
     <aside class="log-drawer" id="fLogDrawer" hidden><div class="stack-heading"><h2>Histórico da partida</h2><button class="icon-btn" data-ui="log" aria-label="Fechar histórico">Fechar</button></div><ul id="fLog"></ul></aside>
     <div class="replay-banner" id="fReplay" role="status" hidden>${ICON_REPLAY}<span class="replay-text"></span><button class="btn" data-ui="replay-stop">Parar</button></div>
 

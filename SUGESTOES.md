@@ -15,7 +15,7 @@ Revista em 06/11/2026 (versão 0.140.0).
 1. **Intuitivo sem tutorial**: S28 (dicas na primeira partida), S31 (como jogar cada deck pronto).
 2. **Primeira impressão**: S14 (partida rápida), S13 (ver o deck do oponente).
 3. **Commander com mais gente**: S32 (o que aconteceu desde a sua última vez), S33 (mesa leve no celular).
-4. **Imersão**: S27 (som ambiente), S10 (reações rápidas).
+4. **Imersão**: S27 (som ambiente).
 5. **Construtor**: S4, S15, S16, S7.
 6. **Fora do foco por enquanto**: S3, S17, S20, S34. São úteis, mas o jogador não sente a diferença no dia a dia (ou o custo é alto para o que muda).
 
@@ -63,12 +63,14 @@ No Commander com quatro jogadores, entre uma vez e outra passam três turnos int
 - [ ] Quando a vez volta para o jogador, um cartão curto e que some sozinho: vida de cada um (com a diferença), permanentes que entraram e saíram, e mágicas conjuradas, em no máximo quatro linhas.
 - [ ] Só em partidas com mais de dois jogadores, com opção de desligar.
 
-### S10. Reações rápidas na sala · Funcionalidade · M
+### S10. Reações rápidas na sala · Funcionalidade · M · ✅
+
+Feito em 30/11/2026, pedido como chat da partida: reações, frases prontas e texto filtrado pelo servidor, só para quem joga com a conta, com silenciar cada jogador ou todos.
 
 As salas não têm nenhuma forma de comunicação. Chat livre traz moderação; reações prontas não.
 
-- [ ] Um conjunto fixo de reações ("Boa jogada", "Pensando…", "Ops", "Bom jogo") que aparecem por alguns segundos ao lado do retrato.
-- [ ] Opção para silenciar as reações dos outros.
+- [x] Um conjunto fixo de reações ("Boa jogada", "Pensando…", "Ops", "Bom jogo") que aparecem por alguns segundos ao lado do retrato.
+- [x] Opção para silenciar as reações dos outros.
 
 ---
 

@@ -1,4 +1,14 @@
 {
+  "0.263.0": {
+    "Chat da partida": [
+      { "img": "0.263.0/chat-painel.webp", "legenda": "O chat aberto, à direita da mesa: as mensagens, as reações, as frases prontas e o campo para escrever." },
+      { "img": "0.263.0/chat-balao.webp", "legenda": "A mensagem da Ana num balão junto do retrato dela, na cor dela." },
+      { "img": "0.263.0/chat-botao.webp", "legenda": "O botão do chat no topo, ao lado do histórico, com o número de mensagens que chegaram com o chat fechado." }
+    ],
+    "Silenciar no chat": [
+      { "img": "0.263.0/chat-silenciar.webp", "legenda": "Silenciar todos e cada jogador da mesa; quem joga sem conta aparece fora do chat." }
+    ]
+  },
   "0.262.0": {
     "Tela inicial com entrada": [
       { "img": "0.262.0/entrada-boas-vindas.webp", "legenda": "As boas-vindas depois da entrada: a arte do deck escolhido ao fundo, o título e os quatro decks, que chegam um depois do outro." }

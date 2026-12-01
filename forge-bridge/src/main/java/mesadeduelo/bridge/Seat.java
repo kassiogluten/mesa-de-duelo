@@ -66,6 +66,8 @@ final class Seat {
     volatile long saidAt;
     /** Última carta apontada para a mesa ({@link CardPointer}). */
     volatile long pointedAt;
+    /** O ritmo das mensagens do chat da partida ({@link MatchChat}). */
+    final MatchChat.Pace chatPace = new MatchChat.Pace();
     /** Desistiu deste jogo (no Commander com vários jogadores, a mesa tira o assento de vista). */
     volatile boolean conceded;
     volatile RegisteredPlayer registered;

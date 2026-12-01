@@ -393,4 +393,25 @@ public class AccountsTest {
         assertNull(publics.read(two));
         assertNull(publics.read("../conta"));
     }
+
+    @Test public void mutedListCanBeUndoneAndGoesAwayWithTheAccount() throws IOException {
+        Accounts a = accounts();
+        ChatModeration chat = new ChatModeration(a.dir().resolve("chat-moderacao.json"), now::get);
+        a.chat(chat);
+        String ana = enter(a, "21"), bia = enter(a, "22");
+        String anaId = Accounts.accountId("21"), biaId = Accounts.accountId("22");
+        chat.mute(anaId, biaId, "Bia", true);
+        chat.mute(biaId, anaId, "Ana", true);
+        var list = json(a.handle("GET", "silenciados", ana, new byte[0], "ip")).getAsJsonArray("silenciados");
+        assertEquals(1, list.size());
+        assertEquals("Bia", list.get(0).getAsJsonObject().get("nome").getAsString());
+        assertEquals(400, a.handle("DELETE", "silenciados/xyz", ana, new byte[0], "ip").status());
+        assertEquals(200, a.handle("DELETE", "silenciados/" + biaId, ana, new byte[0], "ip").status());
+        assertFalse(chat.isMuted(anaId, biaId));
+        assertEquals(401, a.handle("GET", "silenciados", null, new byte[0], "ip").status());
+        // Apagar a conta tira a Ana da lista de quem a silenciou.
+        assertEquals(200, a.handle("DELETE", "conta", ana, new byte[0], "ip").status());
+        assertFalse(chat.isMuted(biaId, anaId));
+        assertEquals(0, json(a.handle("GET", "silenciados", bia, new byte[0], "ip")).getAsJsonArray("silenciados").size());
+    }
 }

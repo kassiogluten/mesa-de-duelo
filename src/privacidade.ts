@@ -13,7 +13,7 @@ iniciarTema();
  * endereço cadastrado na tela de consentimento do Google. Precisa acompanhar o código: o que muda no que o jogo guarda
  * ou envia muda aqui também, com a data no topo.
  */
-const UPDATED = '8 de novembro de 2026';
+const UPDATED = '30 de novembro de 2026';
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const whatsapp = ext(WHATSAPP.link, `WhatsApp ${WHATSAPP.label}`);
 
@@ -80,6 +80,7 @@ app.innerHTML = `
         <li>as preferências da mesa: som, aviso de turno, ritmo, passar a vez automaticamente e as etapas em que o jogo para;</li>
         <li>os decks que você salvar enquanto estiver conectado, incluindo os apagados há menos de 30 dias, que ficam numa lixeira para você poder recuperar;</li>
         <li>a ligação entre a conta e as partidas que você jogar conectado, para mostrar em <strong>Minhas partidas</strong> quantas você jogou e venceu, com quais decks e contra quem. Só você vê essa página; os outros jogadores aparecem nela com o nome que usaram na sala;</li>
+        <li>no chat da partida: quem você silenciou (o código da conta e o nome que a pessoa usava na mesa), para continuar silenciado nas próximas partidas, e quantas contas diferentes já silenciaram a sua, para a moderação. <strong>As mensagens do chat não são guardadas:</strong> passam pelo servidor só para chegar aos outros jogadores da partida e não entram nos relatos;</li>
         <li>as sessões abertas (uma por aparelho conectado), guardadas de forma que não podem ser usadas por quem lê o arquivo. Uma sessão vale 180 dias e se renova enquanto você usa o jogo.</li>
       </ul>
       <p><strong>O e-mail e o nome completo não são guardados.</strong> A foto não é mostrada aos outros jogadores: ela aparece só no seu cabeçalho.</p>
@@ -117,6 +118,7 @@ app.innerHTML = `
       <ul>
         <li><strong>Conta:</strong> até você apagá-la.</li>
         <li><strong>Decks apagados:</strong> 30 dias na lixeira da conta.</li>
+        <li><strong>Chat da partida:</strong> as mensagens não ficam guardadas. Quem você silenciou fica até você desfazer em <strong>Silenciados</strong>, no menu da conta; a contagem de quem silenciou a sua conta, até você apagar a conta.</li>
         <li><strong>Sessão de um aparelho:</strong> 180 dias sem usar o jogo, ou até você sair.</li>
         <li><strong>Relatos:</strong> até 90 dias.</li>
         <li><strong>Partida em andamento:</strong> enquanto existir, e pouco tempo depois do fim.</li>

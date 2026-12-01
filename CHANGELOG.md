@@ -8,6 +8,14 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.263.0] - 2026-11-30
+
+### Novo
+
+- **Chat da partida.** Nas salas em rede, quem joga com a conta conectada ganha um botão de balão no topo da mesa, ao lado do histórico, que abre o chat: mensagens de até 120 caracteres, frases prontas (Boa sorte!, Boa jogada!, Deixa eu pensar…, Um momento, por favor, Ops!, Valeu!, Foi mal!, Bom jogo!) e oito reações em emoji. A mensagem de outro jogador aparece também num balão junto do retrato dele, por alguns segundos, e o botão mostra quantas chegaram com o chat fechado. Quem joga sem conta, ou só assiste, não lê nem escreve no chat; sem conta, o painel explica como entrar.
+- **Regras de segurança no chat.** Palavrões viram asteriscos; ofensas graves, links, e-mails e números de telefone ou de documento são recusados, com o motivo logo abaixo do campo. Também não passam mensagens em sequência rápida demais nem a mesma mensagem repetida em seguida, e três mensagens recusadas por ofensa pausam o chat de quem mandou por cinco minutos. As mensagens não ficam guardadas no servidor nem vão junto nos relatos.
+- **Silenciar no chat.** Em **Silenciar**, no painel do chat, dá para silenciar cada jogador ou ligar **Silenciar todos**. Quem você silencia continua silenciado nas próximas partidas, em qualquer aparelho, e não fica sabendo; para desfazer, use o mesmo botão ou a nova lista **Silenciados**, no menu da conta.
+
 ## [0.262.0] - 2026-11-29
 
 ### Mudou

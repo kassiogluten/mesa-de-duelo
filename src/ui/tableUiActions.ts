@@ -44,6 +44,7 @@ export interface UiActionDeps extends Pick<TableCtx, '$' | 'opts' | 'client' | '
   focus: OpponentFocus;
   setMenu(open: boolean, restore?: boolean): void;
   setLog(open: boolean, restore?: boolean): void;
+  chat: { toggle(): void; close(): void };
   startPassingTurn(): void;
   toggleDetails(): void;
   minimizeQuestion(ui: string): void;
@@ -146,6 +147,8 @@ export function createUiActions(d: UiActionDeps) {
       button.textContent = bridge ? `Regras ${s?.rulesVersion ?? '?'} · Motor ${s?.engineVersion ?? '?'}` : `Mesa de Duelo ${VERSION}`;
     },
     'log': () => { d.errors.set(false); d.setLog($('#fLogDrawer').hidden, true); },
+    'chat': () => d.chat.toggle(),
+    'chat-close': () => d.chat.close(),
     'replay-stop': () => { d.stopPresentation(); d.renderTable(); },
     'errors': () => { d.errors.set($('#fErrorsDrawer').hidden, true); },
     'feedback': () => { d.setMenu(false); d.opts.onFeedback?.({ kind: 'sugestao' }); },

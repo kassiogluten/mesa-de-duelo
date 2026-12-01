@@ -107,6 +107,12 @@ public final class Main {
             feedback.authors(accounts::reportAuthor);
             accounts.history(history);
             rooms.accounts(accounts::accountOfToken);
+            if (accounts.enabled()) {
+                ChatModeration chat = ChatModeration.inDir(store.dir().getParent());
+                rooms.chat.moderation(chat);
+                accounts.chat(chat);
+                admin.chat(chat);
+            }
             Tournaments tournaments = Tournaments.inDir(store.dir().getParent(), accounts);
             server.tournaments(tournaments);
             CardDataCache cardData = CardDataCache.fromSystem();

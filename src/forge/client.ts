@@ -1,6 +1,6 @@
 import type { DeckData, DeckFormat } from '../decks';
 import { viaMirror } from '../scryfallMirror';
-import type { ClientMessage, DeckValidation, FRoom, FState, NoticeDetail, PublicRoom, ReplyMessage, RequestMessage, RequestReplies, RoomInfo, RoomSaying, ServerMessage, ServerNoticeData, SimilarCard } from './protocol';
+import type { ClientMessage, DeckValidation, FRoom, FState, NoticeDetail, PublicRoom, ReplyMessage, RequestMessage, RequestReplies, RoomInfo, RoomSaying, ServerMessage, ChatMessage, ChatState, ServerNoticeData, SimilarCard } from './protocol';
 
 export type * from './protocol';
 
@@ -83,6 +83,10 @@ export class ForgeClient {
   onRoom: (r: FRoom) => void = () => {};
   onRoomSay: (seat: number, key: RoomSaying) => void = () => {};
   onPoint: (player: number, card: number) => void = () => {};
+  /** Chat da partida: mensagem, estado (quem tem conta, quem foi silenciado) e recusa. */
+  onChat: (msg: ChatMessage) => void = () => {};
+  onChatState: (state: ChatState) => void = () => {};
+  onChatError: (text: string) => void = () => {};
   /** A partida foi aberta em outra janela, que assumiu o assento: não adianta reconectar sozinho. */
   replaced = false;
   /** A ponte não conhece mais a partida pedida no "rejoin". */
@@ -173,6 +177,9 @@ export class ForgeClient {
           case 'room': this.room = msg.room; this.onRoom(msg.room); break;
           case 'room-say': this.onRoomSay(msg.seat, msg.key); break;
           case 'point': this.onPoint(msg.player, msg.card); break;
+          case 'chat': this.onChat(msg); break;
+          case 'chat-state': this.onChatState({ on: !!msg.on, blocked: !!msg.blocked, seats: Array.isArray(msg.seats) ? msg.seats : [], muted: Array.isArray(msg.muted) ? msg.muted : [] }); break;
+          case 'chat-error': this.onChatError(String(msg.text ?? '')); break;
           case 'validation-error': this.onValidation(msg.validation, msg.target ?? ''); break;
           case 'hello': this.onHello(msg); break;
           case 'toast': this.onNotice(msg.text, false, msg.title || Array.isArray(msg.cards) || Array.isArray(msg.groups) ? { title: msg.title, cards: Array.isArray(msg.cards) ? msg.cards : undefined, groups: Array.isArray(msg.groups) ? msg.groups : undefined } : undefined); break;

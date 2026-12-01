@@ -5,6 +5,7 @@ import { clearSyncNotice, flush, forgetAccount, onSyncChange, restore, startSync
 import { ACCOUNT_BACKUP_PREFIX, exportDeckRecovery } from '../decks';
 import { NAME_KEY } from '../conta/prefs';
 import { esc } from './cardtext';
+import { openMutedPlayers } from './mutedPlayers';
 
 /** Há cópia dos decks de antes de "Usar só os da conta"? */
 const hasBackup = () => { try { return Object.keys(localStorage).some(k => k.startsWith(ACCOUNT_BACKUP_PREFIX)); } catch { return false; } };
@@ -20,7 +21,7 @@ function syncLine(): string {
 }
 
 /**
- * A conta no cabeçalho: o botão do Google para quem não entrou; a foto, com um menu (sincronia, Minhas partidas, Lixeira,
+ * A conta no cabeçalho: o botão do Google para quem não entrou; a foto, com um menu (sincronia, Minhas partidas, Lixeira, Silenciados,
  * Privacidade, Sair, Apagar minha conta), para quem entrou. Cada tela tem o seu cabeçalho, e todos acompanham a
  * mesma conta.
  */
@@ -51,6 +52,7 @@ export function mountContaMenu(slot: HTMLElement) {
       + `<a role="menuitem" href="/partidas">Minhas partidas</a>`
       + `<a role="menuitem" href="/torneios">Meus torneios</a>`
       + `<button type="button" role="menuitem" data-conta="lixeira">Lixeira</button>`
+      + `<button type="button" role="menuitem" data-conta="silenciados">Silenciados</button>`
       + (hasBackup() ? `<button type="button" role="menuitem" data-conta="copia">Baixar decks de antes da conta</button>` : '')
       + `<a role="menuitem" href="/privacidade#conta">Privacidade</a>`
       + `<button type="button" role="menuitem" data-conta="sair">Sair</button>`
@@ -76,6 +78,7 @@ export function mountContaMenu(slot: HTMLElement) {
       closeMenu();
       if (action === 'sair') void perguntarSair();
       else if (action === 'lixeira') void abrirLixeira();
+      else if (action === 'silenciados') void openMutedPlayers();
       else if (action === 'copia') baixarCopia();
       else void confirmarApagar();
     });

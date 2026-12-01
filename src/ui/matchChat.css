@@ -1,0 +1,67 @@
+/* Chat da partida (matchChat.ts): o botão do balão no topo, o painel e os balões junto dos retratos. */
+
+/* Botão no topo, igual ao do histórico, com o número de mensagens novas no canto. */
+.forge .topbar .chat-btn { position: relative; display: inline-grid; place-items: center; padding: 5px 9px; }
+.forge .topbar .chat-btn svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.forge .topbar .chat-btn[aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.chat-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
+  background: var(--gold); color: #111; font: 700 11px/18px var(--body); text-align: center; pointer-events: none; }
+@media (max-width: 760px), (max-height: 500px) { .forge .topbar .chat-btn { min-width: 44px; min-height: 44px; } }
+
+/* Painel à direita, do mesmo jeito que o histórico fica à esquerda; no celular em pé, uma folha embaixo. */
+.forge .chat-panel { position: absolute; z-index: 11; top: 6vh; right: 1vw; bottom: 26vh; width: min(340px, 86vw); display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; box-sizing: border-box; border-radius: 12px; background: var(--panel); -webkit-backdrop-filter: blur(12px) brightness(.55); backdrop-filter: blur(12px) brightness(.55); border: 1px solid var(--line); box-shadow: 0 8px 28px #0009; overflow: hidden; animation: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.forge .chat-panel[hidden] { display: none; }
+.forge .chat-panel h2 { margin: 0; font: 700 15px var(--display); color: var(--gold); }
+.forge .chat-panel .stack-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .forge .chat-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 72vh; }
+}
+
+.chat-notice { margin: 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--ink); font-size: 13px; line-height: 1.4; }
+.chat-log { flex: 1 1 auto; min-height: 72px; margin: 0; padding: 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.35; }
+.chat-log:empty::before { content: 'Nenhuma mensagem ainda.'; color: var(--muted); }
+.chat-line { overflow-wrap: anywhere; color: var(--ink); }
+.chat-who { color: var(--sleeve-light, var(--gold)); font-weight: 700; }
+.chat-line.mine .chat-who { color: var(--muted); }
+.chat-line.reaction .chat-text { font-size: 20px; line-height: 1; vertical-align: middle; }
+
+.chat-compose { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.chat-compose[hidden] { display: none; }
+.chat-reactions { display: flex; flex-wrap: wrap; gap: 2px; }
+.chat-reaction { min-width: 36px; min-height: 36px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 20px; line-height: 1; cursor: pointer;
+  transition: transform .12s, border-color .12s; }
+.chat-reaction:hover, .chat-reaction:focus-visible { border-color: var(--line); transform: scale(1.12); }
+.chat-phrases { display: flex; flex-wrap: wrap; gap: 4px; }
+.chat-phrase { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-deep); color: var(--ink); font: 500 12px var(--body); cursor: pointer; }
+.chat-phrase:hover, .chat-phrase:focus-visible { border-color: var(--gold); }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-deep); color: var(--ink); font: 400 14px var(--body); }
+.chat-form input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.chat-send { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; }
+.chat-error { margin: 0; color: var(--danger, #ff8a80); font-size: 12px; line-height: 1.35; }
+
+/* Aberto, o bloco de silenciar divide a altura com as mensagens e rola dentro do painel, sem passar da borda. */
+.chat-people { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 6px; font-size: 13px; }
+.chat-people[hidden] { display: none; }
+.chat-people summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.chat-people[open] summary { margin-bottom: 4px; }
+.chat-people-list { margin: 4px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.chat-people-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-person { color: var(--sleeve-light, var(--ink)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-people-list .ghost-btn { padding: 4px 10px; font-size: 12px; }
+.chat-people-list .ghost-btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.chat-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* Balão junto do retrato de quem mandou: na cor do jogador, com no máximo duas linhas. */
+.chat-balloon { --say: var(--sleeve-light, var(--gold, #f2b54c)); position: fixed; z-index: 58; max-width: 220px; padding: 6px 10px; border-radius: 12px; pointer-events: none;
+  transform: translate(-50%, -100%); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 2px solid var(--say); color: var(--ink);
+  font: 500 13px/1.3 var(--body); box-shadow: 0 4px 14px #0008; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  animation: chat-balloon-in .18s ease-out; }
+.chat-balloon b { color: var(--say); }
+.chat-balloon.below { transform: translate(-50%, 0); }
+.chat-balloon.reaction { padding: 2px 6px; border: 0; background: none; box-shadow: none; overflow: visible; animation: chat-reaction-in 2.6s ease-out forwards; }
+.chat-balloon-emoji { font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 6px #000a); }
+@keyframes chat-balloon-in { from { opacity: 0; margin-top: 6px; } }
+@keyframes chat-reaction-in { 0% { opacity: 0; scale: .4; } 12% { opacity: 1; scale: 1.15; } 22% { scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -14px; } }
+@media (prefers-reduced-motion: reduce) { .chat-balloon, .chat-balloon.reaction { animation: none; } }

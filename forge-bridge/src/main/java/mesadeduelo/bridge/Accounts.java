@@ -58,6 +58,8 @@ import mesadeduelo.bridge.Admin.Response;
  *   GET    publicos                {publicos: {deckId: código}}: os decks da conta com link público
  *   POST   publicos/{id}           {codigo}: publica o deck da conta (ver {@link PublicDecks})
  *   DELETE publicos/{id}           tira o deck do ar
+ *   GET    silenciados             {silenciados: [{id, nome, em}]}: quem a conta silenciou no chat da partida ({@link ChatModeration})
+ *   DELETE silenciados/{id}        volta a ver as mensagens dessa conta
  *
  * Só "sincronizar" aceita corpo grande (até {@link #MAX_SYNC_BYTES}, para o primeiro login com muitos decks);
  * o resto passa pelo agregador de 64 KB.
@@ -88,6 +90,8 @@ final class Accounts {
     private volatile MatchHistory history;
     /** Decks públicos (link /d/CÓDIGO); null deixa as rotas de publicar fora do ar. */
     private volatile PublicDecks publics;
+    /** Quem silenciou quem no chat da partida; null deixa a lista de silenciados vazia. */
+    private volatile ChatModeration chat;
     /** Vínculos da mesa no PC em andamento (só na memória). */
     private final AccountLinks links;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>(64),
@@ -121,6 +125,7 @@ final class Accounts {
     boolean enabled() { return google != null; }
     void history(MatchHistory history) { this.history = history; }
     void publicDecks(PublicDecks publics) { this.publics = publics; }
+    void chat(ChatModeration chat) { this.chat = chat; }
     Path dir() { return dir; }
     synchronized int count() { return accounts; }
     synchronized int sessionCount() { return sessions.size(); }
@@ -148,6 +153,7 @@ final class Accounts {
             if (path.equals("partidas") && "GET".equals(method)) return matches(account, query);
             String[] parts = path.split("/");
             if (parts[0].equals("publicos")) return publics(method, account, parts);
+            if (parts[0].equals("silenciados")) return muted(method, account, parts);
             if (parts.length == 3 && parts[0].equals("lixeira") && parts[2].equals("restaurar") && "POST".equals(method)) return restore(account, parts[1]);
             return Response.error(404, "Rota desconhecida das contas.");
         } catch (IllegalArgumentException e) {
@@ -326,10 +332,34 @@ final class Accounts {
         if (sessions.remove(hash(token(authorization))) != null) saveSessions();
     }
 
+    /** GET silenciados e DELETE silenciados/{id}. */
+    private Response muted(String method, String account, String[] parts) {
+        ChatModeration c = chat;
+        if (parts.length == 1 && "GET".equals(method)) {
+            if (c != null) return Response.json(200, c.listOf(account));
+            JsonObject empty = new JsonObject(); empty.add("silenciados", new com.google.gson.JsonArray());
+            return Response.json(200, empty);
+        }
+        if (parts.length == 2 && "DELETE".equals(method)) {
+            if (!parts[1].matches("[0-9a-f]{64}")) return Response.error(400, "Conta inválida.");
+            if (c != null) c.mute(account, parts[1], null, false);
+            return Response.json(200, new JsonObject());
+        }
+        return Response.error(405, "Use GET ou DELETE.");
+    }
+
+    /** O nome da conta para os outros ({@link #nickname}), para a área de admin; null sem conta ou sem nome. */
+    synchronized String nicknameOf(String account) {
+        try { JsonObject a = account != null && account.matches("[0-9a-f]{64}") ? read(account) : null; return a == null ? null : nickname(a); }
+        catch (IOException | RuntimeException e) { return null; }
+    }
+
     private synchronized void delete(String account) throws IOException {
         if (Files.deleteIfExists(file(account))) accounts--;
         PublicDecks p = publics;
         if (p != null) p.forget(account);
+        ChatModeration c = chat;
+        if (c != null) c.forget(account);
         sessions.values().removeIf(s -> s.account().equals(account));
         saveSessions();
         // As partidas ficam no histórico, sem a ligação com a conta.

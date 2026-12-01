@@ -687,3 +687,12 @@ Pedido em 26/11/2026. Os decks prontos têm o preço em reais (LigaMagic, `price
 
 - [ ] Mostrar o preço (as cartas com o sideboard) no ladrilho e onde a mesa no PC mostrar os detalhes do deck, com a explicação do valor (só o deck principal, as cartas sem cotação e a data), como na mesa do navegador.
 - [ ] Cotação de mais de 30 dias apagada, como o preço das cartas (`cards/card_prices.gd`).
+
+## 157. Mesa no PC: chat da partida
+
+Pedido em 30/11/2026. A mesa do navegador ganhou o chat da partida (texto filtrado pelo servidor, frases prontas, reações, silenciar cada jogador ou todos, só para quem joga com a conta). O servidor e o protocolo já servem às duas mesas (`chat`, `chat-mute`, `chat-state` e `chat-error` em `src/forge/protocol.ts`, já listados em `godot-table/net/protocol.gd`); falta a mesa no PC (`godot-table/`).
+
+- [ ] Botão do chat no topo, com o número de mensagens novas, e o painel com as mensagens, as oito reações, as frases prontas (os mesmos textos de `src/ui/matchChat.ts`), o campo de até 120 caracteres e o erro que o servidor devolve.
+- [ ] Balão junto do retrato de quem mandou, na cor do jogador.
+- [ ] Silenciar cada jogador e Silenciar todos (a preferência `mesa:chatMuteAll`, que acompanha a conta).
+

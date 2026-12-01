@@ -27,6 +27,7 @@ import io.netty.channel.Channel;
  * é opcional, e {type:"room-deck", deck} escolhe ou troca o deck dentro da sala até a partida começar; host, join e room-deck aceitam cover, a carta
  * cuja arte representa o deck no lobby, e bracket (1 a 5), a faixa de poder que o jogador deu ao deck de Commander
  * (start também, com o de cada deck escolhido para o computador dentro do próprio deck); {type:"room-say", key} manda uma mensagem pronta aos outros da sala;
+ * {type:"chat" | "chat-mute" | "chat-state"} é o chat da partida, só entre quem joga com conta ({@link MatchChat});
  * {type:"ping"} responde {type:"pong"} na hora (o ping que a mesa mostra);
  * {type:"list-rooms"} lista as salas públicas abertas e as em andamento;
  * {type:"watch", code, name} assiste à partida já começada de uma sala, sem ocupar assento (pública ou privada, com o código);
@@ -108,6 +109,9 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
     /** Token da sessão da conta → id da conta, ou null; sem contas ligadas, ninguém tem dono. */
     private volatile java.util.function.Function<String, String> accountOf = token -> null;
     void accounts(java.util.function.Function<String, String> resolver) { accountOf = resolver; }
+
+    /** Chat da partida; fica fora do ar até receber a moderação (com as contas ligadas). */
+    final MatchChat chat = new MatchChat(System::currentTimeMillis);
 
     /** {conta: token, deckId} da mensagem de começar, criar ou entrar; null sem token válido. */
     private Owner owner(JsonObject msg) {
@@ -304,6 +308,11 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "fill-computers" -> fillWithComputers(ch);
                 case "room-ready" -> roomReady(ch, !msg.has("on") || msg.get("on").getAsBoolean());
                 case "room-say" -> say(ch, MatchConfig.string(msg, "key"));
+                case "chat", "chat-mute", "chat-state" -> {
+                    Session s = byChannel.get(ch);
+                    Seat seat = s == null ? null : s.seatOf(ch);
+                    if (seat != null) chat.handle(s, seat, type, msg);
+                }
                 case "rejoin" -> rejoin(ch, code(msg), msg.has("token") ? MatchConfig.string(msg, "token") : "");
                 case "rematch" -> rematch(ch);
                 case "leave" -> leave(ch);

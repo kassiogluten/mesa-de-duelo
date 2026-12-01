@@ -597,6 +597,46 @@ Mensagens prontas do lobby; a ponte recusa qualquer outra.
 'hello' | 'back' | 'invite' | 'glhf'
 ```
 
+## ChatPhrase
+
+Frases prontas do chat da partida (o texto fica na mesa, src/ui/matchChat.ts).
+
+```ts
+'gl' | 'nice' | 'thinking' | 'wait' | 'oops' | 'thanks' | 'sorry' | 'gg'
+```
+
+## ChatReaction
+
+Reações do chat da partida (o emoji fica na mesa).
+
+```ts
+'thumbs' | 'clap' | 'laugh' | 'wow' | 'sad' | 'think' | 'fire' | 'heart'
+```
+
+## ChatMessage
+
+Mensagem do chat da partida: texto livre (já filtrado pelo servidor), frase pronta ou reação.
+
+| Campo | Tipo | O que é |
+|---|---|---|
+| `seat` | `number` |  |
+| `id` | `number` |  |
+| `text?` | `string` |  |
+| `phrase?` | `ChatPhrase` |  |
+| `reaction?` | `ChatReaction` |  |
+| `masked?` | `boolean` |  |
+
+## ChatState
+
+O chat para este assento: se ele pode usar, se a moderação bloqueou, os assentos com conta e os que ele silenciou.
+
+| Campo | Tipo | O que é |
+|---|---|---|
+| `on` | `boolean` |  |
+| `blocked` | `boolean` |  |
+| `seats` | `number[]` |  |
+| `muted` | `number[]` |  |
+
 ## FSkipVote
 
 `slow`: a votação é para pular a vez de quem está demorando (conectado), não o turno de quem caiu.
@@ -795,6 +835,12 @@ Quem joga com a conta conectada: o token da sessão e o deck salvo, para a parti
   | ({ type: 'room-deck'; requestId: string; deck: unknown; cover?: string; bracket?: number } & MatchOwner)
   | { type: 'lab-host'; name: string; scenario: LabScenario }
   | { type: 'room-say'; key: RoomSaying }
+  /** Chat da partida (só com a conta conectada): texto até 120 caracteres, frase pronta ou reação. */
+  | { type: 'chat'; text: string } | { type: 'chat'; phrase: ChatPhrase } | { type: 'chat'; reaction: ChatReaction }
+  /** Silencia (ou desfaz) a conta de quem joga no assento, nesta e nas próximas partidas. */
+  | { type: 'chat-mute'; seat: number; on: boolean }
+  /** Pede o chat-state. */
+  | { type: 'chat-state' }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'watch'; code: string; name: string } | { type: 'watch-player'; player: number } | { type: 'watchable'; on: boolean } | { type: 'fill-computers' } | { type: 'room-ready'; on: boolean }
   | { type: 'validate-deck'; requestId: string; format: DeckFormat; deck: unknown }
@@ -893,6 +939,10 @@ Tudo o que o servidor manda à mesa. Campo novo numa mensagem: declare aqui (o e
 | FState
   | { type: 'room'; room: FRoom }
   | { type: 'room-say'; seat: number; key: RoomSaying }
+  | ({ type: 'chat' } & ChatMessage)
+  | ({ type: 'chat-state' } & ChatState)
+  /** Mensagem do chat recusada (filtro, ritmo, bloqueio): só para quem mandou. */
+  | { type: 'chat-error'; text: string }
   /** Alguém (player: o id do jogador) apontou uma carta da mesa; vem também para quem apontou. */
   | { type: 'point'; player: number; card: number }
   | { type: 'validation-error'; validation: DeckValidation; target: string; requestId?: string }

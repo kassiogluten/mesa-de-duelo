@@ -109,6 +109,7 @@ import { createTableOverlay } from './tableOverlay';
 import { createTableTopBar } from './tableTopBar';
 import { attachPreviewInput, createCardPreview } from './tablePreview';
 import { createCardPointer } from './cardPointer';
+import { createMatchChat } from './matchChat';
 import { attachTableKeyboard } from './tableKeyboard';
 import { createInputActions } from './tableInputActions';
 import { createUiActions } from './tableUiActions';
@@ -144,6 +145,8 @@ export interface ForgeTableView {
   diagnostic(d: { code: string; action?: string; text: string }): void;
   /** Alguém apontou uma carta da mesa: ela pulsa com o nome de quem apontou. */
   pointed(player: number, card: number): void;
+  /** Chat da partida: o que chega do servidor (matchChat.ts). */
+  chat: Pick<ReturnType<typeof createMatchChat>, 'message' | 'state' | 'error'>;
   /** Painel aberto por cima da mesa (menu, Opções, zona…), que o voltar do celular fecha. */
   panelOpen(): boolean;
   closePanel(): void;
@@ -565,6 +568,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
   const toasts = createToasts(root, { findCard: id => findCard(id), image, setHTML });
   // Apontar uma carta para os outros jogadores (botão "Apontar" da carta aberta) e o destaque de quem apontou.
   const pointer = createCardPointer(ctx);
+  const chat = createMatchChat(ctx);
   const preview = createCardPreview({ ...ctx, eventCard: key => historyLog.card(key) ?? removals.card(key) ?? reveals.card(key) ?? toasts.card(key), pointAction: c => pointer.action(c) });
   function notice(text: string, error = false, detail?: NoticeDetail) {
     text = choiceNotice(fixPossessives(text, playerNames()));
@@ -578,7 +582,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
   }
 
   // ---------- Eventos ----------
-  const ui = createUiActions({ ...ctx, attack, passMenu, settings, errors, removals, reveals, turnNotice, turnBuzz, hand, focus, setMenu, setLog,
+  const ui = createUiActions({ ...ctx, attack, passMenu, settings, errors, removals, reveals, turnNotice, turnBuzz, hand, focus, setMenu, setLog, chat,
     startPassingTurn: () => inputs.startPassingTurn(), toggleDetails: () => actionBox.toggleDetails(), minimizeQuestion: id => question.minimize(id),
     closeStackGallery: () => stack.closeGallery(), closeZone: () => zone.close() });
   attachTableClicks({ ...ctx, ui, phases, seats, question, zone, overlay, inputs, attack, historyLog, replayLine, focus, stops, opponentStops, passMenu, passLevel, setMenu,
@@ -614,7 +618,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
       $('#fOverlay').hidden = true;
       $('#fQuestion').hidden = true;
       $('#fZone').hidden = true;
-      settings.syncPassLevel(); stops.sync(); settings.syncTurnNotice(); settings.syncDevice(); syncModal();
+      settings.syncPassLevel(); stops.sync(); settings.syncTurnNotice(); settings.syncDevice(); syncModal(); chat.reset();
     },
     render,
     // O voltar do celular: fecha o painel de cima ou sai pela mesma pergunta do menu.
@@ -627,6 +631,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
       overlay.reconnecting(attempt);
     },
     pointed(player, card) { pointer.show(player, card); },
+    chat,
     diagnostic(d) { errors.record('ação ignorada', d.text, d.action ? `ação: ${d.action}` : undefined); },
     disconnected(reason) {
       errors.record('conexão', reason ?? 'Conexão perdida com o servidor da partida.');

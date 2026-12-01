@@ -25,7 +25,7 @@ export interface MatchWiring {
   session: MatchSession;
   connection: Pick<ForgeConnection, 'isCurrent' | 'forget'>;
   recording: RecordingSession;
-  table: Pick<ForgeTableView, 'render' | 'notice' | 'diagnostic' | 'disconnected' | 'pointed'>;
+  table: Pick<ForgeTableView, 'render' | 'notice' | 'diagnostic' | 'disconnected' | 'pointed' | 'chat'>;
   lobby: Pick<Lobby, 'showRoom' | 'setStatus' | 'roomSay'>;
   show(screen: Screen): void;
   /** Abre a mesa da partida (ou da assistida, com m null). */
@@ -44,7 +44,8 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
   let prev: FState | null = null;
   /** Aviso com lista (cartas que o computador não joga bem): chega antes do primeiro estado e espera a mesa abrir. */
   let heldNotice: [string, NoticeDetail] | null = null;
-  client.onSend = msg => { if (mine() && session.current) recorder.sent(msg); };
+  // O chat não entra na gravação da partida (que pode ir num relato): as conversas não saem da mesa.
+  client.onSend = msg => { if (mine() && session.current && !msg.type.startsWith('chat')) recorder.sent(msg); };
   client.onState = s => {
     if (!mine()) return;
     const m = session.current;
@@ -82,6 +83,9 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
   };
   client.onRoomSay = (seat, key) => lobby.roomSay(seat, key);
   client.onPoint = (player, card) => { if (session.screen === 'game') table.pointed(player, card); };
+  client.onChat = msg => { if (mine()) table.chat.message(msg); };
+  client.onChatState = state => { if (mine()) table.chat.state(state); };
+  client.onChatError = text => { if (mine()) table.chat.error(text); };
   client.onValidation = (validation, target) => {
     const message = `${target === 'opponent' ? 'Deck do computador: ' : ''}${validation.issues.map(issue => `${issue.card ? `${issue.card}: ` : ''}${issue.message}`).join(' ')}`;
     if (session.screen === 'game') table.notice(message, true);

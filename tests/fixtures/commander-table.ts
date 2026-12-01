@@ -54,3 +54,30 @@ Object.assign((window as any).fixture, {
 // Alerta de espera demorada: ?cenario=espera&quem=23&ms=310000 (36 é você).
 const q = new URLSearchParams(location.search);
 if (q.get('cenario') === 'espera') (window as any).fixture.wait(Number(q.get('quem') ?? 23), Number(q.get('ms') ?? 310000));
+
+/**
+ * Chat da partida: Carla (você, assento 2) com Ana e Bruno na conversa, Bruno silenciado e Diego sem conta. O envio
+ * volta como o servidor devolveria; `open` abre o painel.
+ */
+Object.assign((window as any).fixture, {
+  chat(open = true) {
+    const s = state as any;
+    s.room = { code: 'CHAT', seat: 2, token: 't', started: true, config: s.config, players: names.map((name, seat) => ({ name, connected: true, rematch: false, seat, playerId: ids[seat] })) };
+    let id = 0;
+    client.send = (message: any) => {
+      messages.push(message);
+      if (message.type === 'chat') setTimeout(() => view.chat.message({ seat: 2, id: ++id, text: message.text, phrase: message.phrase, reaction: message.reaction }));
+      return messages.length;
+    };
+    view.render();
+    view.chat.state({ on: true, blocked: false, seats: [0, 1, 2], muted: [1] });
+    view.chat.message({ seat: 0, id: ++id, phrase: 'gl' });
+    view.chat.message({ seat: 2, id: ++id, text: 'Valeu! Boa partida pra vocês também' });
+    view.chat.message({ seat: 0, id: ++id, text: 'Esse Ghalta veio cedo demais 😅' });
+    view.chat.message({ seat: 0, id: ++id, reaction: 'fire' });
+    if (open) root().querySelector<HTMLElement>('[data-ui="chat"]')?.click();
+  },
+  /** Mensagem que chega de outro jogador, com o balão junto do retrato. */
+  chatFrom(seat: number, text: string) { view.chat.message({ seat, id: Date.now(), text }); },
+});
+const root = () => document.querySelector<HTMLElement>('#table')!;

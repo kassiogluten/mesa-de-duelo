@@ -76,7 +76,7 @@ export function attachTableKeyboard(d: KeyboardDeps) {
     primary.click();
   });
   /**
-   * O painel aberto por cima da mesa que o voltar do celular fecha (menus, Opções, histórico, erros, cartas reveladas,
+   * O painel aberto por cima da mesa que o voltar do celular fecha (menus, Opções, histórico, chat, erros, cartas reveladas,
    * zona, galeria da pilha, foco num oponente), do mais à frente para o mais atrás. A pergunta, as seleções do ataque e a
    * janela de remoção (que só minimiza) ficam de fora: o voltar não mexe na jogada.
    */
@@ -91,6 +91,7 @@ export function attachTableKeyboard(d: KeyboardDeps) {
     if (!$('#fSettings').hidden) return () => d.settings.set(false);
     if (!$('#fMenu').hidden) return () => d.setMenu(false, true);
     if (!$('#fLogDrawer').hidden) return () => d.setLog(false, true);
+    if (!$('#fChat').hidden) return () => root.querySelector<HTMLElement>('[data-ui="chat-close"]')?.click();
     if (!$('#fErrorsDrawer').hidden) return () => d.errors.set(false, true);
     if (match.stackGalleryOpen) return () => d.closeStackGallery();
     if (match.zoneOf !== null || match.groupIds) return () => d.closeZone();
@@ -109,6 +110,7 @@ export function attachTableKeyboard(d: KeyboardDeps) {
     if (!$('#fSettings').hidden) { e.preventDefault(); d.settings.set(false); return; }
     if (!$('#fMenu').hidden) { e.preventDefault(); d.setMenu(false, true); return; }
     if (!$('#fLogDrawer').hidden) { e.preventDefault(); d.setLog(false, true); return; }
+    if (!$('#fChat').hidden) { e.preventDefault(); root.querySelector<HTMLElement>('[data-ui="chat-close"]')?.click(); return; }
     if (!$('#fErrorsDrawer').hidden) { e.preventDefault(); d.errors.set(false, true); return; }
     if (attack.selected.size || attack.pinned || attack.allGen !== null || attack.queue.queuedAttackers.length) { attack.clear(); e.preventDefault(); d.renderTable(); return; }
     if (match.selectedBlocker) { match.selectedBlocker = null; e.preventDefault(); d.renderTable(); return; }
