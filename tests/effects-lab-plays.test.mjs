@@ -46,7 +46,7 @@ function fakeTable() {
 
 test('every lab play button runs and sends events or panel commands, with a note for the panel', () => {
   const keys = PLAY_BUTTONS.flatMap(([, list]) => list.map(([key]) => key));
-  assert.equal(keys.length, 62);
+  assert.equal(keys.length, 63);
   for (const key of keys) {
     const t = fakeTable();
     const note = createLabPlays(t.lab).start(key);
@@ -101,6 +101,26 @@ test('krenkoMecanicas: Skirk sacrifices a token, Krenko arrives with haste for {
   assert.ok(krenko.tapped && !krenko.sick && krenko.keywords.includes('HASTE'));
   assert.equal(t.players[0].battlefield.filter(c => c.land && c.tapped).length, 4);
   assert.deepEqual(t.players[0].hand.map(c => c.name), ['Goblin Instigator', 'Shared Animosity', 'Mountain']);
+});
+
+test('edgarMecanicas: Cordial Vampire brings an eminence token, the attack and the token dying each put a +1/+1 counter on every Vampire, Blood Artist drains 1', () => {
+  const t = fakeTable();
+  createLabPlays(t.lab).start('edgarMecanicas');
+  const vampires = t.players[0].battlefield.filter(c => c.creature && /Vampire/.test(c.typeLine ?? ''));
+  assert.equal(vampires.length, 6);
+  assert.equal(t.events.filter(e => e.type === 'entered' && e.sourceName === 'Edgar Markov').length, 1);
+  // Dois marcadores em cada vampiro que ficou: o do ataque do Edgar e o do Cordial Vampire.
+  for (const v of vampires) assert.equal(v.counters?.P1P1, 2, v.name);
+  const edgar = vampires.find(c => c.name === 'Edgar Markov');
+  assert.deepEqual([edgar.power, edgar.toughness], [7, 7]);
+  assert.deepEqual(t.events.filter(e => e.type === 'left').map(e => [e.name, e.reason]), [['Vampire', 'destroyed']]);
+  // Na mesa de 2 do teste: o Edgar com iniciativa (6), a ficha livre (3) no oponente, e a troca com a 3/4.
+  assert.deepEqual(t.events.filter(e => e.type === 'damage').map(e => [e.from, e.amount, e.step]),
+    [['Edgar Markov', 6, 'first-strike'], ['Vampire', 3, 'regular'], ['Vampire', 3, 'regular'], ['Vizier of the Menagerie', 3, 'regular']]);
+  const drain = t.events.filter(e => e.type === 'life-changed');
+  assert.deepEqual(drain.map(e => [e.actor, e.delta]), [[OPP, -1], [ME, 1]]);
+  assert.equal(t.players[0].life, 41);
+  assert.deepEqual(t.players[0].hand.map(c => c.name), ['Vampire Nighthawk', 'Swords to Plowshares', 'Mortify']);
 });
 
 test('ward plays: the trigger names the Bolt it answered; unpaid it counters the Bolt and holds, paid the Bolt resolves', () => {

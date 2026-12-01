@@ -1,5 +1,5 @@
-// Edgar Markov (decks Sede de Sangue Vampírica e Banquete de Sangue): o plano de jogo com a eminência (edgarEminence) e o
-// tutorial numa partida só na mesa de 4 (edgarTutorial).
+// Edgar Markov (decks Sede de Sangue Vampírica e Banquete de Sangue): o plano de jogo com a eminência (edgarEminence), o
+// tutorial numa partida só na mesa de 4 (edgarTutorial) e as mecânicas e sinergias (edgarMecanicas).
 import { tokenImage } from '../tokenArt';
 import { land, type CommanderButtons, type CommanderKit, type CommanderPlay, type HandCard, type Step } from './kit';
 
@@ -11,16 +11,20 @@ export const HANDS = {
   edgarTutorial: [land('Mountain'), land('Swamp'), ['Blood Artist', 'Creature — Vampire', '{1}{B}', [0, 1]], ['Vampire Nighthawk', 'Creature — Vampire Shaman', '{1}{B}{B}', [2, 3]],
     ['Captivating Vampire', 'Creature — Vampire', '{1}{B}{B}', [2, 2]], ['Stromkirk Captain', 'Creature — Vampire Soldier', '{1}{B}{R}', [2, 2]],
     ['Swords to Plowshares', 'Instant', '{W}'], ['Mortify', 'Instant', '{1}{W}{B}']],
+  /** Mecânicas e sinergias: o Cordial Vampire da mão e mais cards do Banquete de Sangue (o único deck pronto com ele). */
+  edgarMecanicas: [['Cordial Vampire', 'Creature — Vampire', '{B}{B}', [1, 1]], ['Vampire Nighthawk', 'Creature — Vampire Shaman', '{1}{B}{B}', [2, 3]],
+    ['Swords to Plowshares', 'Instant', '{W}'], ['Mortify', 'Instant', '{1}{W}{B}']],
 } satisfies Record<string, HandCard[]>;
 
 export const buttons: CommanderButtons = {
   plan: [['edgarEminence', 'Edgar Markov (eminência)']],
-  tutorial: [['edgarTutorial', 'Tutorial do Edgar Markov (eminência, mesa de 4)']],
+  tutorial: [['edgarTutorial', 'Tutorial do Edgar Markov (eminência, mesa de 4)'],
+    ['edgarMecanicas', 'Mecânicas do Edgar Markov: Blood Artist, Captivating Vampire e Cordial Vampire (mesa de 4)']],
 };
 
 export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
-  const { lab, held, basic, attack, endCombat, me, opponents, lands, tapLands, creatureCard, stageFor, landDrop,
-    toCommandZone, after, payWith, castCommander, castCreature, ability, tokens, nextTurn, main, addCounter, strike } = kit;
+  const { lab, ME, OPP, held, basic, attack, endCombat, me, opp, opponents, lands, tapLands, creatureCard, stageFor, landDrop,
+    toCommandZone, onField, after, payWith, castCommander, castCreature, ability, tokens, nextTurn, main, addCounter, strike } = kit;
   const vampireToken = () => ({ ...lab.creature('Vampire', 1, 1, ''), token: true, typeLine: 'Token Creature — Vampire', sick: true, ...tokenImage('Vampire') });
 
   // ---- para o tutorial (edgarTutorial)
@@ -62,6 +66,24 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
         if (LORDS[c.name]) for (const v of vampires()) if (v !== c) grant(v, LORDS[c.name]!);
       }],
     ];
+  }
+
+  // ---- para as mecânicas e sinergias (edgarMecanicas)
+  const BLOOD_ARTIST_TEXT = 'Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.';
+  const CORDIAL_TEXT = 'Whenever this creature or another creature dies, put a +1/+1 counter on each Vampire you control.';
+  const cordial = () => creatureCard('Cordial Vampire', 1, 1, '{B}{B}', 'Creature — Vampire', [], { text: CORDIAL_TEXT });
+  /** Um gatilho indo à pilha (sem resolver): devolve o número dele na pilha. */
+  function pushTrigger(c: any, text: string, targets?: { cards: number[]; players: number[] }) {
+    const id = lab.newId();
+    lab.state().stack.push({ id, text, kind: 'trigger', source: structuredClone(c), controller: ME, ...(targets ? { targets } : {}) });
+    lab.emit('ability-activated', { card: structuredClone(c), sourceId: c.id, actor: ME, trigger: true, text, stackId: id, to: 'Stack', ...(targets ? { targets } : {}) });
+    return id;
+  }
+  /** Resolve o gatilho `id` de `c` e roda `then`. */
+  function resolveTrigger(c: any, id: number, then: () => void) {
+    const s = lab.state(); s.stack = s.stack.filter((x: any) => x.id !== id);
+    then();
+    lab.emit('resolved', { card: structuredClone(c), sourceId: c.id, actor: ME, trigger: true, stackId: id, from: 'Stack', to: 'Battlefield' });
   }
 
   return {
@@ -125,6 +147,74 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
         ...after(500, ability(() => held().cmd, ATTACK_TEXT, () => addCounter(vampires(), 'P1P1'), 1000)),
         [1100, () => { strike(held().attackers, 'first-strike'); }],
         [1000, endCombat],
+      ],
+    },
+    // ------------------------------------------------ mecânicas e sinergias do Edgar (mesa de 4)
+    // O Edgar já em campo (taxa +2), com Blood Artist, Captivating Vampire e duas fichas; os números já vêm com o +1/+1 do
+    // Captivating. O Cordial Vampire é conjurado ({B}{B}) e a eminência traz a ficha antes dele (7 vampiros). O Edgar e as
+    // duas fichas antigas atacam o Oponente 1: marcador +1/+1 em cada um dos sete. Ele bloqueia uma ficha com a 3/4; o Edgar
+    // causa 6 com iniciativa (40 → 34), a outra ficha 3 (34 → 31), e a ficha bloqueada morre. Os dois gatilhos de morrer vão
+    // juntos à pilha: o do Cordial resolve primeiro (outro marcador em cada um dos seis vampiros) e o do Blood Artist tira 1
+    // do Oponente 1 (31 → 30) e dá 1 a você (40 → 41).
+    edgarMecanicas: {
+      note: 'Mecânicas do Edgar Markov (mesa de 4): o Cordial Vampire é conjurado e a eminência traz a ficha; o Edgar e duas fichas atacam, marcador +1/+1 em cada vampiro; uma ficha morre no bloqueio, o Cordial Vampire põe outro marcador em cada vampiro e o Blood Artist tira 1 do oponente.',
+      steps: [
+        [0, () => {
+          const lord = (c: any) => ({ ...c, power: c.power + 1, toughness: c.toughness + 1, sick: false });
+          stageFor(HANDS.edgarMecanicas, [...lands('Swamp', 3), ...lands('Plains', 2), () => basic('Mountain'),
+            () => lord(bloodArtist()), () => ({ ...captivating(), sick: false }), () => lord(vampireToken()), () => lord(vampireToken())],
+            [() => basic('Forest'), () => basic('Forest'), () => basic('Forest'), () => ({ ...creatureCard('Vizier of the Menagerie', 3, 4, '{3}{G}', 'Creature — Snake Cleric'), controller: OPP })], [40, 40]);
+          for (const p of opponents()) p.life = 40;
+          held().edgar = onField(lord(edgarCard()));
+          held().cmd = held().edgar;
+          held().artist = me().battlefield.find((x: any) => x.name === 'Blood Artist');
+          held().blocker = opp().battlefield.find((x: any) => x.name === 'Vizier of the Menagerie');
+          [held().tokenA, held().tokenB] = me().battlefield.filter((x: any) => x.token);
+        }],
+        // Cordial Vampire ({B}{B}): a eminência dispara do Edgar em campo e a ficha resolve antes dele (7 vampiros).
+        ...vampireSpell(cordial, 'cordial', ['Swamp', 'Swamp'], '{B}{B}', 1100, () => held().edgar),
+        // O ataque: o Edgar e as duas fichas antigas; marcador +1/+1 em cada um dos sete vampiros.
+        [1100, () => { held().attackers = [held().edgar, held().tokenA, held().tokenB]; attack(held().attackers); }],
+        ...after(500, ability(() => held().edgar, ATTACK_TEXT, () => addCounter(vampires(), 'P1P1'), 1000)),
+        // O Oponente 1 bloqueia a primeira ficha com a 3/4.
+        [1200, () => {
+          const s = lab.state(), b = held().blocker; s.phase = 'COMBAT_DECLARE_BLOCKERS';
+          b.blocking = true;
+          const entry = s.combat.find((x: any) => x.attacker === held().tokenA.id); if (entry) entry.blockers = [b.id];
+          lab.emit('blockers', { actor: OPP, cards: [b.id] });
+        }],
+        // Iniciativa: o Edgar (6/6) primeiro.
+        [1300, () => {
+          lab.state().phase = 'COMBAT_FIRST_STRIKE_DAMAGE';
+          lab.damage(held().edgar, { player: OPP }, held().edgar.power, { combat: true, step: 'first-strike', commander: true });
+          lab.settle();
+        }],
+        // Dano normal: a ficha livre no oponente; a bloqueada e a 3/4 trocam 3, e a ficha morre.
+        [1300, () => {
+          const { tokenA, tokenB, blocker } = held();
+          lab.state().phase = 'COMBAT_DAMAGE';
+          lab.damage(tokenB, { player: OPP }, tokenB.power, { combat: true, step: 'regular' });
+          lab.damage(tokenA, { card: blocker.id }, tokenA.power, { combat: true, step: 'regular' });
+          lab.damage(blocker, { card: tokenA.id }, blocker.power, { combat: true, step: 'regular' });
+          lab.settle();
+          lab.leave(tokenA, 'Graveyard', 'destroyed'); // a mesa já a tirou no settle (dano letal); na mesa do teste, sai aqui
+        }],
+        // Os dois gatilhos de morrer vão juntos à pilha; o do Cordial (em cima) resolve primeiro.
+        [800, () => {
+          held().cordialCard = me().battlefield.find((x: any) => x.name === 'Cordial Vampire');
+          held().artistTrigger = pushTrigger(held().artist, BLOOD_ARTIST_TEXT, { cards: [], players: [OPP] });
+          held().cordialTrigger = pushTrigger(held().cordialCard, CORDIAL_TEXT);
+        }],
+        [1100, () => { resolveTrigger(held().cordialCard, held().cordialTrigger, () => addCounter(vampires(), 'P1P1')); }],
+        [1100, () => {
+          resolveTrigger(held().artist, held().artistTrigger, () => {
+            const o = opp(), a = held().artist;
+            o.life -= 1;
+            lab.emit('life-changed', { actor: o.id, delta: -1, loss: true, card: structuredClone(a), sourceId: a.id });
+            lab.lifeChange(ME, 1);
+          });
+        }],
+        [1200, endCombat],
       ],
     },
   };
