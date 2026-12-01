@@ -11,8 +11,8 @@ import { KEYS } from './storage';
 export type FunnelEvent = 'jogar' | 'deck' | 'partida-ia' | 'partida-sala' | `visita-${VisitSource}`;
 
 /** De onde a visita veio, só a categoria: o endereço de origem e o link não vão para o servidor. */
-export type VisitSource = 'instagram' | 'busca' | 'whatsapp' | 'youtube' | 'outro' | 'direto';
-export const VISIT_SOURCES: VisitSource[] = ['instagram', 'busca', 'whatsapp', 'youtube', 'outro', 'direto'];
+export type VisitSource = 'instagram' | 'tiktok' | 'youtube' | 'busca' | 'whatsapp' | 'outro' | 'direto';
+export const VISIT_SOURCES: VisitSource[] = ['instagram', 'tiktok', 'youtube', 'busca', 'whatsapp', 'outro', 'direto'];
 
 export function funnelUrl() { return bridgeHttpUrl('/api/funil'); }
 
@@ -35,23 +35,34 @@ function beacon(url: string, body: string) {
   void fetch(url, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
 }
 
+/**
+ * A marca do link (`?origem=` ou `utm_source`): o nome da rede por extenso ou abreviado, como as próprias redes mandam
+ * (o Instagram põe `utm_source=ig` no link da bio).
+ */
 const fromTag = (tag: string): VisitSource =>
-  /insta/.test(tag) ? 'instagram' : /whats|wpp|zap/.test(tag) ? 'whatsapp' : /youtu/.test(tag) ? 'youtube' : /google|busca|bing/.test(tag) ? 'busca' : 'outro';
+  /^(ig|insta)|instagram/.test(tag) ? 'instagram' : /^(tt|tk)$|tiktok/.test(tag) ? 'tiktok' : /^yt|youtu|shorts/.test(tag) ? 'youtube'
+    : /whats|wpp|zap|^wa$/.test(tag) ? 'whatsapp' : /google|busca|bing/.test(tag) ? 'busca' : 'outro';
 const SITES: [RegExp, VisitSource][] = [
-  [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(whatsapp\.com|wa\.me)$/, 'whatsapp'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'],
+  [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)tiktok\.com$/, 'tiktok'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'],
+  [/(^|\.)(whatsapp\.com|wa\.me)$/, 'whatsapp'],
   [/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|yahoo\.com|ecosia\.org|search\.brave\.com)$/, 'busca'],
 ];
+/** Os navegadores de dentro dos apps se apresentam pelo nome (o do TikTok, pelo da empresa ou pelo nome antigo do app). */
+const IN_APP: [RegExp, VisitSource][] = [[/\bInstagram\b/, 'instagram'], [/BytedanceWebview|musical_ly|\bTikTok\b|\btrill_/i, 'tiktok']];
+/** Marcas de origem que as redes põem no link: saem do endereço depois de contadas. */
+const TRACKING = /^(origem|utm_[a-z]+|fbclid|igsh|igshid|ttclid|si)$/;
 
 /**
- * A origem da visita: o `?origem=` (ou `utm_source`) do link, como o da bio do Instagram; senão o navegador de dentro do
- * Instagram; senão o site de onde a pessoa veio; sem nada disso, direto (digitou, favorito, app instalado ou um app que
- * não diz de onde veio, como o WhatsApp). `null` quando veio de outra página da própria mesa: não é visita nova.
+ * A origem da visita: a marca do link, como a da bio do Instagram ou do TikTok; senão o navegador de dentro do app;
+ * senão o site de onde a pessoa veio; sem nada disso, direto (digitou, favorito, app instalado ou um app que não diz
+ * de onde veio, como o WhatsApp). `null` quando veio de outra página da própria mesa: não é visita nova.
  */
 export function visitSource(url: string, referrer: string, userAgent: string): VisitSource | null {
   const here = new URL(url);
   const tag = (here.searchParams.get('origem') ?? here.searchParams.get('utm_source') ?? '').trim().toLowerCase();
   if (tag) return fromTag(tag);
-  if (/\bInstagram\b/.test(userAgent)) return 'instagram';
+  const app = IN_APP.find(([re]) => re.test(userAgent));
+  if (app) return app[1];
   let host = '';
   try { host = new URL(referrer).hostname.toLowerCase(); } catch { /* sem origem */ }
   if (!host) return 'direto';
@@ -61,15 +72,17 @@ export function visitSource(url: string, referrer: string, userAgent: string): V
 
 /**
  * Conta a visita uma vez por aba, pela origem, na primeira página da mesa que a aba abre (a tela inicial ou a /sobre).
- * Tira o `?origem=` do endereço, para quem copiar o link não levar a marca adiante.
+ * Tira do endereço as marcas de origem (`?origem=`, `utm_...`, `fbclid`...), para quem copiar o link não levá-las adiante.
  */
 export function countVisit(send: (url: string, body: string) => void = beacon) {
-  if (alreadySent().some(e => e.startsWith('visita-'))) return false;
-  const source = visitSource(location.href, document.referrer, navigator.userAgent);
+  // A origem sai do endereço ainda com as marcas; só depois elas são tiradas.
+  const counted = alreadySent().some(e => e.startsWith('visita-'));
+  const source = counted ? null : visitSource(location.href, document.referrer, navigator.userAgent);
   const here = new URL(location.href);
-  if (here.searchParams.has('origem')) {
-    here.searchParams.delete('origem');
-    try { history.replaceState(history.state, '', here.pathname + here.search + here.hash); } catch { /* fica com a marca */ }
+  const marks = [...here.searchParams.keys()].filter(key => TRACKING.test(key));
+  if (marks.length) {
+    for (const key of marks) here.searchParams.delete(key);
+    try { history.replaceState(history.state, '', here.pathname + here.search + here.hash); } catch { /* fica com as marcas */ }
   }
   return source ? countFunnel(`visita-${source}`, send) : false;
 }

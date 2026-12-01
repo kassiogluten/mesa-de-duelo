@@ -38,6 +38,13 @@ test('the origin of a visit is only its category: the link tag, the Instagram br
   assert.equal(visitSource(`${site}?utm_source=ig_bio_insta`, '', ua), 'instagram');
   assert.equal(visitSource(`${site}?origem=zap`, '', ua), 'whatsapp');
   assert.equal(visitSource(`${site}?origem=panfleto`, '', ua), 'outro');
+  // O link da bio do Instagram, como ele chega de verdade.
+  assert.equal(visitSource(`${site}?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0`, '', ua), 'instagram');
+  assert.equal(visitSource(`${site}?origem=tiktok`, '', ua), 'tiktok');
+  assert.equal(visitSource(`${site}?origem=shorts`, '', ua), 'youtube');
+  assert.equal(visitSource(`${site}?utm_source=yt`, '', ua), 'youtube');
+  assert.equal(visitSource(site, '', `${ua} musical_ly_2023800030 BytedanceWebview/d8a21c6`), 'tiktok', 'navegador de dentro do TikTok');
+  assert.equal(visitSource(site, 'https://www.tiktok.com/', ua), 'tiktok');
   assert.equal(visitSource(site, '', `${ua} Instagram 312.0.0.0 Android`), 'instagram', 'navegador de dentro do Instagram');
   assert.equal(visitSource(site, 'https://l.instagram.com/', ua), 'instagram');
   assert.equal(visitSource(site, 'https://www.google.com.br/', ua), 'busca');
@@ -53,14 +60,15 @@ test('a tab counts one visit, by its origin, and the link loses the tag', async 
   const { countVisit } = await import('../src/funnel.ts');
   store.clear();
   let replaced = null;
-  globalThis.location = { href: 'https://mesa.exemplo/?origem=instagram#x' };
+  globalThis.location = { href: 'https://mesa.exemplo/?sala=ABC&utm_source=ig&utm_medium=social&fbclid=xyz#x' };
   globalThis.document = { referrer: '' };
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0' }, configurable: true });
-  globalThis.history = { state: null, replaceState: (_s, _t, url) => { replaced = url; } };
+  // Como no navegador: o endereço muda na hora em que as marcas saem.
+  globalThis.history = { state: null, replaceState: (_s, _t, url) => { replaced = url; globalThis.location = { href: `https://mesa.exemplo${url}` }; } };
   const sent = [];
   const send = (url, body) => sent.push(JSON.parse(body));
   assert.equal(countVisit(send), true);
-  assert.equal(replaced, '/#x');
+  assert.equal(replaced, '/?sala=ABC#x', 'as marcas das redes saem; o resto do endereço fica');
   globalThis.location = { href: 'https://mesa.exemplo/' };
   globalThis.document = { referrer: 'https://www.google.com/' };
   assert.equal(countVisit(send), false, 'a mesma aba não conta outra visita');

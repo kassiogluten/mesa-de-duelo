@@ -34,13 +34,13 @@ import io.netty.handler.codec.http.QueryStringDecoder;
  *
  * Eventos: {@code jogar} (Jogar na /sobre), {@code deck} (deck escolhido), {@code partida-ia} e {@code partida-sala}
  * (partida começou), e {@code visita-<origem>} (a primeira página da mesa que a aba abriu, pela categoria de onde a
- * pessoa veio: instagram, busca, whatsapp, youtube, outro ou direto). A mesa manda cada um no máximo uma vez por aba
+ * pessoa veio: instagram, tiktok, youtube, busca, whatsapp, outro ou direto). A mesa manda cada um no máximo uma vez por aba
  * (src/funnel.ts).
  */
 final class Funnel {
     static final String PATH = "/api/funil";
     static final List<String> EVENTS = List.of("jogar", "deck", "partida-ia", "partida-sala",
-        "visita-instagram", "visita-busca", "visita-whatsapp", "visita-youtube", "visita-outro", "visita-direto");
+        "visita-instagram", "visita-tiktok", "visita-youtube", "visita-busca", "visita-whatsapp", "visita-outro", "visita-direto");
     /** Por IP: folga para várias abas e recarregar, nada além disso. */
     static final int MAX_PER_WINDOW = 30;
     static final long WINDOW = 10 * 60_000L;
