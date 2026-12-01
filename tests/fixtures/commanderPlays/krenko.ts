@@ -1,18 +1,21 @@
 // Krenko, Mob Boss (deck Horda Goblin): o plano de jogo (krenkoDouble), os lances do tutorial v1 (krenkoIntro ... goblinSwarm)
-// e o tutorial v2 numa partida só na mesa de 4 (krenkoTutorial, krenkoWipe).
+// o tutorial v2 numa partida só na mesa de 4 (krenkoTutorial, krenkoWipe) e as mecânicas e sinergias (krenkoMecanicas).
 import { tokenImage } from '../tokenArt';
 import { land, type CommanderButtons, type CommanderKit, type CommanderPlay, type HandCard, type Step } from './kit';
 
 export const HANDS = {
   krenko: [land('Mountain'), ['Goblin Warchief', 'Creature — Goblin Warrior', '{1}{R}{R}', [2, 2]], ['Lightning Bolt', 'Instant', '{R}'],
     ['Goblin Instigator', 'Creature — Goblin Rogue', '{1}{R}', [1, 1]], ['Skirk Prospector', 'Creature — Goblin', '{R}', [1, 1]], ['Shared Animosity', 'Enchantment', '{2}{R}']],
+  /** Mecânicas e sinergias: o Impact Tremors da mão e mais cards do Horda Goblin. */
+  mecanicas: [['Impact Tremors', 'Enchantment', '{1}{R}'], ['Goblin Instigator', 'Creature — Goblin Rogue', '{1}{R}', [1, 1]], ['Shared Animosity', 'Enchantment', '{2}{R}'], land('Mountain')],
 } satisfies Record<string, HandCard[]>;
 
 export const buttons: CommanderButtons = {
   plan: [['krenkoDouble', 'Krenko dobra os goblins']],
   moments: [['krenkoIntro', 'Krenko: entra e dobra'], ['krenkoHaste', 'Krenko com ímpeto (Greaves)'], ['krenkoInstigator', 'Krenko + Goblin Instigator'],
     ['krenkoTremors', 'Krenko + Impact Tremors'], ['krenkoRemoval', 'Krenko removido (taxa)'], ['goblinSwarm', 'Ataque da horda goblin']],
-  tutorial: [['krenkoTutorial', 'Tutorial do Krenko (mesa de 4, turnos 1 a 3)'], ['krenkoWipe', 'Krenko: varredura e taxa +2']],
+  tutorial: [['krenkoTutorial', 'Tutorial do Krenko (mesa de 4, turnos 1 a 3)'], ['krenkoWipe', 'Krenko: varredura e taxa +2'],
+    ['krenkoMecanicas', 'Mecânicas do Krenko: Goblin Warchief, Skirk Prospector e Impact Tremors (mesa de 4)']],
 };
 
 const KRENKO_TEXT ='{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.';
@@ -52,6 +55,14 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
   const theirs = [() => basic('Mountain'), () => basic('Mountain'), 'land', 'small'];
   /** Cada goblin que entra dispara o Impact Tremors: 1 de dano em cada oponente. */
   const tremorsHit = () => { for (const p of opponents()) lab.damage(held().tremors, { player: p.id }, 1); lab.settle(); };
+
+  // ---- para as mecânicas e sinergias (krenkoMecanicas)
+  const WARCHIEF_TEXT = 'Goblin spells you cast cost {1} less to cast.\nGoblins you control have haste.';
+  const SKIRK_TEXT = 'Sacrifice a Goblin: Add {R}.';
+  const warchiefCard = () => creatureCard('Goblin Warchief', 2, 2, '{1}{R}{R}', 'Creature — Goblin Warrior', [], { text: WARCHIEF_TEXT });
+  const skirkCard = () => creatureCard('Skirk Prospector', 1, 1, '{R}', 'Creature — Goblin', [], { text: SKIRK_TEXT });
+  /** Com o Goblin Warchief em campo, toda ficha de Goblin nova já chega com ímpeto. */
+  const hastyToken = () => ({ ...goblinToken(), sick: false, keywords: ['HASTE'] });
 
   return {
     krenkoDouble: {
@@ -256,6 +267,53 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
         ...castCommander(),
         [700, tremorsHit],
         [900, () => {}],
+      ],
+    },
+    // ------------------------------------------------ mecânicas e sinergias do Krenko (mesa de 4)
+    krenkoMecanicas: {
+      note: 'Mecânicas do Krenko (mesa de 4): o Skirk Prospector sacrifica uma ficha por {R}; com o Goblin Warchief, o Krenko custa {1}{R}{R} da zona de comando e chega com ímpeto; o Impact Tremors entra; o Krenko vira com 8 goblins e cria mais 8, e cada ficha que entra causa 1 de dano a cada oponente (16 goblins, −8 em cada, de 40 para 32).',
+      steps: [
+        [0, () => {
+          stageFor(HANDS.mecanicas, [...lands('Mountain', 4), () => ({ ...warchiefCard(), sick: false }), () => ({ ...skirkCard(), sick: false }),
+            ...Array.from({ length: 6 }, () => () => ({ ...goblinToken(), sick: false }))], theirs, [40, 40]);
+          setOpponentsLife(40);
+          held().skirk = me().battlefield.find((x: any) => x.name === 'Skirk Prospector');
+          toCommandZone(krenkoCard());
+        }],
+        // Conjura o Krenko da zona de comando: {2}{R}{R} menos {1} do Warchief. O Skirk sacrifica uma ficha por {R} (7 goblins).
+        ...castCommander(0, true).slice(0, 1),
+        [900, () => { const s = lab.state(); s.input = { ...s.input, paying: true, message: 'Pague {1}{R}{R}' }; }],
+        [500, () => {
+          const token = me().battlefield.find((x: any) => x.token && /Goblin/.test(x.typeLine ?? ''));
+          lab.leave(token, 'Graveyard', 'sacrificed', { sourceName: 'Skirk Prospector' });
+          me().pool = { R: 1 };
+        }],
+        [700, () => { tapLands(1); }],
+        [380, () => { tapLands(1); me().pool = {}; }],
+        [450, () => { const s = lab.state(); s.input = { ...s.input, paying: false, message: 'Laboratório de efeitos: use o painel.' }; }],
+        // O Krenko chega com ímpeto (8 goblins).
+        [800, () => {
+          const c = held().cmdCard, s = lab.state(); s.stack = s.stack.filter((x: any) => x.id !== held().cmdStack);
+          const arrived = put('me', { ...c, sick: false, keywords: ['HASTE'] });
+          held().cmd = arrived;
+          lab.emit('entered', { card: structuredClone(arrived), sourceId: arrived.id, actor: ME, from: 'Stack', to: 'Battlefield' });
+          lab.emit('resolved', { card: structuredClone(arrived), sourceId: arrived.id, actor: ME, stackId: held().cmdStack, from: 'Stack', to: 'Battlefield' });
+        }],
+        // Impact Tremors ({1}{R}, as outras duas Montanhas).
+        ...pay(2, '{1}{R}', 1100, () => {}),
+        [200, () => { fromHand('Impact Tremors'); held().tremors = tremorsCard(); held().tremorsStack = cast(held().tremors); }],
+        [1100, () => {
+          const s = lab.state(); s.stack = s.stack.filter((x: any) => x.id !== held().tremorsStack);
+          const t = put('me', held().tremors); held().tremors = t;
+          lab.emit('entered', { card: structuredClone(t), sourceId: t.id, actor: ME, from: 'Stack', to: 'Battlefield' });
+          lab.emit('resolved', { card: structuredClone(t), sourceId: t.id, actor: ME, stackId: held().tremorsStack, from: 'Stack', to: 'Battlefield' });
+        }],
+        // O Krenko vira: 8 goblins, mais 8 fichas (16), e oito projéteis em cada oponente.
+        [1300, () => {}],
+        [0, () => { const k = held().cmd; if (k) k.tapped = true; }],
+        ...ability(() => held().cmd, KRENKO_TEXT, () => tokens(goblins().length, hastyToken, 'Krenko, Mob Boss'), 800, false),
+        ...Array.from({ length: 8 }, (_, i): Step => [i ? 220 : 700, tremorsHit]),
+        [1850, () => {}],
       ],
     },
   };

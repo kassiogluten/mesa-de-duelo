@@ -46,7 +46,7 @@ function fakeTable() {
 
 test('every lab play button runs and sends events or panel commands, with a note for the panel', () => {
   const keys = PLAY_BUTTONS.flatMap(([, list]) => list.map(([key]) => key));
-  assert.equal(keys.length, 61);
+  assert.equal(keys.length, 62);
   for (const key of keys) {
     const t = fakeTable();
     const note = createLabPlays(t.lab).start(key);
@@ -86,6 +86,21 @@ test('yurikoMecanicas: Brainstorm puts Shadow of Mortality on top, the Yuriko tr
   assert.deepEqual(toLibrary, ['Counterspell', 'Shadow of Mortality']);
   const loss = t.events.find(e => e.type === 'life-changed' && e.loss);
   assert.equal(loss.delta, -15);
+});
+
+test('krenkoMecanicas: Skirk sacrifices a token, Krenko arrives with haste for {1}{R}{R}, doubles 8 goblins and Impact Tremors hits for 8', () => {
+  const t = fakeTable();
+  createLabPlays(t.lab).start('krenkoMecanicas');
+  const goblins = t.players[0].battlefield.filter(c => c.creature && /Goblin/.test(c.typeLine ?? ''));
+  assert.equal(goblins.length, 16);
+  assert.deepEqual(t.events.filter(e => e.type === 'left' && e.reason === 'sacrificed').map(e => e.name), ['Goblin']);
+  assert.equal(t.events.filter(e => e.type === 'entered' && e.sourceName === 'Krenko, Mob Boss').length, 8);
+  // Na mesa de 2 do teste: oito gatilhos do Impact Tremors, 1 de dano cada no oponente.
+  assert.deepEqual(t.events.filter(e => e.type === 'damage').map(e => [e.from, e.amount]), Array(8).fill(['Impact Tremors', 1]));
+  const krenko = t.players[0].battlefield.find(c => c.name === 'Krenko, Mob Boss');
+  assert.ok(krenko.tapped && !krenko.sick && krenko.keywords.includes('HASTE'));
+  assert.equal(t.players[0].battlefield.filter(c => c.land && c.tapped).length, 4);
+  assert.deepEqual(t.players[0].hand.map(c => c.name), ['Goblin Instigator', 'Shared Animosity', 'Mountain']);
 });
 
 test('ward plays: the trigger names the Bolt it answered; unpaid it counters the Bolt and holds, paid the Bolt resolves', () => {
