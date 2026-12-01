@@ -1,5 +1,5 @@
-// Y'shtola, Night's Blessed (deck Herdeiros e Feitiçaria): o tutorial do gatilho ao conjurar na mesa de 4 (yshtolaTutorial) e
-// o "cuidado" com o que não dispara (yshtolaCaution).
+// Y'shtola, Night's Blessed (deck Herdeiros e Feitiçaria): o tutorial do gatilho ao conjurar na mesa de 4 (yshtolaTutorial),
+// o "cuidado" com o que não dispara (yshtolaCaution) e as mecânicas e sinergias (yshtolaMecanicas).
 import { land, type CommanderButtons, type CommanderKit, type CommanderPlay, type HandCard, type Step } from './kit';
 
 export const HANDS = {
@@ -9,14 +9,17 @@ export const HANDS = {
     ['Swords to Plowshares', 'Instant', '{W}'], ['Baleful Strix', 'Artifact Creature — Bird', '{U}{B}', [1, 1]]],
   yshtolaCaution: [['Arcane Signet', 'Artifact', '{2}'], ['Archmage Emeritus', 'Creature — Human Wizard', '{2}{U}{U}', [2, 2]], ['Swords to Plowshares', 'Instant', '{W}'],
     ['Baleful Strix', 'Artifact Creature — Bird', '{U}{B}', [1, 1]], ['Vindicate', 'Sorcery', '{1}{W}{B}'], ['Exsanguinate', 'Sorcery', '{X}{B}{B}']],
+  /** Mecânicas e sinergias: o Snuff Out na frente e mais cards do Herdeiros e Feitiçaria (o Curiosity fica no campo, não na mão). */
+  yshtolaMecanicas: [['Snuff Out', 'Instant', '{3}{B}'], ['Exsanguinate', 'Sorcery', '{X}{B}{B}'], ['Vindicate', 'Sorcery', '{1}{W}{B}'], ['Void Rend', 'Instant', '{W}{U}{B}'], land('Island')],
 } satisfies Record<string, HandCard[]>;
 
 export const buttons: CommanderButtons = {
-  tutorial: [['yshtolaTutorial', "Tutorial da Y'shtola (gatilho ao conjurar, mesa de 4)"], ['yshtolaCaution', "Y'shtola: criatura e mágica barata não disparam"]],
+  tutorial: [['yshtolaTutorial', "Tutorial da Y'shtola (gatilho ao conjurar, mesa de 4)"], ['yshtolaCaution', "Y'shtola: criatura e mágica barata não disparam"],
+    ['yshtolaMecanicas', "Mecânicas da Y'shtola: Propaganda, Snuff Out e Curiosity (mesa de 4)"]],
 };
 
 export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
-  const { lab, ME, OPP, held, basic, resolve, spellCard, me, opp, opponents, tapLands, creatureCard, stageFor, fromHand, toHand, landDrop,
+  const { lab, ME, OPP, held, basic, put, resolve, spellCard, me, opp, opponents, tapLands, creatureCard, stageFor, fromHand, toHand, landDrop,
     toCommandZone, onField, after, payWith, castCommander, castCreature, nextTurn, main } = kit;
 
   // Uma partida só, mesa de 4 (?jogadores=4), deck Herdeiros e Feitiçaria. A Y'shtola começa na zona de comando e os
@@ -178,6 +181,73 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
           [800, () => { tapLands(4); }],
           ...after(150, castCreature(archmage, 'archmage', 'Hand', 1000)),
           backToStart(setupCaution),
+        ],
+      };
+    })(),
+    // ------------------------------------------------ mecânicas e sinergias da Y'shtola (mesa de 4)
+    // A Y'shtola já em campo (taxa +2) com Curiosity anexada, a Propaganda e seis terrenos (dois Pântanos: o Snuff Out só sai
+    // pela vida com um Pântano em campo). O Snuff Out é conjurado pagando 4 de vida (40 → 36), na criatura do Oponente 1; o
+    // gatilho da Y'shtola (valor de mana 4) sobe por cima e resolve: 2 de dano em cada oponente (38) e +2 para você (38). O
+    // Curiosity dispara uma vez por oponente atingido (três na mesa de 4, um na de 2): um card cada. O Snuff Out resolve e
+    // destrói a criatura. Na etapa final, você perdeu 4 no turno: o gatilho de compra põe o quarto card na mão. Nenhuma mana.
+    yshtolaMecanicas: (() => {
+      const SNUFF_TEXT = "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated.";
+      const CURIOSITY_TEXT = 'Whenever enchanted creature deals damage to an opponent, you may draw a card.';
+      const PROPAGANDA_TEXT = "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.";
+      /** O que o Curiosity compra, na ordem (um por oponente atingido). */
+      const CURIOSITY_DRAWS: [string, string, string][] = [['Dig Through Time', 'Instant', '{6}{U}{U}'], ['Syphon Mind', 'Sorcery', '{3}{B}'], ['Lingering Souls', 'Sorcery', '{2}{W}']];
+      function setupMecanicas() {
+        stageFor(HANDS.yshtolaMecanicas, [() => basic('Plains'), () => basic('Island'), () => basic('Swamp'), () => basic('Plains'), () => basic('Island'), () => basic('Swamp'),
+          () => lab.card('Propaganda', { typeLine: 'Enchantment', manaCost: '{2}{U}', text: PROPAGANDA_TEXT })],
+          [() => basic('Forest'), () => basic('Forest'), () => basic('Forest'), () => ({ ...creatureCard('Vizier of the Menagerie', 3, 4, '{3}{G}', 'Creature — Snake Cleric'), controller: OPP })], [40, 40]);
+        for (const p of opponents()) p.life = 40;
+        me().library = 92;
+        held().cmd = onField(yshtolaCard());
+        held().curiosity = put('me', { ...lab.card('Curiosity', { typeLine: 'Enchantment — Aura', manaCost: '{U}', text: `Enchant creature\n${CURIOSITY_TEXT}` }), attachedTo: held().cmd.id });
+        held().victim = opp().battlefield.find((x: any) => x.name === 'Vizier of the Menagerie');
+        const s = lab.state(); s.turn = 5; s.activePlayer = ME; s.phase = 'MAIN1';
+      }
+      return {
+        note: "Mecânicas da Y'shtola (mesa de 4): com a Y'shtola (Curiosity anexada) e a Propaganda em campo, o Snuff Out é conjurado pagando 4 de vida; o gatilho da Y'shtola causa 2 em cada oponente e você ganha 2; o Curiosity compra um card por oponente atingido; o Snuff Out destrói a criatura e, na etapa final, a compra da Y'shtola (você perdeu 4). 4,5 s depois, a mesa volta ao começo.",
+        steps: [
+          [0, setupMecanicas],
+          // Snuff Out pago com 4 de vida (há Pântano em campo): nenhum terreno vira.
+          [900, () => {
+            fromHand('Snuff Out');
+            const c = spellCard('Snuff Out', 'Instant', '{3}{B}', SNUFF_TEXT), id = lab.newId(), targets = { cards: [held().victim.id], players: [] };
+            held().snuff = c; held().snuffStack = id;
+            lab.state().stack.unshift({ id, text: SNUFF_TEXT, kind: 'spell', source: structuredClone(c), controller: ME, targets });
+            lab.emit('spell-cast', { card: structuredClone(c), sourceId: c.id, actor: ME, from: 'Hand', to: 'Stack', stackId: id, targets });
+            me().life -= 4;
+            lab.emit('life-changed', { actor: ME, delta: -4, loss: true, card: structuredClone(c), sourceId: c.id });
+          }],
+          // O gatilho da Y'shtola por cima do Snuff Out: 2 em cada oponente, +2 para você.
+          ...castTrigger(700),
+          // Os gatilhos do Curiosity, um por oponente atingido, vão juntos à pilha (por cima do Snuff Out) e resolvem um a um.
+          [700, () => {
+            const c = held().curiosity;
+            held().curiosityStack = opponents().map(() => {
+              const id = lab.newId();
+              lab.state().stack.unshift({ id, text: CURIOSITY_TEXT, kind: 'trigger', source: structuredClone(c), controller: ME });
+              lab.emit('ability-activated', { card: structuredClone(c), sourceId: c.id, actor: ME, trigger: true, text: CURIOSITY_TEXT, stackId: id, to: 'Stack' });
+              return id;
+            });
+          }],
+          ...CURIOSITY_DRAWS.map(([name, typeLine, manaCost], i): Step => [i ? 750 : 900, () => {
+            const id = held().curiosityStack?.[i]; if (id === undefined) return;
+            const s = lab.state(), c = held().curiosity; s.stack = s.stack.filter((x: any) => x.id !== id);
+            me().library--; toHand(libCard(name, typeLine, manaCost)); lab.emit('draw', { actor: ME });
+            lab.emit('resolved', { card: structuredClone(c), sourceId: c.id, actor: ME, trigger: true, stackId: id, from: 'Stack', to: 'Battlefield' });
+          }]),
+          // O Snuff Out resolve: a criatura do Oponente 1 é destruída.
+          [1000, () => {
+            const s = lab.state(); s.stack = s.stack.filter((x: any) => x.id !== held().snuffStack);
+            lab.leave(held().victim, 'Graveyard', 'destroyed', { stackId: held().snuffStack, sourceName: 'Snuff Out' });
+            resolve(held().snuff, held().snuffStack);
+          }],
+          // Etapa final: você perdeu 4 no turno; a compra da Y'shtola.
+          ...endStepDraw(1100, () => libCard('Sublime Epiphany', 'Instant', '{4}{U}{U}')),
+          backToStart(setupMecanicas),
         ],
       };
     })(),

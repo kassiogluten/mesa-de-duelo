@@ -46,7 +46,7 @@ function fakeTable() {
 
 test('every lab play button runs and sends events or panel commands, with a note for the panel', () => {
   const keys = PLAY_BUTTONS.flatMap(([, list]) => list.map(([key]) => key));
-  assert.equal(keys.length, 63);
+  assert.equal(keys.length, 64);
   for (const key of keys) {
     const t = fakeTable();
     const note = createLabPlays(t.lab).start(key);
@@ -121,6 +121,28 @@ test('edgarMecanicas: Cordial Vampire brings an eminence token, the attack and t
   assert.deepEqual(drain.map(e => [e.actor, e.delta]), [[OPP, -1], [ME, 1]]);
   assert.equal(t.players[0].life, 41);
   assert.deepEqual(t.players[0].hand.map(c => c.name), ['Vampire Nighthawk', 'Swords to Plowshares', 'Mortify']);
+});
+
+test("yshtolaMecanicas: Snuff Out paid with 4 life, the Y'shtola trigger hits each opponent, Curiosity draws per opponent and the end step draws", () => {
+  const t = fakeTable();
+  createLabPlays(t.lab).start('yshtolaMecanicas');
+  // Na mesa de 2 do teste: o gatilho causa 2 no único oponente, e o Curiosity compra um card.
+  assert.deepEqual(t.events.filter(e => e.type === 'damage').map(e => [e.from, e.amount]), [["Y'shtola, Night's Blessed", 2]]);
+  const cast = t.events.find(e => e.type === 'spell-cast');
+  assert.equal(cast.card.name, 'Snuff Out');
+  // Nenhum terreno virou: o Snuff Out saiu pela vida (há Pântano em campo).
+  assert.ok(t.players[0].battlefield.some(c => c.name === 'Swamp'));
+  assert.equal(t.players[0].battlefield.filter(c => c.land && c.tapped).length, 0);
+  assert.deepEqual(t.events.filter(e => e.type === 'life-changed').map(e => [e.actor, e.delta]), [[ME, -4], [ME, 2]]);
+  assert.equal(t.players[0].life, 40 - 4 + 2);
+  const curiosity = t.players[0].battlefield.find(c => c.name === 'Curiosity');
+  const yshtola = t.players[0].battlefield.find(c => c.name === "Y'shtola, Night's Blessed");
+  assert.equal(curiosity.attachedTo, yshtola.id);
+  assert.ok(t.players[0].battlefield.some(c => c.name === 'Propaganda'));
+  assert.deepEqual(t.events.filter(e => e.type === 'left').map(e => [e.name, e.reason]), [['Vizier of the Menagerie', 'destroyed']]);
+  assert.equal(t.events.filter(e => e.type === 'draw').length, 2);
+  assert.deepEqual(t.players[0].hand.map(c => c.name), ['Exsanguinate', 'Vindicate', 'Void Rend', 'Island', 'Dig Through Time', 'Sublime Epiphany']);
+  assert.equal(t.state.stack.length, 0);
 });
 
 test('ward plays: the trigger names the Bolt it answered; unpaid it counters the Bolt and holds, paid the Bolt resolves', () => {
