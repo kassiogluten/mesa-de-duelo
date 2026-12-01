@@ -199,11 +199,12 @@ export function plays(kit: CommanderKit): Record<string, CommanderPlay> {
           lab.settle();
           lab.leave(tokenA, 'Graveyard', 'destroyed'); // a mesa já a tirou no settle (dano letal); na mesa do teste, sai aqui
         }],
-        // Os dois gatilhos de morrer vão juntos à pilha; o do Cordial (em cima) resolve primeiro.
+        // Os dois gatilhos de morrer vão juntos à pilha; o do Cordial fica no topo (o primeiro da lista, como a mesa mostra a
+        // pilha) e resolve primeiro.
         [800, () => {
           held().cordialCard = me().battlefield.find((x: any) => x.name === 'Cordial Vampire');
-          held().artistTrigger = pushTrigger(held().artist, BLOOD_ARTIST_TEXT, { cards: [], players: [OPP] });
           held().cordialTrigger = pushTrigger(held().cordialCard, CORDIAL_TEXT);
+          held().artistTrigger = pushTrigger(held().artist, BLOOD_ARTIST_TEXT, { cards: [], players: [OPP] });
         }],
         [1100, () => { resolveTrigger(held().cordialCard, held().cordialTrigger, () => addCounter(vampires(), 'P1P1')); }],
         [1100, () => {
