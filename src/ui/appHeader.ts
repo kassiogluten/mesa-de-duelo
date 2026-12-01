@@ -1,10 +1,12 @@
-// Cabeçalho da tela inicial e de Meus decks: abas, Novidades, instalar, menu ⋯ e conta.
+// Cabeçalho da tela inicial e de Meus decks: abas, Instagram, Novidades, instalar, menu ⋯ e conta.
 import { mountChangelog } from './changelog';
 import { installButton } from './pwa';
 import { openFeedbackForm } from './feedbackForm';
 import { latestMatch } from '../feedback';
 import { mountContaMenu } from './contaMenu';
 import { mountMaisMenu } from './maisMenu';
+import { INSTAGRAM } from './siteFooter';
+import { ICON_INSTAGRAM } from './icons';
 import './appHeader.css';
 
 export interface AppHeaderOptions {
@@ -22,6 +24,9 @@ export function mountAppHeader(root: HTMLElement, options: AppHeaderOptions) {
   root.innerHTML = `<a class="home-brand" href="#" aria-label="Mesa de Duelo — início" data-app-brand><span class="brand-mark" aria-hidden="true"></span><span>Mesa de Duelo</span></a><nav aria-label="Navegação principal"><button type="button" class="home-nav${options.active === 'play' ? ' active' : ''}" ${options.active === 'play' ? 'aria-current="page"' : ''} data-app-nav="play">Jogar</button><button type="button" class="home-nav${options.active === 'decks' ? ' active' : ''}" ${options.active === 'decks' ? 'aria-current="page"' : ''} data-app-nav="decks">Meus decks</button><a class="home-nav salas-nav" href="/salas" data-app-salas>Salas<span class="nav-count" hidden></span></a></nav><div class="home-news"></div><div data-app-tema></div><div data-app-conta></div>`;
   mountChangelog(root.querySelector('.home-news')!);
   root.querySelector('.home-news')!.prepend(installButton());
+  // Instagram da mesa, que ensina a jogar com comandantes: logo antes do sino, com a chamada escrita na tela larga e só o
+  // ícone na estreita; abre numa aba nova.
+  root.querySelector('.home-news > .news')!.insertAdjacentHTML('beforebegin', `<a class="news-btn news-icon insta-btn" href="${INSTAGRAM.link}" target="_blank" rel="noopener noreferrer" aria-label="Como jogar com comandantes, no Instagram ${INSTAGRAM.handle} (abre numa aba nova)" title="Aprenda a jogar com comandantes no Instagram: ${INSTAGRAM.handle}">${ICON_INSTAGRAM}<span class="insta-text">Como jogar com comandantes</span></a>`);
   // Both screens stay mounted: keep disclosure IDs unique for assistive technology.
   const panel = root.querySelector<HTMLElement>('.news-panel')!;
   // O botão de instalar também usa .news-btn: o que abre o painel é o de dentro de .news.

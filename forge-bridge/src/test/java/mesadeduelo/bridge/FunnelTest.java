@@ -35,6 +35,8 @@ public class FunnelTest {
         assertEquals(204, funnel.handle(event("deck"), "1.1.1.1"));
         assertEquals(204, funnel.handle(event("partida-ia"), "2.2.2.2"));
         assertEquals(400, funnel.handle(event("visita"), "1.1.1.1"));
+        assertEquals(204, funnel.handle(event("visita-instagram"), "1.1.1.1"));
+        assertEquals("origem fora da lista não conta", 400, funnel.handle(event("visita-tiktok"), "1.1.1.1"));
         assertEquals(400, funnel.handle("nada".getBytes(StandardCharsets.UTF_8), "1.1.1.1"));
         now.addAndGet(7 * 86_400_000L);
         assertEquals(204, funnel.handle(event("partida-sala"), "1.1.1.1"));
@@ -52,6 +54,8 @@ public class FunnelTest {
         assertEquals(1, first.get("jogar").getAsInt());
         assertEquals(1, first.get("deck").getAsInt());
         assertEquals(1, first.get("partida-ia").getAsInt());
+        assertEquals(1, first.get("visita-instagram").getAsInt());
+        assertEquals(0, first.get("visita-direto").getAsInt());
     }
 
     @Test public void oneAddressCannotInflateTheNumbers() {

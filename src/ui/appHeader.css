@@ -81,3 +81,11 @@
 .shared-shell-header .home-nav:active:not(:disabled) { transform: scale(.97); }
 .shared-shell-header :is(.news-btn, .tema-btn, .mais-btn, .conta-foto):active:not(:disabled) { transform: scale(.92); }
 @media (prefers-reduced-motion: reduce) { .shared-shell-header :is(.home-nav, .news-btn, .tema-btn, .mais-btn, .conta-foto):active { transform: none; } }
+/* Instagram (como jogar com comandantes): na tela larga, o ícone dourado e a chamada numa pílula antes do sino; na
+   estreita, só o ícone, do tamanho dos outros. */
+.shared-shell-header .insta-btn { width: auto; padding: 0 15px 0 11px; gap: 8px; color: var(--ink); text-decoration: none; font: 600 13px/1 var(--body, sans-serif); }
+.shared-shell-header .insta-btn svg { color: var(--gold-light); }
+@media (max-width: 1100px) {
+  .shared-shell-header .insta-btn { width: 40px; padding: 0; gap: 0; }
+  .shared-shell-header .insta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

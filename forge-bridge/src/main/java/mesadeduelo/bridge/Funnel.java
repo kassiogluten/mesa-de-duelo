@@ -28,16 +28,19 @@ import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.QueryStringDecoder;
 
 /**
- * Quantos visitantes começam a jogar (item 109), em POST /api/funil {evento}: só contadores por semana, num
+ * Quantos visitantes chegam, de onde, e quantos começam a jogar (item 109), em POST /api/funil {evento}: só contadores por semana, num
  * arquivo {@code funil.json}. Nada do jogador é guardado; o IP serve só, como resumo em memória, para limitar quem
  * manda eventos sem parar. A área de admin lê as semanas em GET /api/admin/funil.
  *
  * Eventos: {@code jogar} (Jogar na /sobre), {@code deck} (deck escolhido), {@code partida-ia} e {@code partida-sala}
- * (partida começou). A mesa manda cada um no máximo uma vez por aba (src/funnel.ts).
+ * (partida começou), e {@code visita-<origem>} (a primeira página da mesa que a aba abriu, pela categoria de onde a
+ * pessoa veio: instagram, busca, whatsapp, youtube, outro ou direto). A mesa manda cada um no máximo uma vez por aba
+ * (src/funnel.ts).
  */
 final class Funnel {
     static final String PATH = "/api/funil";
-    static final List<String> EVENTS = List.of("jogar", "deck", "partida-ia", "partida-sala");
+    static final List<String> EVENTS = List.of("jogar", "deck", "partida-ia", "partida-sala",
+        "visita-instagram", "visita-busca", "visita-whatsapp", "visita-youtube", "visita-outro", "visita-direto");
     /** Por IP: folga para várias abas e recarregar, nada além disso. */
     static final int MAX_PER_WINDOW = 30;
     static final long WINDOW = 10 * 60_000L;
@@ -113,7 +116,7 @@ final class Funnel {
         }
     }
 
-    /** {semanas: [{semana, jogar, deck, partida-ia, partida-sala}]}, da mais recente à mais antiga. */
+    /** {semanas: [{semana, jogar, deck, partida-ia, partida-sala, visita-...}]}, da mais recente à mais antiga. */
     synchronized JsonObject json() {
         JsonArray list = new JsonArray();
         for (var week : weeks.descendingMap().entrySet()) {

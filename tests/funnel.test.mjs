@@ -29,3 +29,48 @@ test('the admin table shows each week with the share of chosen decks that became
   assert.match(html, /75%/);
   assert.match(funnelHTML([]), /Nenhum visitante/);
 });
+
+test('the origin of a visit is only its category: the link tag, the Instagram browser or the site it came from', async () => {
+  const { visitSource } = await import('../src/funnel.ts');
+  const ua = 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36';
+  const site = 'https://mesa.exemplo/';
+  assert.equal(visitSource(`${site}?origem=instagram`, '', ua), 'instagram');
+  assert.equal(visitSource(`${site}?utm_source=ig_bio_insta`, '', ua), 'instagram');
+  assert.equal(visitSource(`${site}?origem=zap`, '', ua), 'whatsapp');
+  assert.equal(visitSource(`${site}?origem=panfleto`, '', ua), 'outro');
+  assert.equal(visitSource(site, '', `${ua} Instagram 312.0.0.0 Android`), 'instagram', 'navegador de dentro do Instagram');
+  assert.equal(visitSource(site, 'https://l.instagram.com/', ua), 'instagram');
+  assert.equal(visitSource(site, 'https://www.google.com.br/', ua), 'busca');
+  assert.equal(visitSource(site, 'https://duckduckgo.com/', ua), 'busca');
+  assert.equal(visitSource(site, 'https://m.youtube.com/watch', ua), 'youtube');
+  assert.equal(visitSource(site, 'https://web.whatsapp.com/', ua), 'whatsapp');
+  assert.equal(visitSource(site, 'https://www.reddit.com/r/magicbrasil', ua), 'outro');
+  assert.equal(visitSource(site, '', ua), 'direto');
+  assert.equal(visitSource(site, 'https://mesa.exemplo/sobre', ua), null, 'de outra página da mesa não é visita nova');
+});
+
+test('a tab counts one visit, by its origin, and the link loses the tag', async () => {
+  const { countVisit } = await import('../src/funnel.ts');
+  store.clear();
+  let replaced = null;
+  globalThis.location = { href: 'https://mesa.exemplo/?origem=instagram#x' };
+  globalThis.document = { referrer: '' };
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0' }, configurable: true });
+  globalThis.history = { state: null, replaceState: (_s, _t, url) => { replaced = url; } };
+  const sent = [];
+  const send = (url, body) => sent.push(JSON.parse(body));
+  assert.equal(countVisit(send), true);
+  assert.equal(replaced, '/#x');
+  globalThis.location = { href: 'https://mesa.exemplo/' };
+  globalThis.document = { referrer: 'https://www.google.com/' };
+  assert.equal(countVisit(send), false, 'a mesma aba não conta outra visita');
+  assert.deepEqual(sent, [{ evento: 'visita-instagram' }]);
+});
+
+test('the admin area shows the visits of each week by origin, with the Instagram share', () => {
+  const html = funnelHTML([{ semana: '2026-11-30', jogar: 0, deck: 0, 'partida-ia': 0, 'partida-sala': 0, 'visita-instagram': 3, 'visita-direto': 9 }]);
+  assert.match(html, /De onde vêm as visitas/);
+  assert.match(html, /<td>12<\/td>/);
+  assert.match(html, /25%/);
+  assert.match(funnelHTML([]), /Nenhuma visita contada/);
+});

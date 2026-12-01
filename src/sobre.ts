@@ -1,5 +1,7 @@
-// Página de apresentação (/sobre): conta os toques em Jogar, que levam à tela inicial (item 109).
-import { countFunnel } from './funnel';
+// Página de apresentação (/sobre): conta a visita (e de onde veio) e os toques em Jogar, que levam à tela inicial (item 109).
+import { countFunnel, countVisit } from './funnel';
+
+countVisit();
 
 document.addEventListener('click', e => {
   // Os botões de jogar e o Jogar do rodapé; a marca no topo também leva ao jogo, mas não é um convite a jogar.
