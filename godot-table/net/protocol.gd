@@ -129,6 +129,7 @@ const EVENT_TYPES: PackedStringArray = [
 	"survived",
 	"cascade",
 	"phased",
+	"blocked",
 ]
 
 ## Tipos de pergunta (FQuestion.kind).

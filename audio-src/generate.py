@@ -404,6 +404,14 @@ def dice(buf):
     add_modes(buf, at, [(860, .14, .012)], attack=.0008)
 
 
+def blocked(buf):
+    # Something reaching out and stopped flat: a short breath rising, cut by a dull padded thud and a low muted ring.
+    add_texture(buf, 0, .12, (500, 3200), .45, 3801, lambda t: (t / .12) ** 1.6)
+    add_texture(buf, .11, .05, (90, 900), 1, 3802, lambda t: math.exp(-t / .012))
+    add_drum(buf, .11, 96, 40, .07, .9)
+    add_modes(buf, .11, [(233, .22, .09), (247, .18, .08), (371, .07, .04)], attack=.002)
+
+
 # file, material, duration, peak, reflection amount, composer
 DESIGNS = [
     ('01-card-draw', 'paper / two brushed strokes', .30, .28, 0, draw),
@@ -443,6 +451,7 @@ DESIGNS = [
     ('35-graveyard', 'paper fall / dull landing', .34, .26, .01, graveyard),
     ('36-equip', 'metal plate / clank and buckle', .32, .34, .02, equip),
     ('37-dice', 'bone dice on felt / slowing knocks', .62, .30, .01, dice),
+    ('38-blocked', 'breath and padded wood / rise cut by a dull thud', .42, .34, .02, blocked),
 ]
 
 

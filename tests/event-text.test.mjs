@@ -50,3 +50,15 @@ test('ward says whose protection triggered and, when it resolves, whether it cou
   assert.equal(eventDescription(view, { ...ward, type: 'resolved', held: true }), 'Proteção contra alvos de Aboleth Spawn: anulou o efeito.');
   assert.equal(eventDescription(view, { ...ward, type: 'resolved', held: false }), 'Proteção contra alvos de Aboleth Spawn: custo pago.');
 });
+
+test('blocked says which permanent stopped what, with "você" for whoever is playing', () => {
+  const by = { name: 'Solemnity' };
+  assert.equal(eventDescription(view, { type: 'blocked', blocked: 'counters', counter: 'P1P1', card: by, targets: { cards: [10], players: [] }, affected: ['Grizzly Bears'] }),
+    'Solemnity impediu os marcadores +1/+1 em Grizzly Bears.');
+  assert.equal(eventDescription(view, { type: 'blocked', blocked: 'search', card: { name: 'Stranglehold' }, targets: { cards: [], players: [0] }, affected: ['Kassio'] }),
+    'Stranglehold impediu que você buscasse no grimório.');
+  assert.equal(eventDescription(view, { type: 'blocked', blocked: 'life', card: { name: 'Erebos' }, targets: { cards: [], players: [1] }, affected: ['Ana'] }),
+    'Erebos impediu que Ana ganhasse vida.');
+  assert.equal(eventDescription(view, { type: 'blocked', blocked: 'trigger', card: { name: 'Torpor Orb' }, targets: { cards: [10, 11], players: [] }, affected: ['Grizzly Bears', 'Shock'] }),
+    'Torpor Orb impediu as habilidades disparadas de Grizzly Bears e Choque.');
+});

@@ -7,6 +7,7 @@ import { loyaltyLook } from './planeswalkerEffects';
 import type { PresentationEvent } from './presentationTimeline';
 import { startingRollText } from './startingRoll';
 import { sweepOutcome } from './boardSweep';
+import { blockedText } from './blockedText';
 
 /** O que as frases precisam da mesa: o estado ao vivo (jogadores e você), o nome das cartas e a carta por id. */
 export interface EventView {
@@ -38,6 +39,13 @@ export function eventDescription(v: EventView, event: PresentationEvent, detaile
     }
     case 'survived': return event.survived === 'regenerated' ? `${name} se regenerou${owner}.` : `${name} é indestrutível e ficou no campo${owner}.`;
     case 'cascade': return cascadeDescription(v, event, who);
+    case 'blocked': {
+      // Quem perdeu: as cartas pelo nome (traduzido) e os jogadores pela mesa, com "você" para quem está jogando.
+      const s = v.state(), cards = event.targets?.cards ?? [], players = event.targets?.players ?? [];
+      const names = [...(event.affected ?? []).slice(0, cards.length).map(n => v.ptName(n) || n),
+        ...players.map((id, i) => id === s?.you ? 'você' : s?.players.find(p => p.id === id)?.name ?? event.affected?.[cards.length + i] ?? 'Jogador')];
+      return blockedText({ ...event, affected: names }, name);
+    }
     case 'ability-activated': if (event.ward) return `Proteção contra alvos de ${name}${on}.`;
       return event.loyalty && !event.trigger ? loyaltyDescription(event, who, name, on) : event.trigger ?`Gatilho${event.card?.name ? ` de ${name}` : ''}${on}.` : `${who} ativou uma habilidade${event.card?.name ? ` de ${name}` : ''}${on}.`;
     case 'draw': return event.searched ? `${who} buscou ${(event.count ?? 1) === 1 ? 'uma carta' : `${event.count} cartas`} no grimório.`

@@ -1,7 +1,8 @@
 // A fila de apresentação da mesa: cada jogada nova que chega no estado é mostrada um passo de cada vez (voo da carta,
 // balão, som), com a mesa desenhada no quadro daquele passo. Compras, embaralhar e marcadores não têm passo próprio:
 // animam junto com o passo seguinte.
-import type { FState } from '../forge/client';
+import type { FState, NoticeDetail } from '../forge/client';
+import { BLOCKED_TITLE } from './blockedText';
 import { suppressOpeningPreview } from './openingPresentation';
 import { calloutDuration, presentationDuration, presentationPace, hasLiveDecision, type PresentationEvent, type PresentationFrame } from './presentationTimeline';
 import type { TableCtx } from './tableContext';
@@ -10,7 +11,10 @@ import { commanderRules } from '../decks';
 import { createCreatureTouches } from './creatureTouches';
 import { CREAK_GAP, CREAK_SOUND, crowdedSide, FIRST_BLOOD, knockedOut, MULTI_KILL_HOLD, multiKill } from './tableMoments';
 
-export type PresentationDeps = Pick<TableCtx, 'root' | 'timeline' | 'motion' | 'audio' | 'prefs' | 'state' | 'match' | 'face' | 'eventDescription' | 'announce' | 'render' | 'renderTable'>;
+export type PresentationDeps = Pick<TableCtx, 'root' | 'timeline' | 'motion' | 'audio' | 'prefs' | 'state' | 'match' | 'face' | 'eventDescription' | 'announce' | 'render' | 'renderTable'> & {
+  /** O aviso da mesa, para o impedimento (`blocked`) aparecer para todos junto com o selo. */
+  notice?(text: string, error: boolean, detail?: NoticeDetail): void;
+};
 
 export function createPresentationQueue(d: PresentationDeps) {
   const { root, timeline, motion, audio } = d;
@@ -121,6 +125,9 @@ export function createPresentationQueue(d: PresentationDeps) {
         label: d.eventDescription(part.event), duration, calloutDuration: calloutDuration(part.event, d.prefs.fast), hideDestination: !hasLiveDecision(s), face: card => d.face(card, 'normal') });
     }
     audio.play(entry.event, entry.replay ? `${timeline.matchId}:replay${replayRun}` : timeline.matchId, entry.audible, s.you);
+    // Impedido: o aviso com a carta que impediu, para todos na mesa (fora de uma jogada vista de novo).
+    if (first.type === 'blocked' && first.blocked && entry.audible && !entry.replay && first.card)
+      d.notice?.(d.eventDescription(first), false, { title: BLOCKED_TITLE[first.blocked].title, cards: [{ id: first.card.id, name: first.card.name ?? '' }] });
     touches.observe(shown, entry.audible);
     // Os momentos que contam a história do jogo (tableMoments.ts): o primeiro golpe de combate num jogador e vários
     // jogadores derrubados pelo mesmo golpe, com a voz do narrador.

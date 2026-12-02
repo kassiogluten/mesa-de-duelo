@@ -1,4 +1,10 @@
 {
+  "0.265.0": {
+    "Avisos de impedimento": [
+      { "img": "0.265.0/impedimento-marcador.webp", "legenda": "A Solenidade do oponente impede o +1/+1 nos Ursos Cinzentos: o selo de proibição acende nela, a linha vermelha vai até os Ursos com \"Sem marcador\" e o aviso diz o que aconteceu." },
+      { "img": "0.265.0/impedimento-busca.webp", "legenda": "O Stranglehold impede a busca do Rampant Growth: a linha sai dele até o seu retrato, com \"Sem busca\", e o aviso \"Busca impedida\" aparece para todos na mesa." }
+    ]
+  },
   "0.264.0": {
     "Ranking": [
       { "img": "0.264.0/ranking-podio.webp", "legenda": "O pódio das partidas em rede: o primeiro com coroa e a arte do comandante que mais usou, os degraus de ouro, prata e bronze, e do 4º lugar em diante na lista embaixo." },

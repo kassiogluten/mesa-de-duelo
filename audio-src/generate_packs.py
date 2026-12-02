@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Themed sound packs. Standard library only, deterministic, original synthesis.
 
-Each pack renders the same thirty-seven cues as the classic set (generate.py), with the same
+Each pack renders the same thirty-eight cues as the classic set (generate.py), with the same
 file names, into audio-src/<pack>/, so the game swaps packs by folder. The styles are
 evocations written from scratch: no sound comes from another game (Arena reuses only
 the CC0 damage takes in sources/, as the classic set does).
@@ -1818,6 +1818,52 @@ def scifi_dice(buf):
     add_tone(buf, at, .12, hz(91), amp=.35, decay=.06)
 
 
+# blocked (something stopped by a permanent): a short rise cut flat by a dull stop, one per pack.
+def bits_blocked(buf):
+    add_tone(buf, 0, .1, hz(64), hz(76), shape='square', duty=.25, amp=.3, frame=FRAME)
+    add_tone(buf, .1, .12, 90, 45, shape='tri', amp=.75, decay=.04, frame=FRAME)
+    add_noise8(buf, .1, .04, 1800, amp=.3, decay=.01, seed=8121)
+    add_tone(buf, .12, .1, hz(52), shape='square', duty=.125, amp=.18, decay=.05)
+
+
+def fantasy_blocked(buf):
+    add_sweep(buf, 0, .14, (1500, 4000), (2500, 7000), .45, 9161, lambda t: (t / .14) ** 1.5)
+    add_drum(buf, .13, 80, 35, .09, .8)
+    add_fm(buf, .13, .35, hz(50), 1.414, 1.4, amp=.25, decay=.1, index_decay=.04)
+
+
+def cute_blocked(buf):
+    pop(buf, 0, 500, 1300, .35, .07)
+    wood(buf, .08, 260, .8, 10161)
+    add_tone(buf, .1, .18, 420, 300, amp=.2, decay=.08, vibrato=(9, .02))
+
+
+def arena_blocked(buf):
+    add_tone(buf, 0, .12, 120, 260, shape='saw', amp=.35, lowpass=900)
+    add_drum(buf, .11, 70, 30, .1, 1)
+    add_modes(buf, .11, [(310, .2, .08), (329, .15, .07)], attack=.002)
+    add_texture(buf, .11, .05, (200, 1500), .6, 11161, lambda t: math.exp(-t / .01))
+
+
+def quiet_blocked(buf):
+    add_tone(buf, 0, .06, hz(67), hz(71), amp=.4, decay=.03)
+    add_tone(buf, .06, .1, hz(55), amp=.55, decay=.03, lowpass=900)
+
+
+def tavern_blocked(buf):
+    # A knock on a barred door, the latch not giving.
+    wood(buf, 0, 150, .9, 13161)
+    add_modes(buf, 0, [(196, .2, .07), (311, .08, .04)], attack=.002)
+    add_texture(buf, .02, .04, (900, 4000), .3, 13162, lambda t: math.exp(-t / .006))
+
+
+def scifi_blocked(buf):
+    # Access denied: two flat low beeps.
+    for start in (0, .13):
+        add_tone(buf, start, .1, 196, shape='square', duty=.5, amp=.3, lowpass=1800)
+        add_tone(buf, start, .1, 207.6, shape='square', duty=.5, amp=.2, lowpass=1800)
+
+
 PACKS = {
     '8bits': (((.023, 1), (.047, .5)), [
         ('01-card-draw', 'pulse / two-note blip', .14, .26, 0, bits_draw),
@@ -1857,6 +1903,7 @@ PACKS = {
         ('35-graveyard', 'pulse slide / triangle thud', 0.34, 0.26, 0.01, bits_graveyard),
         ('36-equip', 'noise and detuned pulses / clank and tick', 0.22, 0.32, 0.01, bits_equip),
         ('37-dice', 'noise ticks / slowing', 0.66, 0.28, 0.01, bits_dice),
+        ('38-blocked', 'pulse rise / triangle stop', 0.28, 0.32, 0.01, bits_blocked),
     ]),
     'fantasia': (((.031, 1), (.067, .7), (.113, .5), (.171, .3)), [
         ('01-card-draw', 'parchment and sparkle', .52, .26, .08, fantasy_draw),
@@ -1896,6 +1943,7 @@ PACKS = {
         ('35-graveyard', 'parchment and low harp', 0.55, 0.26, 0.08, fantasy_graveyard),
         ('36-equip', 'ringing blade and scabbard latch', 0.55, 0.34, 0.08, fantasy_equip),
         ('37-dice', 'wooden dice and a glint', 0.75, 0.3, 0.06, fantasy_dice),
+        ('38-blocked', 'rising shimmer and muffled drum', 0.5, 0.32, 0.06, fantasy_blocked),
     ]),
     'aventura': (((.023, 1), (.051, .5)), [
         ('01-card-draw', 'pop and marimba', .26, .26, .03, cute_draw),
@@ -1935,6 +1983,7 @@ PACKS = {
         ('35-graveyard', 'falling pop and low marimba', 0.38, 0.26, 0.02, cute_graveyard),
         ('36-equip', 'pop, clink and tick', 0.3, 0.32, 0.02, cute_equip),
         ('37-dice', 'bouncing pops', 0.7, 0.28, 0.02, cute_dice),
+        ('38-blocked', 'pop and bonk', 0.32, 0.3, 0.02, cute_blocked),
     ]),
     'arena': (((.037, 1), (.083, .6), (.139, .35)), [
         ('01-card-draw', 'card snap', .16, .26, .02, arena_draw),
@@ -1974,6 +2023,7 @@ PACKS = {
         ('35-graveyard', 'drop and heavy earth', 0.5, 0.3, 0.04, arena_graveyard),
         ('36-equip', 'anvil strike and strap', 0.45, 0.36, 0.05, arena_equip),
         ('37-dice', 'bone dice on stone', 0.7, 0.3, 0.04, arena_dice),
+        ('38-blocked', 'rising saw and shield thud', 0.4, 0.36, 0.04, arena_blocked),
     ]),
     'discreto': (((.029, 1),), [
         ('01-card-draw', 'paper tick', .08, .14, 0, quiet_draw),
@@ -2013,6 +2063,7 @@ PACKS = {
         ('35-graveyard', 'paper and falling note', 0.26, 0.18, 0, quiet_graveyard),
         ('36-equip', 'small metal tick', 0.14, 0.2, 0, quiet_equip),
         ('37-dice', 'few light ticks', 0.45, 0.18, 0, quiet_dice),
+        ('38-blocked', 'rise and muted tap', 0.2, 0.18, 0, quiet_blocked),
     ]),
     'taverna': (((.019, 1), (.043, .6)), [
         ('01-card-draw', 'card slide and snap', .14, .26, .03, tavern_draw),
@@ -2052,6 +2103,7 @@ PACKS = {
         ('35-graveyard', 'card on the boards', 0.32, 0.26, 0.02, tavern_graveyard),
         ('36-equip', 'leather strap and buckle', 0.3, 0.32, 0.02, tavern_equip),
         ('37-dice', 'cup shaken and dice thrown', 0.8, 0.3, 0.02, tavern_dice),
+        ('38-blocked', 'knock on a barred door', 0.28, 0.32, 0.03, tavern_blocked),
     ]),
     'scifi': (((.041, 1), (.097, .6), (.157, .35)), [
         ('01-card-draw', 'data chirp', .10, .24, .03, scifi_draw),
@@ -2091,6 +2143,7 @@ PACKS = {
         ('35-graveyard', 'delete chirp and thud', 0.3, 0.26, 0.03, scifi_graveyard),
         ('36-equip', 'magnetic lock', 0.38, 0.32, 0.04, scifi_equip),
         ('37-dice', 'random-number ticks', 0.8, 0.26, 0.03, scifi_dice),
+        ('38-blocked', 'access denied beeps', 0.28, 0.3, 0.03, scifi_blocked),
     ]),
 }
 

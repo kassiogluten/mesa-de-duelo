@@ -1,6 +1,10 @@
 {
-  "versao": "0.260.0",
+  "versao": "0.265.0",
   "botoes": [
-    "d:drain"
+    "play:blockedTrigger",
+    "play:blockedCounters",
+    "play:blockedLife",
+    "play:blockedDraw",
+    "play:blockedSearch"
   ]
 }

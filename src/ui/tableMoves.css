@@ -87,6 +87,15 @@
 .mend-glow { position: fixed; z-index: 34; pointer-events: none; transform: translate(-50%, -50%); border-radius: 8px; border: 2px solid var(--mend, #f2c14c); box-shadow: 0 0 14px var(--mend, #f2c14c), inset 0 0 12px color-mix(in srgb, var(--mend, #f2c14c) 60%, transparent); opacity: 0; }
 .mend-glow.regen { --mend: #63d68f; }
 /* O corte do primeiro golpe e do golpe duplo, sem a camada GPU: um risco claro atravessando o alvo. */
+/* Impedido (motionBlocked.ts): o selo de proibição na carta que impediu, a ligação até o que perdeu e o rótulo que sobe dele. */
+.blocked-seal { position: fixed; z-index: 36; pointer-events: none; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(40, 8, 12, .82) 55%, rgba(40, 8, 12, 0) 72%); color: #ffd7d2; opacity: 0; }
+.blocked-seal > svg { width: 78%; height: 78%; }
+.blocked-icon .ban { fill: none; stroke: #ff5a4f; }
+.blocked-seal .blocked-icon { filter: drop-shadow(0 0 6px #ff5a4f); }
+.blocked-link { position: fixed; z-index: 35; pointer-events: none; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 90, 79, .95), rgba(255, 90, 79, .35)); box-shadow: 0 0 8px rgba(255, 90, 79, .7); opacity: 0; }
+.damage-number.blocked-tag { color: #ffb4ab; }
+.damage-number.blocked-tag > b { font-size: 16px; letter-spacing: .02em; }
+.damage-number.blocked-tag > svg { width: 22px; height: 22px; filter: drop-shadow(0 0 5px #ff5a4f); }
 .strike-slash { position: fixed; z-index: 35; pointer-events: none; transform: translate(-50%, -50%); border-radius: 2px; background: linear-gradient(90deg, transparent, var(--azul-cfe6ff, #cfe6ff) 20%, #fff 50%, var(--azul-cfe6ff, #cfe6ff) 80%, transparent); box-shadow: 0 0 10px var(--azul-9fd3ff, #9fd3ff); opacity: 0; }
 
 /* Turno extra, sem a camada GPU: o mostrador e os dois ponteiros, que giram para trás (motionSpells.ts). */

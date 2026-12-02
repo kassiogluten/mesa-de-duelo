@@ -1,5 +1,6 @@
 // Jogadas simuladas do laboratório de efeitos: cada botão monta a mesa e encadeia os eventos na ordem de uma partida (turno, mágicas, combate, cemitério, valor e Commander), como o servidor mandaria.
 import { COMMANDER_PLAY_BUTTONS, createCommanderPlays } from './commanderLabPlays';
+import { BLOCKED_PLAY_BUTTONS, createBlockedPlays } from './blockedLabPlays';
 import { tokenImage } from './tokenArt';
 
 type Side = 'me' | 'opp';
@@ -35,6 +36,7 @@ export const PLAY_BUTTONS: [group: string, plays: [key: string, label: string][]
   ['Turno e mágicas', [['upkeep', 'Começo do turno'], ['develop', 'Terreno e criatura'], ['bolt', 'Raio no oponente'], ['counter', 'Contramágica'], ['ward', 'Ward anula'], ['wardPaid', 'Ward pago'],
     ['extraTurn', 'Turno extra'], ['storm', 'Tempestade'], ['kicker', 'Reforço'], ['xspell', 'Mágica com X'], ['cascade', 'Cascata']]],
   ['Aguentar e fase', [['indestructible', 'Raio na indestrutível'], ['regenerate', 'Regenerar'], ['doubleStrike', 'Golpe duplo'], ['phasing', 'Mudança de fase']]],
+  ['Impedimentos', BLOCKED_PLAY_BUTTONS],
   ['Limpa campo', [['wrath', 'Ira de Deus'], ['damnation', 'Danação'], ['pyroclasm', 'Piroclasmo'], ['evacuation', 'Evacuação'], ['eviction', 'Despejo impiedoso']]],
   ['Combate', [['combat', 'Ataque com bloqueios'], ['swing', 'Ataque do oponente'], ['lethal', 'Ataque letal']]],
   ['Cemitério e exílio', [['graveyard', 'Moer e reanimar'], ['blink', 'Blink com gatilho'], ['sacrifice', 'Sacrificar para comprar'], ['flashback', 'Conjurar do cemitério'], ['removal', 'Exilar uma ameaça']]],
@@ -721,6 +723,7 @@ export function createLabPlays(lab: LabApi) {
     },
     // As jogadas de comandantes de deck pronto (commanderLabPlays.ts).
     ...createCommanderPlays({ lab, held: () => held, stage, put, basic, cast, resolve, attack, endCombat, pay, spellCard }),
+    ...createBlockedPlays({ lab, held: () => held, stage, put, basic, cast, resolve, attack, endCombat, pay, spellCard }),
   };
 
   // Os passos da jogada em andamento (outra jogada, ou a mesma de novo, cancela o resto) e a fila do "Todas em sequência".

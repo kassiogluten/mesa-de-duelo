@@ -15,6 +15,7 @@ import { createImpactMotion } from './motionImpact';
 import { createMedalMotion } from './motionMedals';
 import { createSweepMotion, type SweepOptions } from './motionSweep';
 import { createSurviveMotion } from './motionSurvive';
+import { createBlockedMotion } from './motionBlocked';
 import { createCommanderMotion } from './motionCommander';
 import { createSpellMotion } from './motionSpells';
 import { createMomentMotion } from './motionMoments';
@@ -96,6 +97,7 @@ export function createMotion(root: HTMLElement): Motion {
   const kit = createMotionKit(root);
   const { state, animate } = kit;
   const survive = createSurviveMotion(kit);
+  const blocks = createBlockedMotion(kit);
   const damage = createDamageMotion(kit, survive, createCommanderMotion(kit));
   const abilities = createAbilityMotion(kit);
   const zones = createZoneMotion(kit);
@@ -209,6 +211,7 @@ export function createMotion(root: HTMLElement): Motion {
       if (event.type === 'control-changed') { board.control(event, card, id === undefined ? undefined : state.cards.get(String(id)), options); return; }
       if (event.type === 'turn') { if (event.extra) spells.extraTurn(event, options.you, options.duration); return; }
       if (event.type === 'survived') { survive.survived(event, options.duration); return; }
+      if (event.type === 'blocked') { blocks.blocked(event, options.duration); return; }
       if (event.type === 'cascade') { spells.cascade(event, options); return; }
       if (!options.html) return;
       // Cópias (tempestade, Twincast): desdobram da original na pilha, em vez de voar da mão.

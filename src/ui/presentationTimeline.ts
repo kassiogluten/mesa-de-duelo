@@ -56,6 +56,10 @@ export interface PresentationEvent {
   /** Ficou no campo no lugar de ser destruída (`survived`), e o golpe letal numa indestrutível (`damage`). */
   survived?: 'indestructible' | 'regenerated';
   indestructible?: boolean;
+  /** O que uma permanente impediu em silêncio (`blocked`), quem perdeu (nomes) e o tipo do gatilho (ver `FEvent`). */
+  blocked?: 'trigger' | 'counters' | 'life' | 'draw' | 'search';
+  affected?: string[];
+  mode?: string;
   /** Mágica chegando à pilha (`spell-cast`): cópia, reforçada e o valor do X. */
   copy?: boolean;
   kicked?: boolean;
@@ -145,7 +149,7 @@ const CATCH_UP_LIMIT = 4;
 const AUDIO_QUEUE_LIMIT = 4;
 // Ordinary draws and priority changes should not turn a board game into an activity feed.
 const PRESENTABLE = new Set(['land-played', 'spell-cast', 'ability-activated', 'resolved', 'countered', 'entered', 'left', 'discard', 'mill', 'attackers', 'blockers', 'damage', 'life-changed', 'turn',
-  'scry', 'coin', 'die', 'attached', 'control-changed', 'starting-roll', 'survived', 'cascade']);
+  'scry', 'coin', 'die', 'attached', 'control-changed', 'starting-roll', 'survived', 'cascade', 'blocked']);
 // Sem passo próprio: tocam (e animam) junto com o que vier, sem segurar a partida.
 const AUDIO_ONLY = new Set(['draw', 'counters', 'shuffle', 'phased']);
 
@@ -467,6 +471,8 @@ export function presentationDuration(event: PresentationEvent, pace: boolean | n
     : event.type === 'spell-cast' && event.copy ? 900 : event.type === 'spell-cast' && (event.kicked || event.x !== undefined) ? 900
     // Indestrutível ou regenerada: as rachaduras aparecem e se fecham (gpuSurvive.ts).
     : event.type === 'survived' ? 820
+    // Impedido: o selo acende na carta que impediu e a ligação corre até o que perdeu (motionBlocked.ts).
+    : event.type === 'blocked' ? 2600
     : event.type === 'resolved' && event.repeat ? 180 : event.type === 'spell-cast' ? 720
     // O ward resolvendo: a habilidade volta à carta e a cúpula segura ou trinca (gpuWard.ts).
     : event.type === 'resolved' && event.ward && event.held !== undefined ? 760

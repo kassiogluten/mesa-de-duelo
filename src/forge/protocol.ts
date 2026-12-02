@@ -67,7 +67,7 @@ export interface RoomInfo { code: string; config: MatchConfig; available: boolea
 export interface FEvent {
   seq: number; stateVersion: number;
   type: 'land-played' | 'spell-cast' | 'ability-activated' | 'resolved' | 'countered' | 'entered' | 'left' | 'attackers' | 'blockers' | 'damage' | 'life-changed' | 'turn' | 'priority' | 'draw' | 'discard' | 'mill' | 'stack-removed'
-    | 'shuffle' | 'scry' | 'coin' | 'die' | 'attached' | 'control-changed' | 'counters' | 'starting-roll' | 'survived' | 'cascade' | 'phased';
+    | 'shuffle' | 'scry' | 'coin' | 'die' | 'attached' | 'control-changed' | 'counters' | 'starting-roll' | 'survived' | 'cascade' | 'phased' | 'blocked';
   actor?: number; cards?: number[]; card?: FCard; sourceId?: number; stackId?: number; targets?: FTargets;
   text?: string; from?: string; to?: string; delta?: number; trigger?: boolean;
   /** Só em `damage`; ver forge-bridge/README.md. */
@@ -94,6 +94,12 @@ export interface FEvent {
    * ou regenerada). `indestructible`: só em `damage`, o golpe letal numa indestrutível.
    */
   survived?: 'indestructible' | 'regenerated'; indestructible?: boolean;
+  /**
+   * `blocked`: o que uma permanente (`card`) impediu em silêncio: gatilho que não disparou, marcador que não entrou,
+   * vida que não subiu, compra ou busca barrada. `targets` e `affected` (os nomes) dizem quem perdeu; `actor` é de
+   * quem era; `counter`, o marcador barrado; `mode`, o tipo do gatilho (ChangesZone...).
+   */
+  blocked?: 'trigger' | 'counters' | 'life' | 'draw' | 'search'; affected?: string[]; mode?: string;
   /** `spell-cast`: é uma cópia (tempestade, Twincast), foi reforçada (kicker) e o valor do X, quando o custo tem X. */
   copy?: boolean; kicked?: boolean; x?: number;
   /**

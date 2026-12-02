@@ -47,6 +47,8 @@ final class VisibleEvents {
     private final CascadeEvents cascade = new CascadeEvents();
     /** Golpes de combate que a proteção do jogador já segurou (turno, etapa, criatura, jogador), para avisar uma vez só. */
     private final java.util.Set<String> protectedHits = new java.util.HashSet<>();
+    /** O que uma permanente impediu em silêncio (ver {@link Impediments}). */
+    private final BlockedEvents blocked = new BlockedEvents();
 
     VisibleEvents(Runnable changed, LongSupplier version) { this.changed = changed; this.version = version; }
 
@@ -56,6 +58,9 @@ final class VisibleEvents {
         next.subscribeToEvents(new Object() {
             @Subscribe public void receive(GameEvent event) {
                 synchronized (VisibleEvents.this) { if (game == next) VisibleEvents.this.receive(event); }
+            }
+            @Subscribe public void blocked(Impediments.Blocked event) {
+                synchronized (VisibleEvents.this) { if (game == next) VisibleEvents.this.blocked(event); }
             }
         });
     }
@@ -155,6 +160,12 @@ final class VisibleEvents {
         if (event instanceof GameEventGameStarted) { gameStarted = true; changed.run(); }
         if (event instanceof GameEventGameStarted || event instanceof GameEventSnapshotRestored) seedControllers();
         if (!(event instanceof GameEventPlayerPriority)) prevented();
+        else blocked.priority();
+        // A busca no grimório barrada (Stranglehold): só dá para saber quando a mágica ou habilidade de buscar resolve.
+        if (event instanceof GameEventSpellResolved x && !x.hasFizzled() && game != null && !game.getStack().isEmpty()) {
+            var resolving = game.getStack().peek();
+            if (resolving != null) { var b = Impediments.search(game, resolving.getSpellAbility()); if (b != null) blocked(b); }
+        }
         // A proteção que uma mágica ou habilidade dá ao jogador: a origem só se sabe enquanto ela resolve.
         if (event instanceof forge.game.event.GameEventPlayerStatsChanged x) {
             PlayerProtections.remember(game);
@@ -347,6 +358,17 @@ final class VisibleEvents {
     }
 
     private void publishIf(JsonObject e) { if (e != null) publish(e); }
+
+    /** Um impedimento: evento `blocked` novo, ou mais um afetado no da mesma carta desde a última prioridade. */
+    private void blocked(Impediments.Blocked b) {
+        blocked.add(b, e -> { resolvingSource(e); publish(e); }, seq -> {
+            for (var it = history.descendingIterator(); it.hasNext();) {
+                JsonObject old = it.next();
+                if (old.get("seq").getAsLong() == seq) { changed.run(); return old; }
+            }
+            return null;
+        }, () -> sequence);
+    }
 
     /** A permanente que ficou no campo no lugar de ser destruída: `survived` diz como ("indestructible" ou "regenerated"). */
     private JsonObject survived(CardView c, String how) {

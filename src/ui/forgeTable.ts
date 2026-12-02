@@ -307,7 +307,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
   }
 
   // A fila de apresentação (tablePresentation.ts): cada jogada nova mostrada um passo de cada vez.
-  const presentation = createPresentationQueue(ctx);
+  const presentation = createPresentationQueue({ ...ctx, notice: (text, error, detail) => notice(text, error, detail) });
   /** As setas de combate e de alvo, na mesa como a apresentação a mostra agora. */
   function drawArrows(s: FState) { const visual = stateWithFrame(s, presentation.frame(), timeline.replaying); applyCombatPose(root, visual); drawCombatArrows(root, visual); stack.drawTargetArrows(visual); }
   root.querySelectorAll<HTMLElement>('.row').forEach(row => {

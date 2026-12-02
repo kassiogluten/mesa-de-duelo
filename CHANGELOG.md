@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.265.0] - 2026-12-02
+
+### Novo
+
+- **Avisos de impedimento.** Quando uma permanente impede algo em silêncio, a mesa agora mostra o que não aconteceu e por quê: o gatilho que não disparou (Torpor Orb, Hushbringer), o marcador que não entrou (Solemnity, Melira), a vida que não subiu (Erebos, Sulfuric Vortex), a compra barrada (Spirit of the Labyrinth, Narset) e a busca no grimório proibida (Stranglehold, Leonin Arbiter). Um selo de proibição acende na carta que impediu, uma linha vermelha liga essa carta ao que perdeu o efeito e toca um som próprio de "bloqueado", em cada pacote de som. Todos na mesa veem um aviso com a carta, e o registro da partida ganha a linha.
+
 ## [0.264.0] - 2026-12-02
 
 ### Novo

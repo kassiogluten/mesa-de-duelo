@@ -1,5 +1,291 @@
 [
   {
+    "nome": "Impedimento: Torpor Orb segura o gatilho do Mulldrifter",
+    "versao": "0.265.0",
+    "item": "Avisos de impedimento",
+    "conferir": "Conjure Mulldrifter pelo custo normal ({4}{U}). Ele entra, mas não compra as duas cartas: o selo de proibição acende na Torpor Orb do oponente, uma linha vermelha vai até o Mulldrifter com \"Sem gatilho\", toca o som de bloqueado e o aviso \"Gatilho impedido\" diz que a Torpor Orb impediu a habilidade disparada do Mulldrifter. O registro da partida ganha a mesma linha.",
+    "cenario": {
+      "active": 0,
+      "phase": "main1",
+      "players": [
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [
+            "Mulldrifter"
+          ],
+          "library": [
+            "Forest",
+            "Island",
+            "Plains",
+            "Forest",
+            "Island"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            }
+          ]
+        },
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [],
+          "library": [
+            "Swamp",
+            "Swamp",
+            "Swamp"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Torpor Orb"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "nome": "Impedimento: Solemnity barra o marcador do Battlegrowth",
+    "versao": "0.265.0",
+    "item": "Avisos de impedimento",
+    "conferir": "Conjure Battlegrowth nos seus Grizzly Bears. Eles continuam 2/2: o selo acende na Solemnity do oponente, a linha vai até os Grizzly Bears com \"Sem marcador\" e o aviso \"Marcador impedido\" diz que a Solemnity impediu os marcadores +1/+1.",
+    "cenario": {
+      "active": 0,
+      "phase": "main1",
+      "players": [
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [
+            "Battlegrowth"
+          ],
+          "library": [
+            "Forest",
+            "Island",
+            "Plains",
+            "Forest",
+            "Island"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Grizzly Bears"
+            },
+            {
+              "name": "Forest"
+            }
+          ]
+        },
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [],
+          "library": [
+            "Swamp",
+            "Swamp",
+            "Swamp"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Solemnity"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "nome": "Impedimento: Erebos impede o ganho de vida",
+    "versao": "0.265.0",
+    "item": "Avisos de impedimento",
+    "conferir": "Conjure Heal the Scars nos seus Grizzly Bears. A sua vida continua 20: o selo acende no Erebos do oponente, a linha vai até o seu retrato com \"Sem vida\" e o aviso \"Ganho de vida impedido\" diz que o Erebos impediu que você ganhasse vida.",
+    "cenario": {
+      "active": 0,
+      "phase": "main1",
+      "players": [
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [
+            "Heal the Scars"
+          ],
+          "library": [
+            "Forest",
+            "Island",
+            "Plains",
+            "Forest",
+            "Island"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Grizzly Bears"
+            },
+            {
+              "name": "Forest"
+            },
+            {
+              "name": "Forest"
+            },
+            {
+              "name": "Forest"
+            },
+            {
+              "name": "Forest"
+            }
+          ]
+        },
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [],
+          "library": [
+            "Swamp",
+            "Swamp",
+            "Swamp"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Erebos, God of the Dead"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "nome": "Impedimento: Spirit of the Labyrinth barra a segunda compra",
+    "versao": "0.265.0",
+    "item": "Avisos de impedimento",
+    "conferir": "Conjure Divination. Você compra só uma carta: na segunda, o selo acende no Spirit of the Labyrinth do oponente, a linha vai até o seu retrato com \"Sem compra\" e o aviso \"Compra impedida\" aparece. (A primeira compra do turno passa; se você já comprou no turno, nenhuma passa.)",
+    "cenario": {
+      "active": 0,
+      "phase": "main1",
+      "players": [
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [
+            "Divination"
+          ],
+          "library": [
+            "Forest",
+            "Island",
+            "Plains",
+            "Forest",
+            "Island"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            },
+            {
+              "name": "Island"
+            }
+          ]
+        },
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [],
+          "library": [
+            "Swamp",
+            "Swamp",
+            "Swamp"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Spirit of the Labyrinth"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "nome": "Impedimento: Stranglehold proíbe a busca do Rampant Growth",
+    "versao": "0.265.0",
+    "item": "Avisos de impedimento",
+    "conferir": "Conjure Rampant Growth. Você não busca o terreno: o selo acende no Stranglehold do oponente, a linha vai até o seu retrato com \"Sem busca\" e o aviso \"Busca impedida\" diz que o Stranglehold impediu que você buscasse no grimório.",
+    "cenario": {
+      "active": 0,
+      "phase": "main1",
+      "players": [
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [
+            "Rampant Growth"
+          ],
+          "library": [
+            "Forest",
+            "Island",
+            "Plains",
+            "Forest",
+            "Island"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Forest"
+            },
+            {
+              "name": "Forest"
+            }
+          ]
+        },
+        {
+          "life": 20,
+          "poison": 0,
+          "hand": [],
+          "library": [
+            "Swamp",
+            "Swamp",
+            "Swamp"
+          ],
+          "graveyard": [],
+          "exile": [],
+          "battlefield": [
+            {
+              "name": "Stranglehold"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "nome": "Dreno: Dessangrar e Aprendiz de Murchaflor",
     "versao": "0.260.0",
 
