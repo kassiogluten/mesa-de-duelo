@@ -19,6 +19,9 @@ import { createBlockedMotion } from './motionBlocked';
 import { createCommanderMotion } from './motionCommander';
 import { createSpellMotion } from './motionSpells';
 import { createMomentMotion } from './motionMoments';
+import { createStackMotion } from './motionStack';
+import { leavesStack, pushesStack } from './stackPresentation';
+import { GAME_CHANGER_FLIGHT } from './impactRules';
 
 const KEYED = '[data-fid],[data-peek]';
 export interface Motion {
@@ -106,7 +109,8 @@ export function createMotion(root: HTMLElement): Motion {
   const board = createBoardMotion(kit);
   const stage = createStageMotion(kit);
   const medals = createMedalMotion(kit);
-  const flights = createFlightMotion(kit, zones, abilities.walkerArrive, medals.trinket);
+  const stack = createStackMotion(kit);
+  const flights = createFlightMotion(kit, zones, abilities.walkerArrive, medals.trinket, stack);
   const impact = createImpactMotion(kit);
   const moments = createMomentMotion(kit);
   const sweeps = createSweepMotion(kit, { flights, damage, impact, survive });
@@ -213,12 +217,18 @@ export function createMotion(root: HTMLElement): Motion {
       if (event.type === 'survived') { survive.survived(event, options.duration); return; }
       if (event.type === 'blocked') { blocks.blocked(event, options.duration); return; }
       if (event.type === 'cascade') { spells.cascade(event, options); return; }
+      const mine = event.actor === options.you;
+      // Saindo da pilha: o topo sai em luz e a diagonal se fecha (a anulada se parte no voo, motionFlights.ts).
+      if (leavesStack(event)) stack.left(event, { mine, countered: event.type === 'countered' });
       if (!options.html) return;
       // Cópias (tempestade, Twincast): desdobram da original na pilha, em vez de voar da mão.
       if (event.type === 'spell-cast' && event.copy) { spells.copies(event, { html: options.html, duration: options.duration }); return; }
-      if (event.type === 'ability-activated') { abilities.ability(event, card, options); return; }
+      // A habilidade e o gatilho caem no monte de cima, sem voo até ele.
+      if (event.type === 'ability-activated') { abilities.ability(event, card, options); if (pushesStack(event)) stack.landed(event, { delay: 0, drop: true, mine }); return; }
       if (event.type === 'resolved' && event.ward && event.held !== undefined && card) abilities.wardEnd(event, card, options.duration);
       flights.cardFlight(event, card, id, options);
+      // A mágica pousa no monte quando o voo até ele termina.
+      if (event.type === 'spell-cast' && pushesStack(event)) stack.landed(event, { delay: event.gameChanger ? Math.round(options.duration * GAME_CHANGER_FLIGHT) : options.duration, drop: false, mine });
       // Reforçada ou com X: quando a mágica chega à pilha, a energia converge nela e o número aparece.
       if (event.type === 'spell-cast' && (event.kicked || event.x !== undefined)) spells.boost(event, options.duration);
     },

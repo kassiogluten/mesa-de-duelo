@@ -928,6 +928,14 @@ function table() {
           setTimeout(() => burst('damage'), 420 / (gpuClock.timeScale || 1));
           return 'Projétil com rastro de brasas da fonte até o alvo, e o impacto na chegada.';
         case 'ripple': if (!selected) return needSelected; port.play('ripple', { at: selected }); return 'Pouso: onda dourada em volta da carta e poeira saindo da base.';
+        case 'stack-land': if (!selected) return needSelected; port.play('stackLand', { at: selected, color: c.color || '#f2b54c', depth: 4 }); return 'Pilha: a carta pousa no monte, com onda dupla e faíscas saindo da borda (mais fortes com mais itens).';
+        case 'stack-lift': if (!selected) return needSelected; port.play('stackLift', { at: selected, color: c.color || '#f2b54c' }); return 'Pilha: o topo resolve, o contorno acende e uma coluna de luz sobe.';
+        case 'counter-break': {
+          if (!selected) return needSelected;
+          const url = document.querySelector<HTMLElement>(`.field [data-fid="${c.id}"] .face[data-full], .field [data-fid="${c.id}"][data-full]`)?.dataset.full;
+          if (!url || !port.play('counterBreak', { at: selected, url, duration: 1170 })) return 'A imagem da carta selecionada ainda não carregou na camada GPU: tente de novo.';
+          return 'Anulada: a carta treme enquanto racha e se parte nos pedaços entre as rachaduras, que caem devagar.';
+        }
         case 'shatter': if (!selected) return needSelected; port.play('shatter', { at: selected }); return 'Destruída: clarão e estilhaços que caem girando.';
         case 'vortex': if (!selected) return needSelected; port.play('vortex', { at: selected, duration: 820 }); return 'Exilar: o portal em espiral abre, gira e fecha num clarão.';
         case 'gather': if (!selected) return needSelected; port.play('gather', { at: selected, duration: 760 }); return 'Volta do blink: os grãos de luz voltam de todos os lados e a carta acende.';
@@ -1202,7 +1210,7 @@ function panel() {
     <p>Golpe de comandante (a coroa no retrato do oponente e o voo até o "Dano X/21"; a jogada inteira está em Jogadas, Valor e Commander):</p>
     ${[['crown', 'Coroa no retrato'], ['crown-lethal', 'Coroa partida (21)'], ['crown-fly', 'Coroa voando ao contador']].map(([k, t]) => `<button data-gpu="${k}">${t}</button>`).join('')}
     <p>Mágicas (o relógio no meio da mesa; o eco, a energia e a gema do Game Changer, na pilha ou no meio da mesa):</p>
-    ${[['extra-turn', 'Turno extra'], ['echo', 'Cópias (eco)'], ['empower', 'Reforço'], ['empower-x', 'X = 9'], ['game-changer', 'Game Changer']].map(([k, t]) => `<button data-gpu="${k}">${t}</button>`).join('')}
+    ${[['extra-turn', 'Turno extra'], ['echo', 'Cópias (eco)'], ['empower', 'Reforço'], ['empower-x', 'X = 9'], ['game-changer', 'Game Changer'], ['stack-land', 'Pilha: pouso'], ['stack-lift', 'Pilha: saída'], ['counter-break', 'Anulada se parte']].map(([k, t]) => `<button data-gpu="${k}">${t}</button>`).join('')}
     <p>Movimento (na permanente selecionada; o feixe vai da Fonte ao Alvo):</p>
     ${[['vortex', 'Exilar (portal)'], ['gather', 'Volta do blink'], ['ash', 'Sacrificar'], ['trail-ember', 'Rastro: sacrificada'], ['trail-dust', 'Rastro: destruída'], ['trail-sparkle', 'Rastro: devolvida'],
        ['charge', 'Atacar'], ['dust', 'Virar'], ['puff', 'Fumaça do ninja'], ['motes', 'Habilidade (grãos)'], ['dizzy', 'Chegou tonta (enjoo)'], ['undizzy', 'O enjoo passou'],

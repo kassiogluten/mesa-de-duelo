@@ -20,6 +20,7 @@ export const LOOP_EFFECTS = [
   { id: 'protection', name: 'Proteção do jogador', hint: 'O aro de luz em volta do retrato de quem está protegido.' },
   { id: 'targetable', name: 'Alvo possível', hint: 'O halo laranja que respira nas cartas e nos retratos que você pode escolher.' },
   { id: 'arrow', name: 'Luz na seta de alvo', hint: 'O brilho que corre pela seta até o alvo.' },
+  { id: 'stack', name: 'Pilha', hint: 'A aura que respira atrás da pilha e as faíscas subindo pelas bordas.' },
   { id: 'warning', name: 'Avisos de perigo', hint: 'O brilho do veneno perto do fim e do golpe letal previsto.' },
   { id: 'ambience', name: 'Mesa viva', hint: 'O fundo animado por baixo das cartas. É a mais pesada.' },
 ] as const;

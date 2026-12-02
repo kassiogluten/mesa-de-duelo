@@ -10,6 +10,7 @@ import { zoneGlow, type createZoneMotion } from './motionZones';
 import { createCommanderEntry } from './commanderEntry';
 import { createGameChangerMoment } from './gameChangerMoment';
 import { GAME_CHANGER_FLIGHT } from './impactRules';
+import type { createStackMotion } from './motionStack';
 
 type Face = (card: NonNullable<PresentationEvent['card']>) => string;
 /** A ficha que surge acende (sem a camada GPU, a imagem dela clareia e brilha). */
@@ -24,8 +25,8 @@ const TOKEN_FLARE: Keyframe[] = [{ filter: 'brightness(1.8) drop-shadow(0 0 10px
  * ganhou.
  */
 export function createFlightMotion(kit: MotionKit, zones: ReturnType<typeof createZoneMotion>, walkerArrive: (card: HTMLElement, event: PresentationEvent) => void,
-  trinket: (card: HTMLElement, data: FCard) => boolean) {
-  const { root, state, later, animate, effect, remove, pulse, floatNumber, fly, absorb, land, ripple, shatter, warpRift, flare, hiddenCards, recentStack, stackPile } = kit;
+  trinket: (card: HTMLElement, data: FCard) => boolean, stack: ReturnType<typeof createStackMotion>) {
+  const { root, state, later, animate, effect, remove, pulse, floatNumber, fly, absorb, land, ripple, warpRift, flare, hiddenCards, recentStack, stackPile } = kit;
   const { destination, pileOf, zonePoint, reanimate, leave } = zones;
   const ninja = createNinjaMotion(kit);
   const commander = createCommanderEntry(kit);
@@ -133,10 +134,13 @@ export function createFlightMotion(kit: MotionKit, zones: ReturnType<typeof crea
       if (event.type === 'spell-cast' && event.from === 'Command') { floatNumber(from, '+2', 'tax', ['Taxa de comandante']); commander.preload(event.card); }
     } else if (settled) {
       // Anulada: racha na pilha e cai apagada no cemitério. Resolvida: entra no cemitério, ou na carta que a gerou.
-      const countered = event.type === 'countered';
-      if (countered && from !== stage) shatter(from);
-      fly(piece, from, to, end, options.duration, { caption, fade: true, tint: countered ? 'grayscale(.85) brightness(.7)' : '' });
-      if (into) { const pileEl = into; later(() => absorb(pileEl), options.duration * .85); }
+      // Anulada (saindo da pilha): treme no lugar enquanto racha e se parte devagar (motionStack.ts).
+      if (event.type === 'countered' && from !== stage) {
+        if (!stack.countered(piece, from, to, end, options.duration, into)) stack.counteredCss(piece, from, to, end, options.duration, { caption, into });
+      } else {
+        fly(piece, from, to, end, options.duration, { caption, fade: true, tint: event.type === 'countered' ? 'grayscale(.85) brightness(.7)' : '' });
+        if (into) { const pileEl = into; later(() => absorb(pileEl), options.duration * .85); }
+      }
     }
     else if (event.type === 'entered' && event.from === 'Exile') {
       // Volta do blink: na camada GPU, os grãos de luz voltam de todos os lados e a carta se forma no meio deles.
@@ -156,12 +160,11 @@ export function createFlightMotion(kit: MotionKit, zones: ReturnType<typeof crea
       pulse(card, landing ? 'arrive-highlight' : false);
       if (options.hideDestination && !reduced() && landing) { card.style.opacity = '0'; hiddenCards.add(card); }
     }
-    // A pilha já mostra a mágica: ela some até a carta que voa chegar, para não aparecer duas vezes.
-    if (pileEl && options.hideDestination && !reduced()) { pileEl.style.visibility = 'hidden'; hiddenCards.add(pileEl); }
+    // A pilha já mostra a mágica: só o lugar do topo espera vazio até a carta que voa chegar (o resto da pilha fica à vista).
+    if (pileEl && options.hideDestination && !reduced()) stack.arriving(pileEl, options.duration);
     later(() => {
       remove(piece);
       if (card && hiddenCards.delete(card)) card.style.opacity = '';
-      if (pileEl && hiddenCards.delete(pileEl)) pileEl.style.visibility = '';
       if (handBack && hiddenCards.delete(handBack)) { handBack.style.opacity = ''; animate(handBack, [{ scale: '1.08' }, { scale: '1' }], TAP.duration, TAP.easing); }
       // Terreno ou permanente chegando ao campo: pousa com mola; fichas surgem com um brilho.
       if (id !== undefined && landing) {

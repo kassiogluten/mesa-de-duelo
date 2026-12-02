@@ -16,3 +16,6 @@
 /* O halo de alvo possível fica aceso, um pouco abaixo do máximo (como com "reduzir movimento"). */
 [data-fx-off~="targetable"] .forge .bfc.targetable::after, [data-fx-off~="targetable"] .forge .avatar.targetable .portrait::after { animation: none; opacity: .85; }
 [data-fx-off~="arrow"] .forge .target-arrows .arrow-pulse { display: none; }
+/* A pilha: a aura fica parada e as faíscas, que só existem subindo, somem. */
+[data-fx-off~="stack"] .forge .stack-aura { animation: none; }
+[data-fx-off~="stack"] .forge .stack-motes { display: none; }

@@ -124,7 +124,7 @@ export function createPresentationQueue(d: PresentationDeps) {
       motion.present(part.event, { you: s.you, html: part.event.card ? d.face(part.event.card, 'normal') : undefined,
         label: d.eventDescription(part.event), duration, calloutDuration: calloutDuration(part.event, d.prefs.fast), hideDestination: !hasLiveDecision(s), face: card => d.face(card, 'normal') });
     }
-    audio.play(entry.event, entry.replay ? `${timeline.matchId}:replay${replayRun}` : timeline.matchId, entry.audible, s.you);
+    audio.play(entry.event, entry.replay ? `${timeline.matchId}:replay${replayRun}` : timeline.matchId, entry.audible, s.you, duration);
     // Impedido: o aviso com a carta que impediu, para todos na mesa (fora de uma jogada vista de novo).
     if (first.type === 'blocked' && first.blocked && entry.audible && !entry.replay && first.card)
       d.notice?.(d.eventDescription(first), false, { title: BLOCKED_TITLE[first.blocked].title, cards: [{ id: first.card.id, name: first.card.name ?? '' }] });

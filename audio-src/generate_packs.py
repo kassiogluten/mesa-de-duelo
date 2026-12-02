@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Themed sound packs. Standard library only, deterministic, original synthesis.
 
-Each pack renders the same thirty-eight cues as the classic set (generate.py), with the same
+Each pack renders the same forty cues as the classic set (generate.py), with the same
 file names, into audio-src/<pack>/, so the game swaps packs by folder. The styles are
 evocations written from scratch: no sound comes from another game (Arena reuses only
 the CC0 damage takes in sources/, as the classic set does).
@@ -1864,6 +1864,89 @@ def scifi_blocked(buf):
         add_tone(buf, start, .1, 207.6, shape='square', duty=.5, amp=.2, lowpass=1800)
 
 
+
+# stack (an item lands on top of others; the game raises its pitch per item) and stack-clear (the pile empties after 3+).
+def bits_stack(buf):
+    add_noise8(buf, 0, .03, 3200, amp=.35, decay=.01, seed=8131)
+    add_tone(buf, 0, .07, 120, 60, shape='tri', amp=.7, decay=.03, frame=FRAME)
+    add_tone(buf, .045, .06, hz(79), shape='square', duty=.25, amp=.16, decay=.03)
+
+
+def bits_stack_clear(buf):
+    add_notes(buf, 0, [72, 76, 79, 84], .055, length=.09, shape='square', duty=.25, amp=.22, decay=.06)
+    add_tone(buf, .22, .2, hz(84), shape='tri', amp=.25, decay=.08)
+
+
+def fantasy_stack(buf):
+    add_texture(buf, 0, .05, (800, 5000), .7, 9171, lambda t: math.exp(-t / .009))
+    add_drum(buf, .005, 120, 45, .06, .6)
+    add_fm(buf, .04, .22, hz(88), 2.0, .5, amp=.12, decay=.08)
+
+
+def fantasy_stack_clear(buf):
+    add_sweep(buf, 0, .3, (2000, 6000), (600, 2500), .3, 9172, lambda t: bell(t, .08, .06))
+    for i, note in enumerate((72, 76, 79, 84)):
+        add_fm(buf, .05 + i * .05, .5, hz(note), 2.0, .8, amp=.13, decay=.22, index_decay=.1)
+
+
+def cute_stack(buf):
+    pop(buf, 0, 300, 650, .55, .05)
+    wood(buf, .01, 330, .5, 10171)
+    mallet(buf, .05, 91, .18, .08)
+
+
+def cute_stack_clear(buf):
+    for i, note in enumerate((72, 76, 79, 84)):
+        mallet(buf, i * .05, note, .32, .2)
+    pop(buf, .2, 700, 1400, .25, .06)
+
+
+def arena_stack(buf):
+    add_texture(buf, 0, .05, (300, 3000), .9, 11171, lambda t: math.exp(-t / .01))
+    add_drum(buf, 0, 90, 38, .08, .9)
+    add_modes(buf, .01, [(220, .15, .06), (330, .08, .05)], attack=.002)
+
+
+def arena_stack_clear(buf):
+    add_sweep(buf, 0, .3, (400, 2500), (150, 900), .35, 11172, lambda t: bell(t, .07, .07))
+    for i, note in enumerate((60, 64, 67, 72)):
+        add_tone(buf, .05 + i * .04, .45 - i * .04, hz(note), shape='saw', amp=.14, decay=.2, lowpass=1800)
+
+
+def quiet_stack(buf):
+    add_tone(buf, 0, .06, hz(64), amp=.35, decay=.025, lowpass=1200)
+    add_texture(buf, 0, .03, (800, 3000), .25, 12171, lambda t: math.exp(-t / .006))
+
+
+def quiet_stack_clear(buf):
+    for i, note in enumerate((72, 76, 79)):
+        add_tone(buf, i * .06, .22, hz(note), amp=.22, decay=.09)
+
+
+def tavern_stack(buf):
+    # A card slapped down on the table, the mug rattling.
+    add_texture(buf, 0, .04, (700, 4500), .9, 13171, lambda t: math.exp(-t / .007))
+    wood(buf, .005, 180, .7, 13172)
+
+
+def tavern_stack_clear(buf):
+    for i, note in enumerate((67, 71, 74, 79)):
+        add_pluck(buf, i * .045, hz(note), amp=.28, damping=.995, seed=13173 + i, brightness=.7)
+
+
+def scifi_stack(buf):
+    # A data block locking onto a queue.
+    add_tone(buf, 0, .05, 300, 900, shape='square', duty=.5, amp=.16, lowpass=2400)
+    add_tone(buf, .045, .07, 140, shape='sine', amp=.5, decay=.03)
+    add_noise8(buf, 0, .03, 6000, amp=.15, decay=.01, seed=14171)
+
+
+def scifi_stack_clear(buf):
+    add_tone(buf, 0, .25, 400, 1200, shape='sine', amp=.15, decay=.15)
+    for i, note in enumerate((76, 81, 88)):
+        add_tone(buf, .08 + i * .05, .18, hz(note), shape='square', duty=.5, amp=.1, lowpass=3000, decay=.08)
+
+
 PACKS = {
     '8bits': (((.023, 1), (.047, .5)), [
         ('01-card-draw', 'pulse / two-note blip', .14, .26, 0, bits_draw),
@@ -1904,6 +1987,8 @@ PACKS = {
         ('36-equip', 'noise and detuned pulses / clank and tick', 0.22, 0.32, 0.01, bits_equip),
         ('37-dice', 'noise ticks / slowing', 0.66, 0.28, 0.01, bits_dice),
         ('38-blocked', 'pulse rise / triangle stop', 0.28, 0.32, 0.01, bits_blocked),
+        ('39-stack', 'noise snap and triangle thud', 0.16, 0.3, 0.01, bits_stack),
+        ('40-stack-clear', 'pulse arpeggio up', 0.45, 0.26, 0.01, bits_stack_clear),
     ]),
     'fantasia': (((.031, 1), (.067, .7), (.113, .5), (.171, .3)), [
         ('01-card-draw', 'parchment and sparkle', .52, .26, .08, fantasy_draw),
@@ -1944,6 +2029,8 @@ PACKS = {
         ('36-equip', 'ringing blade and scabbard latch', 0.55, 0.34, 0.08, fantasy_equip),
         ('37-dice', 'wooden dice and a glint', 0.75, 0.3, 0.06, fantasy_dice),
         ('38-blocked', 'rising shimmer and muffled drum', 0.5, 0.32, 0.06, fantasy_blocked),
+        ('39-stack', 'parchment slap and small chime', 0.3, 0.3, 0.06, fantasy_stack),
+        ('40-stack-clear', 'airy sweep and rolled bells', 0.75, 0.26, 0.08, fantasy_stack_clear),
     ]),
     'aventura': (((.023, 1), (.051, .5)), [
         ('01-card-draw', 'pop and marimba', .26, .26, .03, cute_draw),
@@ -1984,6 +2071,8 @@ PACKS = {
         ('36-equip', 'pop, clink and tick', 0.3, 0.32, 0.02, cute_equip),
         ('37-dice', 'bouncing pops', 0.7, 0.28, 0.02, cute_dice),
         ('38-blocked', 'pop and bonk', 0.32, 0.3, 0.02, cute_blocked),
+        ('39-stack', 'pop, knock and tiny mallet', 0.2, 0.3, 0.02, cute_stack),
+        ('40-stack-clear', 'marimba roll up', 0.55, 0.26, 0.02, cute_stack_clear),
     ]),
     'arena': (((.037, 1), (.083, .6), (.139, .35)), [
         ('01-card-draw', 'card snap', .16, .26, .02, arena_draw),
@@ -2024,6 +2113,8 @@ PACKS = {
         ('36-equip', 'anvil strike and strap', 0.45, 0.36, 0.05, arena_equip),
         ('37-dice', 'bone dice on stone', 0.7, 0.3, 0.04, arena_dice),
         ('38-blocked', 'rising saw and shield thud', 0.4, 0.36, 0.04, arena_blocked),
+        ('39-stack', 'card slam and low drum', 0.26, 0.34, 0.04, arena_stack),
+        ('40-stack-clear', 'whoosh and brass-like chord', 0.65, 0.28, 0.05, arena_stack_clear),
     ]),
     'discreto': (((.029, 1),), [
         ('01-card-draw', 'paper tick', .08, .14, 0, quiet_draw),
@@ -2064,6 +2155,8 @@ PACKS = {
         ('36-equip', 'small metal tick', 0.14, 0.2, 0, quiet_equip),
         ('37-dice', 'few light ticks', 0.45, 0.18, 0, quiet_dice),
         ('38-blocked', 'rise and muted tap', 0.2, 0.18, 0, quiet_blocked),
+        ('39-stack', 'muted tap', 0.1, 0.16, 0, quiet_stack),
+        ('40-stack-clear', 'three soft notes', 0.4, 0.16, 0, quiet_stack_clear),
     ]),
     'taverna': (((.019, 1), (.043, .6)), [
         ('01-card-draw', 'card slide and snap', .14, .26, .03, tavern_draw),
@@ -2104,6 +2197,8 @@ PACKS = {
         ('36-equip', 'leather strap and buckle', 0.3, 0.32, 0.02, tavern_equip),
         ('37-dice', 'cup shaken and dice thrown', 0.8, 0.3, 0.02, tavern_dice),
         ('38-blocked', 'knock on a barred door', 0.28, 0.32, 0.03, tavern_blocked),
+        ('39-stack', 'card slapped on the boards', 0.16, 0.3, 0.02, tavern_stack),
+        ('40-stack-clear', 'lute strum up', 0.65, 0.26, 0.03, tavern_stack_clear),
     ]),
     'scifi': (((.041, 1), (.097, .6), (.157, .35)), [
         ('01-card-draw', 'data chirp', .10, .24, .03, scifi_draw),
@@ -2144,6 +2239,8 @@ PACKS = {
         ('36-equip', 'magnetic lock', 0.38, 0.32, 0.04, scifi_equip),
         ('37-dice', 'random-number ticks', 0.8, 0.26, 0.03, scifi_dice),
         ('38-blocked', 'access denied beeps', 0.28, 0.3, 0.03, scifi_blocked),
+        ('39-stack', 'data block lock', 0.16, 0.28, 0.03, scifi_stack),
+        ('40-stack-clear', 'queue cleared chirps', 0.5, 0.26, 0.04, scifi_stack_clear),
     ]),
 }
 

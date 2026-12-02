@@ -8,6 +8,17 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.267.0] - 2026-12-02
+
+### Novo
+
+- **Pilha com movimento e som.** Cada item que chega à pilha pousa com um tranco, uma onda de luz e faíscas saindo das bordas, os de baixo se afastam com uma mola e o contador pula. Enquanto a mágica voa até a pilha, os itens que já estavam nela continuam à vista (antes, a pilha inteira sumia até a carta chegar). Ao resolver, o topo sai num clarão que sobe e o resto da pilha desce um passo. Um som novo de empilhar, em todos os pacotes de som, toca quando um item cai sobre outro e fica um pouco mais agudo a cada item, e uma pilha de 3 ou mais itens que esvazia termina com um acorde curto.
+
+### Mudou
+
+- **Pilha maior e com mais destaque.** A pilha ficou maior (até uns 15% em telas grandes; em telas baixas, a dica "Clique para ver a pilha" sai para ela caber), e os itens de baixo ficam mais abertos em diagonal e mais escuros, para ver de relance quantos são. O topo ganha um contorno e uma aura que respira na cor de quem o controla (dourada a sua, vermelha a do oponente), mais forte quanto mais itens há, com faíscas subindo pelas bordas. Nas Opções, em Animações no campo, "Pilha" desliga a aura e as faíscas.
+- **Mágica anulada se parte devagar.** Em vez de rachar num instante e voar inteira para o cemitério, a mágica anulada treme no lugar enquanto as rachaduras se espalham, se parte nos pedaços entre elas, que caem girando devagar, e só a poeira segue até o cemitério. O som de anular toca no momento em que ela se parte.
+
 ## [0.266.0] - 2026-12-02
 
 ### Novo

@@ -480,7 +480,9 @@ export function presentationDuration(event: PresentationEvent, pace: boolean | n
     : event.type === 'damage' ? 760
     // Perder vida por uma carta (dreno): o projétil até o retrato, como o dano.
     : event.type === 'life-changed' ? ((event.delta ?? 0) > 0 ? 520 : event.loss ? (event.self ? 520 : 760) : 260)
-    : ['countered', 'land-played', 'discard'].includes(event.type) ? 540
+    // Anulada: a carta treme no lugar enquanto racha e só então se parte e cai, devagar (motionStack.ts).
+    : event.type === 'countered' ? 1300
+    : ['land-played', 'discard'].includes(event.type) ? 540
       // Turno extra: o relógio volta no meio da mesa.
       : event.type === 'turn' ? (event.extra ? 1300 : 480) : 340;
   // Encurtado pela fila, nenhum passo fica rápido demais para ser visto.

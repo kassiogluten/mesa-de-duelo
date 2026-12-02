@@ -1,4 +1,16 @@
 {
+  "0.267.0": {
+    "Pilha com movimento e som": [
+      { "img": "0.267.0/pouso-na-pilha.webp", "legenda": "O gatilho acabou de pousar sobre três mágicas: a onda dourada e as faíscas saem da borda do topo." }
+    ],
+    "Pilha maior e com mais destaque": [
+      { "img": "0.267.0/pilha-maior.webp", "legenda": "Quatro itens na pilha: os de baixo abertos em diagonal e mais escuros, e a sua mágica no topo com o contorno dourado." }
+    ],
+    "Mágica anulada se parte devagar": [
+      { "img": "0.267.0/anulada-racha.webp", "legenda": "A Contramágica anulada treme no lugar enquanto as rachaduras se espalham." },
+      { "img": "0.267.0/anulada-se-parte.webp", "legenda": "Depois ela se parte nos pedaços entre as rachaduras, que caem girando." }
+    ]
+  },
   "0.266.0": {
     "Assistir o jogador do turno": [
       { "img": "0.266.0/jogador-do-turno.webp", "legenda": "A lista de quem assiste, com \"Jogador do turno\" no topo e o nome de quem joga agora." }

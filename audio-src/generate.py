@@ -412,6 +412,22 @@ def blocked(buf):
     add_modes(buf, .11, [(233, .22, .09), (247, .18, .08), (371, .07, .04)], attack=.002)
 
 
+
+def stack(buf):
+    # A card slapped onto a pile: a dry paper snap over a soft wooden knock, and a thin glint of tension above it.
+    add_texture(buf, 0, .045, (900, 5200), .9, 3901, lambda t: math.exp(-t / .008))
+    add_drum(buf, .004, 150, 50, .05, .7)
+    add_modes(buf, .004, [(300, .1, .03), (452, .05, .02)], attack=.001)
+    add_modes(buf, .05, [(880, .05, .07), (1318.5, .04, .08)], attack=.02)
+
+
+def stack_clear(buf):
+    # The pile empties: a short exhale and a bright chord rolled upward, a held breath let go.
+    add_texture(buf, 0, .3, (300, 2600), .45, 4001, lambda t: bell(t, .08, .06))
+    for i, f in enumerate((523.25, 659.25, 783.99, 1046.5)):
+        add_modes(buf, .06 + i * .045, [(f, .15 - i * .02, .32), (f * 2, .035, .18)], attack=.008)
+
+
 # file, material, duration, peak, reflection amount, composer
 DESIGNS = [
     ('01-card-draw', 'paper / two brushed strokes', .30, .28, 0, draw),
@@ -452,6 +468,8 @@ DESIGNS = [
     ('36-equip', 'metal plate / clank and buckle', .32, .34, .02, equip),
     ('37-dice', 'bone dice on felt / slowing knocks', .62, .30, .01, dice),
     ('38-blocked', 'breath and padded wood / rise cut by a dull thud', .42, .34, .02, blocked),
+    ('39-stack', 'card on a pile / paper snap, wood knock, thin glint', .26, .3, .02, stack),
+    ('40-stack-clear', 'exhale and rolled bright chord', .62, .26, .04, stack_clear),
 ]
 
 

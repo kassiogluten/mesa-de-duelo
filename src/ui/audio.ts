@@ -1,6 +1,8 @@
 import { KEYS, loadJSON, saveJSON } from '../storage';
 import { counterHurts, type PresentationEvent } from './presentationTimeline';
 import { warpCast, warpReturn } from './warpEffects';
+import { COUNTER_BREAK, leavesStack, pushesStack, stackDepth } from './stackPresentation';
+import { GAME_CHANGER_FLIGHT } from './impactRules';
 
 /** Same cues, same file names: each themed pack lives in its own folder under audio/. */
 export const SOUND_PACKS = [
@@ -26,6 +28,7 @@ export const SOUND_FILES = {
   victory: '27-victory.mp3', defeat: '28-defeat.mp3', counter: '29-counter.mp3', 'counter-bad': '30-counter-bad.mp3',
   walker: '31-walker.mp3', loyalty: '32-loyalty.mp3', reminder: '33-reminder.mp3', alarm: '34-alarm.mp3',
   graveyard: '35-graveyard.mp3', equip: '36-equip.mp3', dice: '37-dice.mp3', blocked: '38-blocked.mp3',
+  stack: '39-stack.mp3', 'stack-clear': '40-stack-clear.mp3',
 } as const;
 export type SoundCue = keyof typeof SOUND_FILES;
 const SETTINGS_KEY = KEYS.audio;
@@ -86,6 +89,32 @@ export function soundForEvent(event: PresentationEvent, you?: number): SoundCue 
     }
     default: return null;
   }
+}
+
+/**
+ * Os sons da pilha que acompanham a jogada: o item que pousa em cima de outros (um semitom mais agudo a cada um, até
+ * sete acima, a tensão subindo) e a pilha esvaziando depois de ter tido 3 ou mais itens. `land`: quando a mágica chega
+ * ao monte (no fim do voo); `now`: logo.
+ */
+export class StackWatch {
+  private peak = 0;
+  private matchId = '';
+  observe(event: PresentationEvent, matchId: string): { cue: SoundCue; rate: number; at: 'land' | 'now' } | null {
+    if (matchId !== this.matchId) { this.matchId = matchId; this.peak = 0; }
+    if (pushesStack(event)) {
+      const depth = stackDepth(event);
+      this.peak = Math.max(this.peak, depth);
+      return depth >= 2 ? { cue: 'stack', rate: 2 ** (Math.min(depth - 2, 7) / 12), at: event.type === 'spell-cast' && !event.copy ? 'land' : 'now' } : null;
+    }
+    if (!leavesStack(event) || !event.frame || event.frame.stack.length) return null;
+    const peak = this.peak;
+    this.peak = 0;
+    return peak >= 3 ? { cue: 'stack-clear', rate: 1, at: 'now' } : null;
+  }
+}
+/** Quando o som da jogada toca, em segundos depois do começo do passo: a anulada soa quando a carta se parte. */
+export function soundDelay(event: PresentationEvent, duration = 0) {
+  return event.type === 'countered' ? duration * COUNTER_BREAK * .9 / 1000 : 0;
 }
 
 /** Desvirar no começo do turno: quem começa o turno tinha permanentes viradas na última mesa vista. */
@@ -249,6 +278,7 @@ export function createGameAudio() {
   const gate = new AudioEventGate();
   const mix = new AudioEventMix();
   const untap = new UntapWatch();
+  const pile = new StackWatch();
   let untapTimer: ReturnType<typeof setTimeout> | undefined;
 
   function save() {
@@ -308,6 +338,39 @@ export function createGameAudio() {
   document.addEventListener('pointerdown', gesture, { once: true });
   document.addEventListener('keydown', gesture, { once: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  /** Toca `cue` agora ou `delay` s depois, com a altura, o volume e o lado pedidos (e o eco da dobra). */
+  function voice(cue: SoundCue, o: { rate: number; gain: number; pan: number; delay?: number; echo?: number }) {
+    const ctx = context, out = master;
+    if (!ctx || !out) return;
+    const sample = buffer(cue);
+    if (!sample) { void preload(); return; }
+    if (voices.size >= MAX_VOICES) {
+      const oldest = voices.values().next().value!;
+      oldest.stop(); voices.delete(oldest);
+    }
+    const at = ctx.currentTime + (o.delay ?? 0);
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const pan = ctx.createStereoPanner();
+    source.buffer = sample;
+    source.playbackRate.value = o.rate;
+    gain.gain.value = o.gain;
+    pan.pan.value = o.pan;
+    source.connect(gain); gain.connect(pan); pan.connect(out);
+    voices.add(source);
+    source.onended = () => { voices.delete(source); source.disconnect(); gain.disconnect(); pan.disconnect(); };
+    if (o.echo && voices.size < MAX_VOICES) {
+      const echo = ctx.createBufferSource(), echoGain = ctx.createGain();
+      echo.buffer = sample;
+      echo.playbackRate.value = o.rate * .86;
+      echoGain.gain.value = o.gain * o.echo;
+      echo.connect(echoGain); echoGain.connect(pan);
+      voices.add(echo);
+      echo.onended = () => { voices.delete(echo); echo.disconnect(); echoGain.disconnect(); };
+      echo.start(at + .16);
+    }
+    source.start(at);
+  }
 
   return {
     get settings() { return { ...settings }; },
@@ -367,42 +430,26 @@ export function createGameAudio() {
         source.start(Math.max(ctx.currentTime, asked + delay));
       });
     },
-    play(event: PresentationEvent, matchId: string, audible: boolean, you?: number) {
+    /**
+     * O som da jogada, com a variação dela; `duration` é o passo da apresentação (a anulada soa quando a carta se parte,
+     * e o empilhar quando a mágica chega ao monte).
+     */
+    play(event: PresentationEvent, matchId: string, audible: boolean, you?: number, duration = 0) {
       const allowed = gate.allow(`${matchId}:${event.seq}`, { ...settings, unlocked, visible: !document.hidden, audible });
       // As permanentes desviram logo depois do aviso do turno, sem cobrir o começo dele.
       if (untap.observe(event, matchId) && allowed) { clearTimeout(untapTimer); untapTimer = setTimeout(() => this.cue('untap', .7), 420); }
+      const extra = pile.observe(event, matchId);
       const cue = soundForEvent(event, you);
-      if (!allowed || !cue || !context || !master) return;
-      const sample = buffer(cue);
-      if (!sample) { void preload(); return; }
+      if (!allowed || !context || !master) return;
+      const variation = soundVariation(event, matchId, you);
+      if (extra) {
+        const flight = event.gameChanger ? duration * GAME_CHANGER_FLIGHT : duration;
+        voice(extra.cue, { rate: extra.rate * (1 + (variation.rate - 1) * .3), gain: extra.cue === 'stack' ? .8 : .85, pan: variation.pan, delay: extra.at === 'land' ? flight / 1000 : .27 });
+      }
+      if (!cue) return;
       const level = mix.level(event, matchId);
       if (!level) return;
-      if (voices.size >= MAX_VOICES) {
-        const oldest = voices.values().next().value!;
-        oldest.stop(); voices.delete(oldest);
-      }
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      const pan = context.createStereoPanner();
-      const variation = soundVariation(event, matchId, you);
-      source.buffer = sample;
-      source.playbackRate.value = variation.rate;
-      gain.gain.value = variation.gain * level;
-      pan.pan.value = variation.pan;
-      source.connect(gain); gain.connect(pan); pan.connect(master);
-      voices.add(source);
-      source.onended = () => { voices.delete(source); source.disconnect(); gain.disconnect(); pan.disconnect(); };
-      if (variation.echo && voices.size < MAX_VOICES) {
-        const echo = context.createBufferSource(), echoGain = context.createGain();
-        echo.buffer = sample;
-        echo.playbackRate.value = variation.rate * .86;
-        echoGain.gain.value = variation.gain * level * variation.echo;
-        echo.connect(echoGain); echoGain.connect(pan);
-        voices.add(echo);
-        echo.onended = () => { voices.delete(echo); echo.disconnect(); echoGain.disconnect(); };
-        echo.start(context.currentTime + .16);
-      }
-      source.start();
+      voice(cue, { rate: variation.rate, gain: variation.gain * level, pan: variation.pan, delay: soundDelay(event, duration), echo: variation.echo });
     },
   };
 }

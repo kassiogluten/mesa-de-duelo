@@ -1,4 +1,4 @@
-// Como a pilha aparece na mesa: dono, tipo do item, forma de conjurar, custo de lealdade e quem decide enquanto o topo resolve.
+// Como a pilha aparece na mesa: dono, tipo do item, forma de conjurar, custo de lealdade, quem decide enquanto o topo resolve e quais jogadas põem ou tiram itens dela.
 import type { FState } from '../forge/client';
 import { awaitingDecision } from './awaitingDecision';
 import type { PresentationEvent } from './presentationTimeline';
@@ -167,3 +167,12 @@ export function stackCastLine(cast?: StackCast): string {
   const x = cast.x != null ? `X = ${cast.x}.` : '';
   return [how, x].filter(Boolean).join(' ');
 }
+
+/** Quantos itens a pilha tem no quadro do evento (o servidor manda a pilha pública em cada um; ao resolver, já sem o que saiu). */
+export const stackDepth = (event: PresentationEvent) => event.frame?.stack?.length ?? 1;
+/** O evento põe algo na pilha (mágica conjurada, habilidade ativada ou gatilho). */
+export const pushesStack = (event: PresentationEvent) => (event.type === 'spell-cast' || event.type === 'ability-activated') && event.to === 'Stack';
+/** O evento tira o item da pilha (resolveu ou foi anulado). */
+export const leavesStack = (event: PresentationEvent) => (event.type === 'resolved' || event.type === 'countered') && (event.from === 'Stack' || event.stackId !== undefined) && event.to !== 'Stack';
+/** Em que fração do passo da anulada a carta se parte (a camada GPU e o CSS usam o mesmo momento, e o som espera por ele). */
+export const COUNTER_BREAK = .42;

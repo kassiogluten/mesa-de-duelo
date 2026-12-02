@@ -36,14 +36,14 @@ test('stack pile: the top item stays in place, lit, while it waits for a choice 
   const mycoloth = { id: 5, controller: 0, kind: 'spell', text: 'Mycoloth', source: card(50, 'Mycoloth'), resolving: true };
   const choosing = state({ selectable: [60], selection: { cards: [], min: 0, max: 1 }, ok: { enabled: true, label: 'OK' }, card: mycoloth.source }, { stack: [mycoloth] });
   const mine = stackPanel(view, choosing, false, { minimized: false, galleryOpen: false });
-  assert.match(mine, /class="stack-pile awaiting-choice mine"/);
+  assert.match(mine, /class="stack-pile tone-mine awaiting-choice mine"/);
   assert.match(mine, /Aguardando sua escolha/);
   assert.match(mine, /Mycoloth está resolvendo e aguarda a sua escolha/);
   // Uma pergunta na janela do centro (nomear uma carta) também conta.
   assert.match(stackPanel(view, state({}, { stack: [mycoloth], question: { id: 1, kind: 'choose', title: 'Escolha', options: [] } }), false, { minimized: false, galleryOpen: false }), /Aguardando sua escolha/);
   // A escolha é de outro jogador da sala: o mesmo destaque, mais discreto, com o nome de quem decide.
   const theirs = stackPanel(view, state({}, { stack: [{ ...mycoloth, controller: 1 }], deciding: [{ player: 1, kind: 'choice' }] }), false, { minimized: false, galleryOpen: false });
-  assert.match(theirs, /class="stack-pile awaiting-choice"/);
+  assert.match(theirs, /class="stack-pile tone-theirs awaiting-choice"/);
   assert.match(theirs, /Ana está escolhendo/);
   // Sem o marcador do servidor (o item ainda não resolve), nada muda, mesmo com uma escolha aberta (alvos de uma resposta, por exemplo).
   const notYet = stackPanel(view, { ...choosing, stack: [{ ...mycoloth, resolving: undefined }] }, false, { minimized: false, galleryOpen: false });
