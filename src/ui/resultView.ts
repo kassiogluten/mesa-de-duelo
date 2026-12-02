@@ -45,10 +45,13 @@ export function gameResult(s: FState) {
 /**
  * Quem assiste: o aviso e uma lista com os jogadores, para ver a partida da mesa de cada um (a escolha vai ao servidor
  * em tableClicks.ts). Uma lista, e não um botão por jogador: com quatro jogadores ou nomes longos, os botões ocupavam
- * a caixa de ação inteira. O jogador eliminado continua na lista, marcado.
+ * a caixa de ação inteira. O jogador eliminado continua na lista, marcado. "Jogador do turno", no topo, troca sozinha
+ * para quem está no turno a cada turno.
  */
-export function watchBarHTML(s: FState) {
-  const options = s.players.map(p => `<option value="${p.id}"${p.id === s.you ? ' selected' : ''}>${esc(p.name)}${p.eliminated ? ' (eliminado)' : ''}</option>`).join('');
+export function watchBarHTML(s: FState, followTurn = false) {
+  const active = s.players.find(p => p.id === s.activePlayer);
+  const turn = active ? `<option value="turn"${followTurn ? ' selected' : ''}>Jogador do turno (${esc(active.name)})</option>` : '';
+  const options = turn + s.players.map(p => `<option value="${p.id}"${p.id === s.you && !(followTurn && turn) ? ' selected' : ''}>${esc(p.name)}${p.eliminated ? ' (eliminado)' : ''}</option>`).join('');
   return `<label class="watch-pick" for="fWatchSelect"><span class="spectating-label">Assistindo. Ver a mesa de:</span><select id="fWatchSelect" class="input-field watch-select">${options}</select></label>`;
 }
 

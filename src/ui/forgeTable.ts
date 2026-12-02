@@ -366,7 +366,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
   // As partes da mesa, cada uma com o próprio estado.
   const focus = createOpponentFocus(ctx);
   /** O que a caixa de ação precisa da mesa (actionPanel.ts), lido na hora de cada desenho. */
-  const actionView = (): ActionView => ({ findCard, playerName, observing: match.observing, disconnected: match.disconnected,
+  const actionView = (): ActionView => ({ findCard, playerName, observing: match.observing, watchTurn: match.watchTurn, disconnected: match.disconnected,
     clickLocked: gen => inputs.locked(gen),
     passLevel: passLevel.value, passLevelSupported: passLevel.supported, passingTurn: passLevel.passingTurn, passPending: passLevel.pending !== null, passMenuOpen: passMenu.open,
     attackAll: attack.allGen !== null, attackSelecting: attack.selected.size, attackBusy: attack.queue.busy, showing: showingText() });
@@ -445,6 +445,16 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
   const playerNames = () => client?.state?.players.map(p => p.name) ?? [];
 
   /** Desenha a mesa inteira, região por região; `ingest` lê antes os eventos novos do estado (e pode começar um passo da apresentação). */
+  /** "Jogador do turno" na lista de quem assiste: pede ao servidor a mesa de quem joga agora. */
+  let turnAsked = '';
+  function followTurn(live: FState) {
+    const active = live.activePlayer;
+    if (!live.watching || !match.watchTurn || active == null || active === live.you) return;
+    if (live.players.find(p => p.id === active)?.eliminated || turnAsked === `${live.turn}:${active}`) return;
+    turnAsked = `${live.turn}:${active}`;
+    client?.send({ type: 'watch-player', player: active });
+  }
+
   function renderTable(ingest: boolean) {
     const live = client?.state;
     if (!live || live.type !== 'state') return;
@@ -457,6 +467,7 @@ export function createForgeTableView(root: HTMLElement, opts: ForgeTableOptions)
     if (ingest && presentation.ingest(live, silently, st => removals.collect(st))) return;
     // Daqui em diante, com jogadas ainda na fila, a sua decisão fica guardada até a mesa mostrá-las.
     const s = shownState() ?? live;
+    followTurn(live);
     if (s.spectating) { turnNotice.reset(); turnBuzz.reset(); } else { turnNotice.observe(s); turnBuzz.observe(s); }
     if (!validBlockSelection(s, match.selectedBlocker)) match.selectedBlocker = null;
     const visual = stateWithFrame(s, presentation.frame(), timeline.replaying);

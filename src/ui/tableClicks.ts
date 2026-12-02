@@ -58,8 +58,11 @@ export function attachTableClicks(d: ClickDeps) {
   // Quem assiste escolhe na lista de quem é a mesa que vê (watchBarHTML, em resultView.ts).
   root.addEventListener('change', e => {
     if (!(e.target instanceof HTMLSelectElement) || e.target.id !== 'fWatchSelect') return;
-    const client = d.client(), player = Number(e.target.value);
+    const client = d.client(), turn = e.target.value === 'turn';
+    d.match().watchTurn = turn;
+    const player = turn ? client?.state?.activePlayer ?? NaN : Number(e.target.value);
     if (client?.state?.watching && Number.isInteger(player) && player !== client.state.you) client.send({ type: 'watch-player', player });
+    else if (turn) d.render();
   });
 
   root.addEventListener('click', e => {

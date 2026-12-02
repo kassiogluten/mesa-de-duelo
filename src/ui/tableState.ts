@@ -18,6 +18,8 @@ export function newMatchState() {
     lastTurn: 0,
     /** No fim do jogo, o jogador fechou o resultado para olhar a mesa; o resultado volta pelo painel de ações. */
     observing: false,
+    /** Quem assiste escolheu "Jogador do turno": a mesa vista troca sozinha para quem está no turno. */
+    watchTurn: false,
     /** Versão do prompt em que o jogador já clicou num botão; evita clique duplo até o Forge responder. */
     clickedGen: -1,
     qState: null as QuestionDraft | null,

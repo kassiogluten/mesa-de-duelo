@@ -1,4 +1,9 @@
 {
+  "0.266.0": {
+    "Assistir o jogador do turno": [
+      { "img": "0.266.0/jogador-do-turno.webp", "legenda": "A lista de quem assiste, com \"Jogador do turno\" no topo e o nome de quem joga agora." }
+    ]
+  },
   "0.265.0": {
     "Avisos de impedimento": [
       { "img": "0.265.0/impedimento-marcador.webp", "legenda": "A Solenidade do oponente impede o +1/+1 nos Ursos Cinzentos: o selo de proibição acende nela, a linha vermelha vai até os Ursos com \"Sem marcador\" e o aviso diz o que aconteceu." },

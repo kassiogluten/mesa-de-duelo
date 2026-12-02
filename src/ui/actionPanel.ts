@@ -24,6 +24,8 @@ export interface ActionView {
   playerName(id: number): string;
   /** No fim do jogo, o jogador fechou o resultado para olhar a mesa. */
   observing: boolean;
+  /** Quem assiste está acompanhando o jogador do turno (watchBarHTML). */
+  watchTurn?: boolean;
   disconnected: boolean;
   /** Já houve um clique neste prompt há pouco: os botões esperam o Forge responder. */
   clickLocked(gen: number): boolean;
@@ -70,7 +72,7 @@ export function buttons(v: ActionView, s: FState) {
     return `<span class="observe-label ${result.tone}">${result.title} · Jogo encerrado</span><button class="arena-btn primary" data-ui="result">${actionIconHTML('result')}Ver resultado</button>`;
   }
   if (s.gameOver || s.question) return '';
-  if (s.watching) return watchBarHTML(s);
+  if (s.watching) return watchBarHTML(s, !!v.watchTurn);
   if (s.spectating) {
     const me = s.players.find(p => p.id === s.you), reason = me ? lossReasonText(s, me, true) : null;
     return `<span class="spectating-label">Você foi eliminado${reason ? `: ${esc(reason)}` : ''}. Acompanhando a partida.</span>`;

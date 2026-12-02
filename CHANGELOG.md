@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.266.0] - 2026-12-02
+
+### Novo
+
+- **Assistir o jogador do turno.** Quem assiste uma partida tem, no topo da lista "Ver a mesa de", a opção "Jogador do turno": a mesa vista troca sozinha para quem está jogando a cada turno, com o nome dele ao lado. Escolher um jogador na lista volta a fixar a mesa nele.
+
 ## [0.265.0] - 2026-12-02
 
 ### Novo
