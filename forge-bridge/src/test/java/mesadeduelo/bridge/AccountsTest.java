@@ -153,6 +153,23 @@ public class AccountsTest {
         assertEquals("other accounts untouched", 200, a.handle("GET", "eu", stranger, new byte[0], "ip").status());
     }
 
+    @Test public void anAccountCanHideFromThePublicRanking() throws IOException {
+        Accounts a = accounts();
+        String me = enter(a, "21");
+        String id = Accounts.accountId("21");
+        assertFalse(json(a.handle("GET", "ranking", me, new byte[0], "ip")).get("oculto").getAsBoolean());
+        assertEquals("aparece com o apelido", "Kassio", a.rankingName(id));
+        byte[] hide = "{\"oculto\":true}".getBytes(StandardCharsets.UTF_8), show = "{\"oculto\":false}".getBytes(StandardCharsets.UTF_8);
+        assertTrue(json(a.handle("PUT", "ranking", me, hide, "ip")).get("oculto").getAsBoolean());
+        assertNull(a.rankingName(id));
+        assertTrue(json(a.handle("GET", "ranking", me, new byte[0], "ip")).get("oculto").getAsBoolean());
+        assertFalse(json(a.handle("PUT", "ranking", me, show, "ip")).get("oculto").getAsBoolean());
+        assertEquals("Kassio", a.rankingName(id));
+        assertEquals(400, a.handle("PUT", "ranking", me, "{}".getBytes(StandardCharsets.UTF_8), "ip").status());
+        assertEquals(401, a.handle("PUT", "ranking", null, hide, "ip").status());
+        assertNull("conta que não existe", a.rankingName("f".repeat(64)));
+    }
+
     @Test public void oldestSessionsGoWhenAnAccountHasTooMany() throws IOException {
         Accounts a = accounts();
         String first = enter(a, "5");

@@ -60,6 +60,8 @@ import mesadeduelo.bridge.Admin.Response;
  *   DELETE publicos/{id}           tira o deck do ar
  *   GET    silenciados             {silenciados: [{id, nome, em}]}: quem a conta silenciou no chat da partida ({@link ChatModeration})
  *   DELETE silenciados/{id}        volta a ver as mensagens dessa conta
+ *   GET    ranking                 {oculto}: se a conta se escondeu do ranking público ({@link PublicRanking})
+ *   PUT    ranking {oculto}        esconde a conta do ranking, ou volta a mostrá-la
  *
  * Só "sincronizar" aceita corpo grande (até {@link #MAX_SYNC_BYTES}, para o primeiro login com muitos decks);
  * o resto passa pelo agregador de 64 KB.
@@ -92,6 +94,8 @@ final class Accounts {
     private volatile PublicDecks publics;
     /** Quem silenciou quem no chat da partida; null deixa a lista de silenciados vazia. */
     private volatile ChatModeration chat;
+    /** Ranking público, avisado quando alguém entra ou sai dele; null sem ranking. */
+    private volatile PublicRanking ranking;
     /** Vínculos da mesa no PC em andamento (só na memória). */
     private final AccountLinks links;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>(64),
@@ -126,6 +130,7 @@ final class Accounts {
     void history(MatchHistory history) { this.history = history; }
     void publicDecks(PublicDecks publics) { this.publics = publics; }
     void chat(ChatModeration chat) { this.chat = chat; }
+    void ranking(PublicRanking ranking) { this.ranking = ranking; }
     Path dir() { return dir; }
     synchronized int count() { return accounts; }
     synchronized int sessionCount() { return sessions.size(); }
@@ -154,6 +159,7 @@ final class Accounts {
             String[] parts = path.split("/");
             if (parts[0].equals("publicos")) return publics(method, account, parts);
             if (parts[0].equals("silenciados")) return muted(method, account, parts);
+            if (path.equals("ranking")) return rankingVisibility(method, account, body);
             if (parts.length == 3 && parts[0].equals("lixeira") && parts[2].equals("restaurar") && "POST".equals(method)) return restore(account, parts[1]);
             return Response.error(404, "Rota desconhecida das contas.");
         } catch (IllegalArgumentException e) {
@@ -346,6 +352,32 @@ final class Accounts {
             return Response.json(200, new JsonObject());
         }
         return Response.error(405, "Use GET ou DELETE.");
+    }
+
+    /** GET ranking e PUT ranking {oculto}: a conta no ranking público. */
+    private synchronized Response rankingVisibility(String method, String account, byte[] body) throws IOException {
+        JsonObject a = read(account);
+        if (a == null) return Response.error(401, "Entre de novo: a conta não existe mais.");
+        if ("PUT".equals(method)) {
+            boolean hidden;
+            try { hidden = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject().get("oculto").getAsBoolean(); }
+            catch (RuntimeException e) { throw new IllegalArgumentException("Diga se a conta fica oculta (oculto: true ou false)."); }
+            if (hidden) a.addProperty("rankingOculto", true); else a.remove("rankingOculto");
+            write(account, a);
+            PublicRanking r = ranking;
+            if (r != null) r.invalidate();
+        } else if (!"GET".equals(method)) return Response.error(405, "Use GET ou PUT.");
+        JsonObject o = new JsonObject();
+        o.addProperty("oculto", rankingHidden(a));
+        return Response.json(200, o);
+    }
+
+    private static boolean rankingHidden(JsonObject a) { return a.has("rankingOculto") && a.get("rankingOculto").getAsBoolean(); }
+
+    /** O nome da conta no ranking público: o {@link #nickname}, ou null se ela se escondeu, sumiu ou não tem nome. */
+    synchronized String rankingName(String account) {
+        try { JsonObject a = account != null && account.matches("[0-9a-f]{64}") ? read(account) : null; return a == null || rankingHidden(a) ? null : nickname(a); }
+        catch (IOException | RuntimeException e) { return null; }
     }
 
     /** O nome da conta para os outros ({@link #nickname}), para a área de admin; null sem conta ou sem nome. */

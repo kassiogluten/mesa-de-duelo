@@ -106,6 +106,9 @@ public final class Main {
             admin.accounts(accounts);
             feedback.authors(accounts::reportAuthor);
             accounts.history(history);
+            PublicRanking ranking = new PublicRanking(history, accounts::rankingName, System::currentTimeMillis);
+            server.ranking(ranking);
+            accounts.ranking(ranking);
             rooms.accounts(accounts::accountOfToken);
             if (accounts.enabled()) {
                 ChatModeration chat = ChatModeration.inDir(store.dir().getParent());

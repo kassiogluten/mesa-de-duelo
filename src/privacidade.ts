@@ -13,7 +13,7 @@ iniciarTema();
  * endereço cadastrado na tela de consentimento do Google. Precisa acompanhar o código: o que muda no que o jogo guarda
  * ou envia muda aqui também, com a data no topo.
  */
-const UPDATED = '30 de novembro de 2026';
+const UPDATED = '2 de dezembro de 2026';
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const whatsapp = ext(WHATSAPP.link, `WhatsApp ${WHATSAPP.label}`);
 
@@ -62,7 +62,7 @@ app.innerHTML = `
       <ul>
         <li><strong>O deck escolhido e o nome que você digitou na mesa.</strong> O nome aparece para os outros jogadores da sala; numa sala pública, ele também aparece na lista de salas para qualquer pessoa.</li>
         <li><strong>As jogadas da partida.</strong> Elas ficam na memória do servidor enquanto a partida existe e somem pouco depois do fim.</li>
-        <li><strong>O resumo de cada partida concluída:</strong> formato, nomes dos jogadores, nomes dos decks, quem venceu, número de turnos e duração. Esse resumo é usado para acompanhar o funcionamento do jogo e não é mostrado a outros jogadores. Se você estiver com a conta conectada, ele guarda também o código da sua conta e qual deck salvo você usou, para a partida aparecer em <strong>Minhas partidas</strong>.</li>
+        <li><strong>O resumo de cada partida concluída:</strong> formato, nomes dos jogadores, nomes dos decks, quem venceu, número de turnos e duração. Esse resumo é usado para acompanhar o funcionamento do jogo e não é mostrado a outros jogadores, a não ser no <strong>Ranking</strong> (abaixo, em Conta com Google), que só conta quem joga com a conta. Se você estiver com a conta conectada, ele guarda também o código da sua conta e qual deck salvo você usou, para a partida aparecer em <strong>Minhas partidas</strong>.</li>
         <li><strong>Contagem de visitas:</strong> quando você abre a mesa, o jogo avisa o servidor só de que tipo de lugar a visita veio (Instagram, TikTok, YouTube, uma busca, WhatsApp, outro site ou direto), sem o endereço da página de origem; e quando você toca em Jogar na página de apresentação, escolhe um deck ou começa uma partida (contra o computador ou numa sala), só qual desses passos aconteceu. Cada um conta uma vez por aba. O servidor soma um no número da semana e não guarda mais nada: nem IP, nem nome, nem deck, nem identificador do aparelho (para limitar abusos, só o resumo do IP descrito abaixo fica na memória por alguns minutos). Não há cookies nem ferramentas de outras empresas nisso. Os números servem para saber de onde vêm os visitantes e quantos conseguem começar a jogar.</li>
         <li><strong>Teste de desempenho:</strong> quando você roda o <strong>Teste de desempenho</strong> (menu ⋯), o resultado vai para o servidor: a nota, os quadros por segundo de cada parte da partida simulada, a opção de efeitos e o que o navegador conta do aparelho (sistema, navegador, modelo do celular, placa de vídeo, tamanho da tela, núcleos e memória). Não vão nome, conta, IP nem identificador do aparelho. Os resultados servem para saber em quais aparelhos a mesa precisa ficar mais leve; o servidor guarda só os 1.000 mais recentes.</li>
         <li><strong>Registros técnicos:</strong> como em qualquer site, o servidor anota o endereço IP, o horário e o que foi pedido. Esses registros servem para segurança e para encontrar erros, e são apagados pela própria hospedagem depois de algum tempo. Para limitar abusos (como tentar muitos códigos de sala), o servidor guarda, só na memória, um resumo do IP que não permite voltar ao endereço.</li>
@@ -80,6 +80,7 @@ app.innerHTML = `
         <li>as preferências da mesa: som, aviso de turno, ritmo, passar a vez automaticamente e as etapas em que o jogo para;</li>
         <li>os decks que você salvar enquanto estiver conectado, incluindo os apagados há menos de 30 dias, que ficam numa lixeira para você poder recuperar;</li>
         <li>a ligação entre a conta e as partidas que você jogar conectado, para mostrar em <strong>Minhas partidas</strong> quantas você jogou e venceu, com quais decks e contra quem. Só você vê essa página; os outros jogadores aparecem nela com o nome que usaram na sala;</li>
+        <li>no <strong>Ranking</strong> (página pública, no menu ⋯): se você estiver entre os 10 que mais venceram no mês ou desde o começo, em rede ou contra o computador, aparecem para qualquer pessoa o seu nome na mesa, quantas partidas você jogou e venceu, a porcentagem de vitórias e o comandante (ou as cores do deck) que você mais usou. O nome que você deu aos decks, a foto e o código da conta não aparecem. Para sair, use <strong>Esconder meu nome</strong> na própria página: o nome some do ranking em seguida, e o lugar fica para o próximo. Apagar a conta também tira você dele;</li>
         <li>no chat da partida: quem você silenciou (o código da conta e o nome que a pessoa usava na mesa), para continuar silenciado nas próximas partidas, e quantas contas diferentes já silenciaram a sua, para a moderação. <strong>As mensagens do chat não são guardadas:</strong> passam pelo servidor só para chegar aos outros jogadores da partida e não entram nos relatos;</li>
         <li>as sessões abertas (uma por aparelho conectado), guardadas de forma que não podem ser usadas por quem lê o arquivo. Uma sessão vale 180 dias e se renova enquanto você usa o jogo.</li>
       </ul>
@@ -132,7 +133,7 @@ app.innerHTML = `
       <h2>Por que podemos usar esses dados</h2>
       <ul>
         <li><strong>Para entregar o que você pediu</strong> (art. 7º, V, da LGPD): rodar a partida, guardar a conta e sincronizar os decks, o nome e as preferências.</li>
-        <li><strong>Por interesse legítimo</strong> (art. 7º, IX): manter o jogo seguro, evitar abusos e corrigir erros, usando o mínimo de dados.</li>
+        <li><strong>Por interesse legítimo</strong> (art. 7º, IX): manter o jogo seguro, evitar abusos e corrigir erros, usando o mínimo de dados; e mostrar no Ranking quem mais venceu com a conta, com a opção de esconder o nome a qualquer momento.</li>
         <li><strong>Com o seu consentimento</strong> (art. 7º, I): os relatos e as partidas anexadas a eles, que só são enviados quando você escolhe.</li>
       </ul>
     </section>

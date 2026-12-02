@@ -7,7 +7,7 @@ import { readNewsFeed } from './scripts/news-feed.mjs';
 // Além do jogo, que tem as telas do app em endereços próprios (/decks, /laboratorio, /partida…, src/app/router.ts), todos
 // abrindo o index.html: as novidades em imagens (/novidades, linkada no painel Novidades e guardada com o app), a política
 // de privacidade (/privacidade, no rodapé e no menu da conta), Salas (/salas, no cabeçalho e no menu ⋯), Minhas partidas
-// (/partidas, no menu da conta e no menu ⋯), Torneios (/torneios, nos mesmos dois menus), o Contador de vida das partidas
+// (/partidas, no menu da conta e no menu ⋯), Torneios (/torneios, nos mesmos dois menus), o Ranking (/ranking, no menu ⋯), o Contador de vida das partidas
 // no papel (/contador, no menu ⋯ e em Torneios), Rever partida (/rever, aberta de Minhas partidas), Ligar a mesa no PC
 // (/vincular, aberta pela mesa no PC para entrar na conta), Mesa no PC (/baixar, o zip para Windows, no rodapé da tela
 // inicial só no Windows), a apresentação
@@ -17,7 +17,7 @@ import { readNewsFeed } from './scripts/news-feed.mjs';
 // tenta <endereço>.html entre as páginas guardadas antes de cair no index.html). Os scripts das duas últimas saem em
 // ferramentas/ e ficam fora do cache do app instalado; os das outras páginas vão em assets/ e são guardados com o app.
 const fixtures = Object.fromEntries(readdirSync('tests/fixtures').filter(f => f.endsWith('.html')).map(f => [f.replace('.html', ''), `tests/fixtures/${f}`]));
-const PAGES = ['novidades', 'privacidade', 'sobre', 'partidas', 'torneios', 'contador', 'rever', 'salas', 'vincular', 'baixar', 'admin'] as const;
+const PAGES = ['novidades', 'privacidade', 'sobre', 'partidas', 'torneios', 'ranking', 'contador', 'rever', 'salas', 'vincular', 'baixar', 'admin'] as const;
 const TOOLS = new Set<string>(['admin', ...Object.keys(fixtures)]);
 
 // /efeitos é o Laboratório de efeitos e /desempenho o Teste de desempenho (/benchmark também), abertos a todos (menu ⋯);

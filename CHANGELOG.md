@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.264.0] - 2026-12-02
+
+### Novo
+
+- **Ranking.** Uma página nova, no menu **⋯** (em Partidas), homenageia quem mais venceu na mesa: os três primeiros sobem num pódio com coroa, medalhas de ouro, prata e bronze e a arte do comandante que cada um mais usou (fora do Commander, as cores do deck), e do 4º ao 10º ficam numa lista logo abaixo. São dois pódios, um das partidas em rede e outro das partidas contra o computador, com abas para o mês atual e para desde o começo. Contam as partidas jogadas com a conta conectada, com o seu nome na mesa; quem preferir não aparecer toca em **Esconder meu nome** na própria página, e o lugar fica para o próximo.
+
 ## [0.263.0] - 2026-11-30
 
 ### Novo

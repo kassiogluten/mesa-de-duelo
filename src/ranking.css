@@ -1,0 +1,132 @@
+/* Ranking (ranking.html): os dois pódios (em rede e contra o computador), a lista do 4º em diante e a caixa da conta. */
+.rk-top .vis-back { margin-left: auto; }
+.rk-top [data-app-conta] { margin-left: 12px; }
+.rk-carregando, .rk-vazio { color: var(--muted); }
+.rk-vazio { margin: 10px 0 0; text-align: center; font-size: 14px; }
+
+#rk-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; }
+.rk-secao {
+  position: relative; padding: 18px 18px 20px; border-radius: 18px; border: 1px solid var(--line); overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, #f2b54c14, transparent 60%), var(--surface);
+}
+.rk-ia { background: radial-gradient(120% 70% at 50% 0%, #59b5ff14, transparent 60%), var(--surface); }
+.rk-secao-topo { margin-bottom: 26px; }
+.rk-secao-topo h2 { margin: 0; font: 700 22px var(--display); color: var(--gold); }
+.rk-ia .rk-secao-topo h2 { color: var(--glow); }
+.rk-secao-topo p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- Pódio: 2º, 1º e 3º lado a lado, cada um sobre o seu degrau ---------- */
+.rk-podio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: end; gap: 10px; }
+.rk-lugar { --rk-metal: #f2b54c; --rk-brilho: #ffe2a0; --rk-degrau: 96px; display: flex; flex-direction: column; align-items: center; min-width: 0; animation: rk-sobe .6s var(--ease-out-strong) both; }
+.rk-p1 { order: 2; animation-delay: .32s; }
+.rk-p2 { order: 1; --rk-metal: #cdd1d6; --rk-brilho: #f4f5f7; --rk-degrau: 66px; animation-delay: .16s; }
+.rk-p3 { order: 3; --rk-metal: #d48c5c; --rk-brilho: #f6c8a4; --rk-degrau: 44px; animation-delay: .04s; }
+@keyframes rk-sobe { from { opacity: 0; transform: translateY(26px); } }
+
+.rk-retrato {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; border: 2px solid var(--rk-metal);
+  background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--bg-deep) 90%, transparent)), var(--rk-arte, #ffffff08); background-size: cover; background-position: center 30%;
+  box-shadow: 0 10px 26px -12px #000c;
+}
+.rk-p1 .rk-retrato { aspect-ratio: 1 / 1; box-shadow: 0 0 0 4px #f2b54c22, 0 0 34px -6px #f2b54c88, 0 14px 30px -12px #000c; }
+/* Um brilho que atravessa o retrato do primeiro de tempos em tempos. */
+.rk-p1 .rk-retrato::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, #fff4 48%, transparent 60%) no-repeat; background-size: 250% 100%;
+  animation: rk-reflexo 6s ease-in-out 1.2s infinite;
+}
+@keyframes rk-reflexo { 0% { background-position: 130% 0; } 30%, 100% { background-position: -130% 0; } }
+.rk-coroa { position: absolute; left: 50%; top: -24px; width: 40px; height: 40px; transform: translateX(-50%) rotate(-6deg); fill: #f2b54c; stroke: #7a4a0c; stroke-width: .8; filter: drop-shadow(0 3px 6px #000a); z-index: 1; }
+.rk-coroa-base { fill: none; stroke: #f2b54c; stroke-width: 2; stroke-linecap: round; }
+.rk-medalha {
+  position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; border: 2px solid var(--bg-deep); font: 800 17px var(--display); color: #241503;
+  background: radial-gradient(circle at 35% 30%, var(--rk-brilho), var(--rk-metal) 60%); box-shadow: 0 3px 8px #000a;
+}
+
+/* Altura fixa: com ou sem a linha do deck, os retratos sobem em degraus iguais. */
+.rk-info { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 0; min-height: 98px; margin-top: 22px; text-align: center; }
+.rk-p1 .rk-info { min-height: 106px; }
+.rk-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px var(--display); color: var(--ink); }
+.rk-p1 .rk-nome { font-size: 20px; color: var(--gold-light); }
+.rk-vitorias { color: var(--muted); font-size: 13px; }
+.rk-vitorias b { font: 800 24px/1.1 var(--display); color: var(--rk-brilho); font-variant-numeric: tabular-nums; }
+.rk-p1 .rk-vitorias b { font-size: 30px; }
+.rk-taxa { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.rk-deck { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; margin-top: 4px; color: var(--ink); font-size: 12px; opacity: .85; }
+.rk-deck > span:last-child:not(.rk-cores) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-cores { display: inline-flex; gap: 1px; flex-shrink: 0; }
+.rk-cores .pip { width: 14px; height: 14px; font-size: 9px; }
+
+.rk-degrau {
+  display: grid; place-items: center; width: 100%; height: var(--rk-degrau); margin-top: 10px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rk-metal) 34%, transparent), color-mix(in srgb, var(--rk-metal) 8%, transparent));
+  border-top: 3px solid var(--rk-metal); box-shadow: inset 0 1px 0 #fff3;
+}
+.rk-degrau span { font: 800 22px var(--display); color: var(--rk-brilho); opacity: .75; }
+.rk-p1 .rk-degrau span { font-size: 28px; }
+
+/* Sem comandante: as cores do deck em tom escuro, com os símbolos grandes no meio. */
+.rk-retrato:has(.rk-marca) { background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg-deep) 40%, transparent), color-mix(in srgb, var(--bg-deep) 90%, transparent)), var(--rk-arte); }
+.rk-marca { position: absolute; inset: 0 0 18px; display: flex; align-items: center; justify-content: center; }
+.rk-marca .rk-cores { gap: 6px; filter: drop-shadow(0 4px 10px #000a); }
+.rk-marca .pip { width: 40px; height: 40px; font-size: 22px; }
+@media (max-width: 560px) { .rk-marca .pip { width: 24px; height: 24px; font-size: 13px; } }
+
+/* A vaga ainda sem ninguém. */
+.rk-vaga .rk-retrato { border-style: dashed; border-color: color-mix(in srgb, var(--rk-metal) 50%, transparent); background: #ffffff06; box-shadow: none; }
+.rk-vaga .rk-retrato::after { content: none; }
+.rk-vaga .rk-medalha { filter: grayscale(.6); opacity: .7; }
+.rk-vaga .rk-nome { color: var(--muted); font-weight: 600; }
+.rk-dica { color: var(--muted); font-size: 12px; }
+
+/* ---------- Do 4º em diante ---------- */
+.rk-resto { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rk-resto li {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'pos nome num' 'pos deck num'; column-gap: 10px; align-items: center;
+  padding: 7px 12px; border-radius: 10px; background: #ffffff07; border: 1px solid #ffffff0d;
+}
+.rk-pos { grid-area: pos; font: 700 15px var(--display); color: var(--muted); }
+.rk-resto .rk-nome { grid-area: nome; font-size: 15px; font-weight: 600; }
+.rk-resto-deck { grid-area: deck; display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: 12px; }
+.rk-resto-deck > span:last-child:not(.rk-cores) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-resto-num { grid-area: num; color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rk-resto-num b { color: var(--ink); }
+
+/* ---------- A conta de quem vê ---------- */
+.rk-conta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; padding: 14px 18px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--panel);
+}
+.rk-conta[hidden] { display: none; }
+.rk-conta p { flex: 1 1 280px; margin: 0; color: var(--muted); line-height: 1.5; }
+.rk-conta strong { color: var(--ink); }
+.rk-conta .rk-conta-erro { flex-basis: 100%; color: #ff8a7a; }
+.rk-nota { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 560px) {
+  .rk-secao { padding: 14px 10px 16px; }
+  .rk-podio { gap: 6px; }
+  .rk-nome { font-size: 14px; }
+  .rk-p1 .rk-nome { font-size: 16px; }
+  .rk-vitorias b { font-size: 20px; }
+  .rk-p1 .rk-vitorias b { font-size: 24px; }
+  .rk-vitorias { font-size: 11px; }
+  .rk-taxa, .rk-deck { font-size: 11px; }
+  .rk-coroa { width: 32px; height: 32px; top: -19px; }
+  .rk-lugar { --rk-degrau: 74px; }
+  .rk-info { min-height: 84px; }
+  .rk-p1 .rk-info { min-height: 90px; }
+  .rk-p2 { --rk-degrau: 50px; }
+  .rk-p3 { --rk-degrau: 32px; }
+  .rk-resto li { grid-template-columns: 28px minmax(0, 1fr) auto; padding: 6px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-lugar, .rk-p1 .rk-retrato::after { animation: none; }
+}
+
+.rk-aviso { grid-column: 1 / -1; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.rk-aviso h2 { margin: 0 0 8px; font: 700 20px var(--display); color: var(--gold); }
+.rk-aviso p { margin: 0 0 10px; color: var(--muted); line-height: 1.55; }
+.rk-aviso p:last-child { margin-bottom: 0; }

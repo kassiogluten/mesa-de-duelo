@@ -12,6 +12,9 @@ const ICON_INBOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 6
 /** Leque de cartas: o item Ver a série das cartas da mesa. */
 const ICON_CARDS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="10" height="14" rx="1.5"/><path d="M9 3.5h9.5A1.5 1.5 0 0 1 20 5v13"/></svg>';
 
+/** Pódio com estrela: o item Ranking. */
+const ICON_PODIUM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21V10h6v11M3 21v-7h6M15 21v-5h6v5M2 21h20M12 2.8l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/></svg>';
+
 /** Interrogação: o item Como jogar. */
 const ICON_HELP = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 16.8v.4"/></svg>';
 
@@ -26,7 +29,7 @@ const ICON_GAUGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17
 
 /**
  * Botão ⋯ do cabeçalho: o que se usa de vez em quando, fora da linha das abas, em grupos (Partidas: Salas, Rever,
- * Torneios, Contador de vida; Laboratório: montar uma mesa, efeitos e o teste de desempenho; Aparência: cartas da mesa e o tema, em amostras numa linha; Ajuda:
+ * Ranking, Torneios, Contador de vida; Laboratório: montar uma mesa, efeitos e o teste de desempenho; Aparência: cartas da mesa e o tema, em amostras numa linha; Ajuda:
  * Como jogar, relatar e Meus relatos). Um ponto no botão e no item Meus relatos avisa de resposta ainda não vista.
  */
 export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
@@ -36,6 +39,7 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
     + `<p class="mais-grupo" role="presentation">Partidas</p>`
     + `<a role="menuitem" href="/salas" data-mais="salas">${ICON_TABLE}<span>Salas e partidas ao vivo</span></a>`
     + `<a role="menuitem" href="/partidas#gravadas" data-mais="rever">${ICON_REPLAY}<span>Rever partidas</span></a>`
+    + `<a role="menuitem" href="/ranking" data-mais="ranking">${ICON_PODIUM}<span>Ranking</span></a>`
     + `<a role="menuitem" href="/torneios" data-mais="torneios">${ICON_TROPHY}<span>Torneios presenciais</span></a>`
     + `<a role="menuitem" href="/contador" data-mais="contador">${ICON_HEART}<span>Contador de vida (papel)</span></a>`
     + `<p class="mais-grupo" role="presentation">Laboratório</p>`

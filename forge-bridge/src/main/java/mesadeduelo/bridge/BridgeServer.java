@@ -34,7 +34,7 @@ import java.net.InetSocketAddress;
  * Servidor WebSocket em ws://HOST:PORTA/ws. No modo watch, quem conecta recebe na hora o último estado publicado
  * por {@link #broadcast}; no modo play cada conexão recebe só o que é endereçado a ela ({@link #send(Channel, String)}).
  * Na mesma porta: GET /metrics, GET /health e, no modo play, POST /api/relatos ({@link Feedback}), POST /api/funil ({@link Funnel}),
- * POST /api/desempenho ({@link Benchmarks}),
+ * POST /api/desempenho ({@link Benchmarks}), GET /api/ranking ({@link PublicRanking}),
  * os torneios ({@link Tournaments}), os dados das cartas ({@link CardDataCache}), a tela de detalhes do deck ({@link DeckApi}), a área de admin ({@link Admin}) e GET /api/aviso
  * ({@link ServerNotice}, que também chega pelo WebSocket a quem conecta enquanto o aviso vale).
  */
@@ -62,6 +62,8 @@ final class BridgeServer {
     private volatile CardDataCache cardData;
     /** Rotas /api/deck/ (deck público, impressões, funções); null no modo watch. */
     private volatile DeckApi deckApi;
+    /** Rota GET /api/ranking; null no modo watch. */
+    private volatile PublicRanking ranking;
     /** Aviso do servidor (manutenção); null no modo watch. */
     private volatile ServerNotice notice;
 
@@ -86,6 +88,7 @@ final class BridgeServer {
     void tournaments(Tournaments t) { tournaments = t; }
     void cardData(CardDataCache c) { cardData = c; }
     void deckApi(DeckApi d) { deckApi = d; }
+    void ranking(PublicRanking r) { ranking = r; }
     void notice(ServerNotice n) { notice = n; n.broadcaster(this::sendAll); }
 
     void start() throws InterruptedException {
@@ -118,6 +121,8 @@ final class BridgeServer {
                     if (d != null) ch.pipeline().addLast(d.new Handler());
                     DeckApi da = deckApi;
                     if (da != null) ch.pipeline().addLast(da.new Handler());
+                    PublicRanking rk = ranking;
+                    if (rk != null) ch.pipeline().addLast(rk.new Handler());
                     ServerNotice sn = notice;
                     if (sn != null) ch.pipeline().addLast(sn.new Handler());
                     ch.pipeline()

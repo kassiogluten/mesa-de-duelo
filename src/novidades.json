@@ -1,4 +1,11 @@
 {
+  "0.264.0": {
+    "Ranking": [
+      { "img": "0.264.0/ranking-podio.webp", "legenda": "O pódio das partidas em rede: o primeiro com coroa e a arte do comandante que mais usou, os degraus de ouro, prata e bronze, e do 4º lugar em diante na lista embaixo." },
+      { "img": "0.264.0/ranking-esconder.webp", "legenda": "Com a conta conectada, a página mostra com que nome você aparece e o botão para esconder o nome do ranking." },
+      { "img": "0.264.0/ranking-menu.webp", "legenda": "O Ranking fica no menu ⋯ da tela inicial, no grupo Partidas." }
+    ]
+  },
   "0.263.0": {
     "Chat da partida": [
       { "img": "0.263.0/chat-painel.webp", "legenda": "O chat aberto, à direita da mesa: as mensagens, as reações, as frases prontas e o campo para escrever." },
