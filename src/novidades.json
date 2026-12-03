@@ -1,4 +1,28 @@
 {
+  "0.268.0": {
+    "Estado do servidor na tela inicial": [
+      { "img": "0.268.0/faixa-tranquilo.webp", "legenda": "Servidor tranquilo: faixa verde, boa hora para jogar." },
+      { "img": "0.268.0/faixa-movimentado.webp", "legenda": "Servidor movimentado: faixa amarela, as partidas podem ficar um pouco mais lentas." },
+      { "img": "0.268.0/faixa-cheio.webp", "legenda": "Servidor cheio: faixa vermelha, com o aviso de que estamos trabalhando nisso." }
+    ],
+    "Painel de avisos": [
+      { "img": "0.268.0/megafone.webp", "legenda": "O megafone no topo, com o número de avisos que você ainda não viu." },
+      { "img": "0.268.0/painel-avisos.webp", "legenda": "O painel: o estado do servidor agora, a barra dos melhores horários para jogar e os avisos, com o fixado no topo." }
+    ],
+    "Avisos e novidades na tela inicial": [
+      { "img": "0.268.0/blocos-inicio.webp", "legenda": "Os blocos ao lado da última partida: o aviso mais importante e a novidade mais recente." },
+      { "img": "0.268.0/faixa-celular.webp", "legenda": "No celular deitado, a faixa mostra o nível do servidor e os botões de Avisos e Novidades." }
+    ],
+    "Avisos e estado do servidor na tela inicial": [
+      { "img": "0.268.0/pc-faixa-tranquilo.webp", "legenda": "O botão Avisos, com 2 avisos ainda não vistos, e o servidor tranquilo." },
+      { "img": "0.268.0/pc-faixa-movimentado.webp", "legenda": "Servidor movimentado: as partidas podem ficar um pouco mais lentas." },
+      { "img": "0.268.0/pc-faixa-cheio.webp", "legenda": "Servidor cheio, com o aviso de que estamos trabalhando nisso." },
+      { "img": "0.268.0/pagina-avisos.webp", "legenda": "A página de avisos que abre no navegador: o estado do servidor, os melhores horários para jogar e os comunicados." }
+    ],
+    "Aviso fixado na vitrine": [
+      { "img": "0.268.0/pc-vitrine-aviso.webp", "legenda": "O comunicado fixado na vitrine da tela inicial, antes das novidades." }
+    ]
+  },
   "0.267.1": {
     "Números grandes abreviados na mesa": [
       { "img": "0.267.1/selo-pr.webp", "legenda": "O Okaun com 196.608 de poder e resistência: o selo mostra 196k/196k e cabe na carta." },
