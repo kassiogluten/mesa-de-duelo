@@ -50,12 +50,13 @@
 .avisos-status h3 { display: flex; align-items: center; gap: 8px; color: var(--status); }
 .avisos-horas small { color: var(--muted); }
 
-/* As 24 horas: de mais apagada (tranquila) a mais forte (cheia), com a hora de agora sublinhada. */
+/* As 24 horas com as cores dos níveis: verde nas tranquilas (mais forte nas mais vazias), amarelo no movimento médio e
+   vermelho no pico; a hora de agora fica sublinhada. */
 .horas { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; margin: 8px 0 2px; }
-.hora { position: relative; height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--gold) 14%, #ffffff0a); }
-.hora[data-step='1'] { background: color-mix(in srgb, var(--gold) 35%, transparent); }
-.hora[data-step='2'] { background: color-mix(in srgb, var(--gold-deep) 70%, transparent); }
-.hora[data-step='3'] { background: var(--red); }
+.hora { position: relative; height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--status-tranquilo) 80%, transparent); }
+.hora[data-step='1'] { background: color-mix(in srgb, var(--status-tranquilo) 40%, transparent); }
+.hora[data-step='2'] { background: color-mix(in srgb, var(--status-movimentado) 75%, transparent); }
+.hora[data-step='3'] { background: var(--status-cheio); }
 .hora[data-now]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 2px; background: var(--ink); }
 .horas-eixo { display: flex; justify-content: space-between; margin: 6px 0 6px; color: var(--muted); font-size: 11px; }
 
