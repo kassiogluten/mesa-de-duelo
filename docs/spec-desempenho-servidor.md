@@ -33,7 +33,11 @@ Todas em 03/12/2026, com o usuário.
 - **Contra o computador sem jogada**: aviso "Ainda está aí?" aos 13 minutos, encerra aos 15.
 - **Sala aguardando**: só com a fila ligada, fecha depois de 10 minutos sem começar.
 - **Em rede, ausente**: votação para tirar da partida, em cima da votação de pular a vez que já existe.
-- **Ordem**: fila e vagas paradas primeiro, com as métricas por partida juntas; depois o Monte Carlo; máquina maior só se não bastar.
+- **Chamada da fila**: a partida (ou a sala) começa sozinha quando chega a vez, com som; não pede clique.
+- **Recarregar na fila**: o lugar fica guardado por 60 s, com um token da fila, como a volta à partida.
+- **Laboratório**: as salas de teste (`lab-host`) passam direto pela fila, mas contam como vaga.
+- **Votação para tirar**: aparece quando a vez do mesmo jogador já foi pulada 2 vezes na partida.
+- **Ordem** (revista no mesmo dia): primeiro os avisos para os jogadores (item 159, com a contagem de vagas ocupadas da fase 1), para terem paciência enquanto a otimização é feita; depois as fases desta spec (métricas, vagas paradas, fila); depois o Monte Carlo; máquina maior só se não bastar.
 
 ## Como é hoje
 
@@ -62,15 +66,16 @@ Todas em 03/12/2026, com o usuário.
 - Ordem: quem tem conta antes de quem não tem; dentro de cada grupo, ordem de chegada.
 - `offer(entry)`: se `Capacity.admits` deixa, executa na hora; senão, entra e recebe a posição.
 - `release()`: chamado sempre que uma vaga pode ter aberto (partida fechou, série terminou, sala começou e deixou de ser reserva, limite mudou). Percorre a fila e executa as primeiras que `admits` deixar. Quem tem conta só fica preso na fila acima do teto, então pode ser chamado antes de alguém sem conta que está na frente dele no tempo.
-- **Ao ser chamado, a partida começa sozinha** (decisão em aberto, ver abaixo): a mesa recebe o estado normal da partida, como se o pedido tivesse acabado de chegar, com o som de "sua vez".
-- Sai da fila: desconectou (`onDisconnect`), mandou `queue-leave`, ou mandou outro pedido de entrada (o novo substitui o antigo, com a posição do antigo).
+- **Ao ser chamado, a partida começa sozinha**: a mesa recebe o estado normal da partida, como se o pedido tivesse acabado de chegar, com o som de "sua vez".
+- Recarregar a página: a mesa recebe um token da fila no `queue` e, ao reconectar, manda `{type:"queue-rejoin", token}`; o lugar fica guardado por 60 s depois da queda (`mesa.fila.volta`).
+- Sai da fila: desconectou e não voltou em 60 s, mandou `queue-leave`, ou mandou outro pedido de entrada (o novo substitui o antigo, com a posição do antigo).
 - A cada mudança de posição, a mesa recebe a posição nova; a cada 15 s, a estimativa de espera.
 - Estimativa: média do tempo entre as últimas 10 vagas que abriram (das 2 últimas horas) × posição; sem dados, "alguns minutos".
 - Métricas: `mesa.queue.size` (gauge, por com/sem conta), `mesa.queue.wait` (timer de quem foi chamado), `mesa.queue.left` (counter, por motivo: saiu, desconectou, trocou de pedido).
 
 **Mudanças no `Rooms.java`.**
 
-- `start` e `host` (e `lab-host`, ver decisão em aberto) passam por `queue.offer(...)` em vez de chamar `solo()`/`host()` direto. O modo de repetição continua passando direto.
+- `start` e `host` passam por `queue.offer(...)`; `lab-host` passa direto, mas conta como vaga em vez de chamar `solo()`/`host()` direto. O modo de repetição continua passando direto.
 - `close()`, o fim da série (`Session.ended` com `matchOver()`), a sala que começa e a mudança de limite chamam `queue.release()`.
 - Gauge `mesa.sessions` ganha `state="encerrada"` (série concluída, na tela final) e `state="jogando"` passa a ser `started() && !matchOver()`. **Muda a série histórica do painel**: o Grafana e o item 158 precisam saber que antes da mudança "jogando" incluía a tela final.
 
@@ -90,7 +95,7 @@ Roda a cada 30 s no `publisher`. Prazos por propriedade, para os testes usarem s
 
 **Votação para tirar o ausente (rede).**
 
-- Em cima do `SkipVoteController`: depois de a vez de alguém ser pulada por votação N vezes na mesma partida (decisão em aberto), a próxima votação sobre ele passa a ser "tirar da partida". Mesma regra: maioria dos conectados, o alvo não vota.
+- Em cima do `SkipVoteController`: depois de a vez de alguém ser pulada por votação 2 vezes na mesma partida, a próxima votação sobre ele passa a ser "tirar da partida". Mesma regra: maioria dos conectados, o alvo não vota.
 - Aprovada: o assento sai como quem concede (o mesmo caminho do `leave` no meio da partida: `seat.conceded`, `abandon(seat)`), e quem foi tirado recebe `idle-closed` com o motivo "removido por votação".
 
 ### Protocolo (`src/forge/protocol.ts`, depois `npm run protocol-doc`)
@@ -103,7 +108,7 @@ Servidor → mesa:
 - `{type:"idle-warning", closesAt}`: "Ainda está aí?"; some quando a pessoa age.
 - `{type:"idle-closed", reason:"tela-final"|"ia-sem-jogada"|"sala-parada"|"removido"}`.
 
-Mesa → servidor: `{type:"queue-leave"}`.
+Mesa → servidor: `{type:"queue-leave"}` e `{type:"queue-rejoin", token}`. O `queue` leva também o `token` da fila.
 
 A mesa no PC (`godot-table/net/protocol.gd`) recebe as mesmas mensagens.
 
@@ -166,11 +171,8 @@ Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala para
 
 ## Decisões em aberto
 
-1. **Ao ser chamado da fila, a partida começa sozinha ou pede um clique?** Recomendado: começa sozinha (a pessoa já escolheu tudo), com som e a tela trocando; se ela não estiver olhando, o "Ainda está aí?" cobre.
-2. **Recarregar a página na fila perde o lugar?** Recomendado: guarda o lugar por 60 s (como a volta à partida), com um token da fila.
-3. **Laboratório (`lab-host`)**: as salas de teste do Laboratório (abertas a todos, no menu ⋯) entram na fila como criar sala, ou passam direto? Recomendado: passam direto (são poucas e servem para conferir correções), mas contam como vaga.
-4. **Votação para tirar**: depois de quantas vezes a vez foi pulada na mesma partida. Recomendado: 2.
-5. **Monte Carlo (próxima spec)**: a decisão B do item 124 (modo de celular nos estilos atuais e a força máxima num estilo à parte, recomendado; manter; ou desligar).
+1. **Monte Carlo (próxima spec)**: a decisão B do item 124 (modo de celular nos estilos atuais e a força máxima num estilo à parte, recomendado; manter; ou desligar).
+2. **Visual da tela de espera, do "Ainda está aí?" e do aviso de fechamento**: com prévias, antes de construir.
 
 ## Depois desta spec
 

@@ -739,7 +739,15 @@ A decidir antes de começar:
 
 Pedido em 03/12/2026. Com a mesa ficando popular, o servidor (`forge-bridge`, um processo Java com `-Xmx4g` que roda o Forge inteiro de cada partida) virou gargalo. Este item junta o trabalho de desempenho do servidor: **medir** o que pesa, **proteger** a máquina (fila de espera e vagas paradas liberadas) e **otimizar** o que a medição apontar. Hoje o painel do Grafana já mostra partidas vivas por formato e modo (`mesa.sessions`), jogadores e conexões, CPU, heap e GC da JVM e o tempo do `tick` que publica o estado de todas as partidas a cada 50 ms (`Metrics.TICK`); não mostra quanto **cada** partida custa. Ligado aos itens 19 (limites; a linha "limite de partidas e salas abertas ao mesmo tempo" passa a ser feita aqui), 124 (bots mais rápidos), 113 (loops) e 66 (Postgres, se um dia houver mais de um servidor).
 
-Ordem (decidida em 03/12/2026, porque o gargalo já acontece): a fila (parte 2) e a liberação de vagas paradas (parte 2b) saem logo, com X tirado dos picos de hoje no Grafana (partidas vivas × CPU da máquina) e com as métricas por partida da parte 1 indo junto. A sonda de carga e o relatório da parte 1 vêm depois e ajustam o X. Com a medição em produção de 03/12/2026 (o limite é a CPU das partidas contra o computador), a IA com menos Monte Carlo (item 124, parte 3 e decisão B) vem logo depois da fila, antes de pensar em máquina maior. Spec das partes 1 (métricas), 2 e 2b, com a arquitetura, as fases e os testes: `docs/spec-desempenho-servidor.md` (03/12/2026).
+Ordem (decidida em 03/12/2026, revista no mesmo dia para pôr os avisos na frente, para os jogadores terem paciência enquanto a otimização é feita):
+
+1. **Já, sem código**: o aviso do servidor que existe hoje (área de admin → Aviso, sem horário) com um texto curto sobre o movimento e a lentidão nos horários de pico, até o painel do item 159 sair.
+2. **Primeiro pacote do item 159** (painel de avisos, selo do estado do servidor, comunicado sobre a melhoria e melhores horários para jogar), com a contagem de vagas ocupadas da fase 1 da spec, que o selo usa.
+3. **Fases 1 a 3 da spec** (`docs/spec-desempenho-servidor.md`): métricas, vagas paradas e a fila (X = 10, teto 12).
+4. **IA com menos Monte Carlo** (item 124, parte 3 e decisão B), que é o que mais sobe a capacidade (o limite é a CPU das partidas contra o computador).
+5. Máquina maior ou mais de um servidor (item 160) só se não bastar.
+
+A sonda de carga e o relatório da parte 1 vêm depois e ajustam o X.
 
 **Ponto de partida (03/12/2026).** O primeiro olhar no Grafana indicava o limite em 15 partidas; a medição abaixo mostrou a saturação por volta de 12, e a fila começa com **X = 10 e teto 12** (decidido no mesmo dia).
 
@@ -869,6 +877,15 @@ Como aliviar sem limitar quem joga:
 ## 159. Painel de avisos: comunicados, notícias e informações para os jogadores
 
 Pedido em 03/12/2026, ligado ao item 158: com a fila de espera, as vagas paradas liberadas e as manutenções para aguentar o movimento, os jogadores precisam de um lugar para saber o que está acontecendo e por quê. Esse lugar serve também para o que não é técnico: torneios, eventos, coleção nova chegando, ranking do mês, regras de conduta do chat.
+
+**Prioridade (03/12/2026): vem antes da fila e da otimização do item 158**, para os jogadores saberem que a lentidão é conhecida e está sendo resolvida, e terem paciência enquanto isso. O primeiro pacote é o mínimo para isso; o resto do item vem depois:
+
+- [ ] Selo do estado do servidor sempre visível na tela inicial (parte 3), calculado pelas vagas ocupadas (a contagem da fase 1 da spec do item 158) e pela CPU da ponte, com a explicação ao tocar: o que está acontecendo, o que está sendo feito, e que nos horários cheios as partidas podem ficar mais lentas.
+- [ ] Painel de avisos com publicações escritas pelo admin (partes 1 e 2, sem o público-alvo e sem imagem no primeiro pacote) e o primeiro comunicado fixado: "Estamos melhorando o servidor", com o que muda para o jogador e quando.
+- [ ] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
+- [ ] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
+- [ ] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote.
+- [ ] Novidades nas duas mesas, com prints do selo e do painel.
 
 Hoje há duas peças, e nenhuma faz esse papel:
 
