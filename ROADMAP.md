@@ -1004,13 +1004,15 @@ Pedido em 03/12/2026, ligado aos itens 158 e 159: em vez de só "com conta" e "s
 | Os outros limites | iguais para todos por enquanto (prazos de inatividade, partidas ao mesmo tempo, força da IA) | | |
 
 - O jogador vê o próprio nível: selo no menu da conta e na tela de espera da fila ("Prata: você passa na frente de quem joga sem conta"). Bronze vê o convite para entrar com a conta. Os outros jogadores não veem o nível de ninguém.
-- O admin marca Ouro por conta, na área de admin, com data de fim opcional (sem data, vale até tirar), e fica guardado quem marcou e quando.
+- **Só o admin faz alguém virar Ouro**, num painel novo da área de admin (aba **Contas Ouro**): busca a conta e a adiciona, com data de fim opcional (sem data, vale até tirar); fica guardado quem marcou e quando. Não há pedido, compra nem convite do lado do jogador.
+- **Por enquanto, os únicos benefícios são os da tabela** (fila e bots com o servidor cheio). Outros ficam como recomendações, abaixo, para discutir depois.
 
 **Tarefas.**
 
 - [ ] Servidor: o nível de cada conta guardado no arquivo da conta (`Accounts.java`: `nivel` e `nivelAte`, Ouro só pelo admin), lido em `Rooms.owner(msg)`; sem conta é Bronze. Ouro vencido volta a Prata sozinho.
 - [ ] `Capacity` (spec `docs/spec-desempenho-servidor.md`): três limites, X para Bronze, teto para Prata e teto + reserva para Ouro; fila ordenada por nível e depois por chegada.
-- [ ] Área de admin: buscar conta (por apelido, nome ou id, e a partir das partidas recentes), marcar e tirar Ouro com data de fim, lista das contas Ouro com a validade, e a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
+- [ ] Área de admin, aba nova **Contas Ouro**: a lista das contas Ouro com a validade e quem marcou; buscar conta (por apelido, nome ou id, e a partir das partidas recentes) para adicionar, com data de fim opcional; tirar o Ouro; a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
+- [ ] **Prévias dos selos** (Bronze, Prata, Ouro) no menu da conta e na tela de espera, nos temas escuro e claro e no celular deitado, para o usuário escolher **antes** de construir as telas.
 - [ ] Mesa do navegador: selo do nível no menu da conta (`contaMenu`) e na tela de espera; convite para entrar com a conta para quem é Bronze; aviso quando o Ouro estiver para vencer (a decidir se entra).
 - [ ] Mesa no PC: o selo no menu da conta e na tela de espera.
 - [ ] Métricas com o nível como etiqueta fechada (`bronze`, `prata`, `ouro`): fila, espera, partidas iniciadas.
@@ -1018,4 +1020,23 @@ Pedido em 03/12/2026, ligado aos itens 158 e 159: em vez de só "com conta" e "s
 - [ ] Novidades nas duas mesas, com print do selo no menu da conta e na tela de espera.
 - [ ] Testes do servidor: nível pela conta, Ouro vencido vira Prata, ordem da fila por nível, reserva de Ouro, só o admin muda o nível.
 
-A decidir depois: como alguém vira Ouro do lado do jogador (pedido, apoio, convite), se Ouro ganha mais benefícios (os outros limites da tabela) e o visual dos selos (com prévias).
+**Recomendações de novos benefícios (para discutir depois, nada decidido).**
+
+Ligados à carga do servidor (os que mais combinam com o motivo dos níveis):
+
+- **Prazos de inatividade maiores** para Prata e Ouro (por exemplo, 20 ou 30 minutos na tela final em vez de 10).
+- **IA na força máxima** para Ouro quando o Monte Carlo ficar mais leve para todos (item 124, decisão B), como um estilo de computador "forte" só para Ouro.
+- **Mais de uma partida ao mesmo tempo** para Ouro (jogar e assistir, ou duas mesas), com Bronze limitado a uma por aparelho e Prata a uma por conta.
+- **Volta à partida mais longa** para Prata e Ouro quando a conexão cai (hoje 5 minutos para todos).
+- **Mais espectadores** nas salas criadas por Ouro (hoje 20 por sala).
+
+Sem custo de servidor (reconhecimento e conveniência):
+
+- **Selo visível para os outros** na mesa e nas salas, só para quem quiser mostrar (hoje decidido: ninguém vê o nível dos outros).
+- **Código de sala escolhido** e salas fixas que não expiram para Ouro (o servidor já aceita código escolhido em `host`).
+- **Novidades em primeira mão**: testar recursos novos antes de todos (uma "mesa de testes" para Ouro).
+- **Mais decks guardados na conta** ou mais decks públicos, se um dia houver limite.
+- **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
+- **Molduras, tapetes ou capas** de deck exclusivas.
+
+Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
