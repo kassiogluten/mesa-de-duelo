@@ -841,6 +841,8 @@ O Forge já tem os botões para isso, por bot e lidos a cada decisão (`AiContro
 - **Quando muda**: também no meio da partida, a cada mudança do estado do servidor (que já sobe na hora e só desce depois de 3 minutos calmos); volta ao peso normal quando o movimento baixa.
 - **O jogador sabe**, de forma discreta: uma linha na escolha da partida e no painel de avisos ("Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar").
 - Resolve a decisão B do item 124 (o Monte Carlo) e é a variação (d) da ideia abaixo, agora para todos com o piso por nível.
+- **Efeito esperado no servidor (estimativa de 03/12/2026, a medir)**: a diferença medida em produção entre Commander contra o computador (~0,15 núcleo) e com 4 pessoas (~0,06) é, quase toda, o pensamento dos bots; no estudo do item 124, o Monte Carlo era ~1,1–1,3 s do turno de cada bot e o resto do Forge ~0,26 s (a pausa do Forge é espera, não gasta CPU). Então o Leve deve deixar a partida contra o computador perto do custo da de pessoas, e a mesma máquina de 2 núcleos passaria de ~12 para algo como 20–25 partidas contra o computador; o Médio fica no meio. Menos simulações também criam menos lixo na memória (menos coleta). Os números certos saem da medição abaixo.
+- **Cuidado com o vaivém**: o peso baixa a CPU, e a CPU é uma das entradas do estado do servidor. Com o servidor cheio, os bots ficam leves, a CPU cai, o estado volta a Movimentado, os bots ficam pesados e a CPU sobe de novo. Para não oscilar, o peso deve subir de volta mais devagar do que o estado (por exemplo, 10 minutos calmos em vez de 3) e o estado pode pesar mais as vagas ocupadas do que a CPU na hora de baixar.
 
 Tarefas:
 
