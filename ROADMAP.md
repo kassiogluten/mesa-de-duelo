@@ -803,7 +803,7 @@ Decidido em 03/12/2026:
 
 - **O que o limite conta:** partidas em jogo, fora as que estão na tela final; as salas aguardando jogadores contam como vaga reservada (é o que deixa o amigo entrar sem fila e impede o limite de estourar quando a sala começa). O peso por tipo de partida pode vir depois, com os números da parte 1.
 - **O que entra na fila:** quem está sem conta e quer começar contra o computador ou criar sala. Entrar numa sala já criada passa direto.
-- **Quem tem conta:** passa direto até um segundo limite, mais alto que X (por exemplo, X + 20%); acima dele, todos esperam, e quem tem conta vai na frente.
+- **Quem tem conta:** passa direto até um segundo limite, mais alto que X (por exemplo, X + 20%); acima dele, todos esperam, e quem tem conta vai na frente. Refinado no mesmo dia pelos níveis de conta (item 162): Bronze (sem conta) espera a partir de X, Prata (com conta) a partir do teto, e Ouro (marcado pelo admin) não espera até o teto + uma reserva só para Ouro.
 - **Valores de X e do teto maior:** X = 10 e teto 12 (revisto em 03/12/2026 com a medição em produção, que mostrou a máquina saturando por volta de 12 partidas; antes estavam 15 e 18). Ficam ajustáveis na área de admin e sobem quando a otimização ou a máquina abrirem folga.
 
 **2b. Liberar vagas paradas (decidido em 03/12/2026).**
@@ -839,7 +839,7 @@ Pela medição em produção, a partida de Commander contra o computador custa ~
 
 Pontos a pesar: a maior parte de quem joga hoje joga contra o computador, então (a) recusa a maioria das pessoas justamente no pico, e partida em rede depende de achar gente; com a fila (parte 2), (a) vira "fila só para partidas contra o computador", que pode ser a forma mais justa. A explicação no momento da escolha usa o estado do servidor e os textos do item 159. Pode ser alternativa à fila ou complemento (a fila para quem está sem conta, e (b), (c) ou (d) para todos).
 
-A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela.
+A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela. Decidido em 03/12/2026 que, se entrar, vale só para Bronze: Prata e Ouro continuam jogando contra o computador com o servidor cheio (item 162).
 
 **Sugestões: o que medir, o que limitar e como aliviar (03/12/2026, a escolher depois da medição).**
 
@@ -986,3 +986,36 @@ Ideia de 03/12/2026, ligada ao item 158: tirar do servidor trabalho que o aparel
 O que fica no servidor de qualquer jeito: partidas entre pessoas (as cartas escondidas só ficam seguras lá), contas, salas, ranking e histórico.
 
 Decidido em 03/12/2026: **nenhum caminho por enquanto**. O (1) fica registrado (download grande, licença e ranking a resolver) e o (4) não ganha experimento. O (2) segue como sugestão do item 158, por ser trabalho do servidor.
+
+## 162. Níveis de conta: Bronze, Prata e Ouro
+
+Pedido em 03/12/2026, ligado aos itens 158 e 159: em vez de só "com conta" e "sem conta", três níveis, e quanto maior o nível, menos limitação, inclusive na fila.
+
+- **Bronze**: quem joga sem entrar com a conta.
+- **Prata**: quem entrou com a conta (Google).
+- **Ouro**: conta marcada pelo admin (por exemplo, apoiadores), com validade opcional.
+
+**Decidido em 03/12/2026:**
+
+| | Bronze | Prata | Ouro |
+| --- | --- | --- | --- |
+| Fila de espera (item 158) | espera a partir de X (10) | espera a partir do teto (12), na frente de Bronze | não espera até o teto + uma reserva só para Ouro (por exemplo, 2 vagas); acima disso, é o primeiro da fila |
+| Bots com o servidor cheio (ideia do item 158) | limitado, conforme a variação escolhida | joga contra o computador | joga contra o computador |
+| Os outros limites | iguais para todos por enquanto (prazos de inatividade, partidas ao mesmo tempo, força da IA) | | |
+
+- O jogador vê o próprio nível: selo no menu da conta e na tela de espera da fila ("Prata: você passa na frente de quem joga sem conta"). Bronze vê o convite para entrar com a conta. Os outros jogadores não veem o nível de ninguém.
+- O admin marca Ouro por conta, na área de admin, com data de fim opcional (sem data, vale até tirar), e fica guardado quem marcou e quando.
+
+**Tarefas.**
+
+- [ ] Servidor: o nível de cada conta guardado no arquivo da conta (`Accounts.java`: `nivel` e `nivelAte`, Ouro só pelo admin), lido em `Rooms.owner(msg)`; sem conta é Bronze. Ouro vencido volta a Prata sozinho.
+- [ ] `Capacity` (spec `docs/spec-desempenho-servidor.md`): três limites, X para Bronze, teto para Prata e teto + reserva para Ouro; fila ordenada por nível e depois por chegada.
+- [ ] Área de admin: buscar conta (por apelido, nome ou id, e a partir das partidas recentes), marcar e tirar Ouro com data de fim, lista das contas Ouro com a validade, e a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
+- [ ] Mesa do navegador: selo do nível no menu da conta (`contaMenu`) e na tela de espera; convite para entrar com a conta para quem é Bronze; aviso quando o Ouro estiver para vencer (a decidir se entra).
+- [ ] Mesa no PC: o selo no menu da conta e na tela de espera.
+- [ ] Métricas com o nível como etiqueta fechada (`bronze`, `prata`, `ouro`): fila, espera, partidas iniciadas.
+- [ ] Política de privacidade: dizer que o nível fica guardado na conta.
+- [ ] Novidades nas duas mesas, com print do selo no menu da conta e na tela de espera.
+- [ ] Testes do servidor: nível pela conta, Ouro vencido vira Prata, ordem da fila por nível, reserva de Ouro, só o admin muda o nível.
+
+A decidir depois: como alguém vira Ouro do lado do jogador (pedido, apoio, convite), se Ouro ganha mais benefícios (os outros limites da tabela) e o visual dos selos (com prévias).

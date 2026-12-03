@@ -27,6 +27,7 @@ Todas em 03/12/2026, com o usuário.
 
 - **O que o limite conta**: partidas em jogo (com jogo do Forge e a série não concluída) mais as salas aguardando jogadores, que valem como vaga reservada. Não contam: partidas na tela final, salas de repetição de relato.
 - **Dois limites**: X = **10** para quem está sem conta; teto = **12** para todos. Ajustáveis na área de admin, sem reiniciar.
+- **Níveis de conta** (item 162, decidido no mesmo dia): Bronze (sem conta) espera a partir de X; Prata (com conta) a partir do teto, na frente de Bronze; Ouro (marcado pelo admin) não espera até o teto + uma reserva só para Ouro (padrão 2) e, acima disso, é o primeiro da fila. Onde esta spec diz "sem conta" e "com conta", leia Bronze e Prata.
 - **O que entra na fila**: começar contra o computador e criar sala, para quem está sem conta (acima de X) e para todos (acima do teto, com quem tem conta na frente).
 - **Nunca esperam**: entrar numa sala já criada, voltar à partida (`rejoin`), revanche, próximo jogo da série, assistir.
 - **Tela final**: 10 minutos sem ação fecham a partida.
@@ -57,13 +58,13 @@ Todas em 03/12/2026, com o usuário.
 
 - Guarda `limit` (X) e `ceiling` (teto), começando por `-Dmesa.capacidade.limite=10` e `-Dmesa.capacidade.teto=12`, e grava o que o admin mudar em `/data/capacidade.json`, para valer depois de reiniciar.
 - `occupied(Collection<Session>)`: conta as sessões que ocupam vaga (`started() && !matchOver()`, ou sala `!started()`), fora as de repetição.
-- `admits(boolean account, int occupied)`: sem conta, `occupied < limit`; com conta, `occupied < ceiling`.
+- `admits(Tier tier, int occupied)`: Bronze, `occupied < limit`; Prata, `occupied < ceiling`; Ouro, `occupied < ceiling + goldReserve` (`-Dmesa.capacidade.reservaOuro=2`, também na área de admin).
 - Etiquetas de métrica: `mesa.capacity.limit`, `mesa.capacity.ceiling`, `mesa.capacity.occupied`.
 
 **`MatchQueue.java` (novo): a fila.**
 
 - Uma entrada por conexão: o canal, se tem conta, a hora em que entrou e a ação a executar quando for chamada (um `Runnable` que já leva o pedido validado: os decks, a configuração, o estilo da IA). Os decks são conferidos **antes** de entrar na fila, para ninguém esperar e depois receber "deck inválido".
-- Ordem: quem tem conta antes de quem não tem; dentro de cada grupo, ordem de chegada.
+- Ordem: Ouro, depois Prata, depois Bronze; dentro de cada nível, ordem de chegada. O nível vem da conta (`Rooms.owner(msg)` e o nível guardado nela, item 162).
 - `offer(entry)`: se `Capacity.admits` deixa, executa na hora; senão, entra e recebe a posição.
 - `release()`: chamado sempre que uma vaga pode ter aberto (partida fechou, série terminou, sala começou e deixou de ser reserva, limite mudou). Percorre a fila e executa as primeiras que `admits` deixar. Quem tem conta só fica preso na fila acima do teto, então pode ser chamado antes de alguém sem conta que está na frente dele no tempo.
 - **Ao ser chamado, a partida começa sozinha**: a mesa recebe o estado normal da partida, como se o pedido tivesse acabado de chegar, com o som de "sua vez".
@@ -102,7 +103,7 @@ Roda a cada 30 s no `publisher`. Prazos por propriedade, para os testes usarem s
 
 Servidor → mesa:
 
-- `{type:"queue", position, ahead, etaSeconds?, account, reason:"limite"|"teto"}`: você está na fila (e cada atualização).
+- `{type:"queue", position, ahead, etaSeconds?, tier:"bronze"|"prata"|"ouro", reason:"limite"|"teto"|"reserva"}`: você está na fila (e cada atualização).
 - `{type:"queue-called"}`: sua vez; logo depois chega o estado da partida ou da sala.
 - `{type:"queue-left", reason}`: saiu da fila (pedido, trocou, erro).
 - `{type:"idle-warning", closesAt}`: "Ainda está aí?"; some quando a pessoa age.
@@ -114,7 +115,7 @@ A mesa no PC (`godot-table/net/protocol.gd`) recebe as mesmas mensagens.
 
 ### Mesa do navegador
 
-- **Tela de espera** (novo, `src/ui/queueScreen.ts`), no lugar do carregamento da partida: "A mesa está cheia", posição, quantas pessoas na frente, estimativa, botão **Sair da fila** e, para quem está sem conta, **Entrar com a conta e passar na frente**. Entrar com a conta manda o pedido de novo, agora com o token, e a pessoa vai para o grupo da frente. O visual é decidido com prévias antes de construir.
+- **Tela de espera** (novo, `src/ui/queueScreen.ts`), no lugar do carregamento da partida: "A mesa está cheia", posição, quantas pessoas na frente, estimativa, botão **Sair da fila**, o selo do nível ("Prata: você passa na frente de quem joga sem conta") e, para Bronze, **Entrar com a conta e passar na frente**. Entrar com a conta manda o pedido de novo, agora com o token, e a pessoa vai para o grupo da frente. O visual é decidido com prévias antes de construir.
 - **"Ainda está aí?"**: caixa no centro da mesa com a contagem até o fechamento; qualquer clique responde.
 - **Fechamento por ociosidade**: volta ao início com o aviso do motivo (no lugar do "A partida terminou").
 - **Votação para tirar**: o mesmo componente da votação de pular a vez, com o texto de remoção.
