@@ -101,7 +101,7 @@ A ideia é limitar **por IP (e por conexão, quando fizer sentido)** cada ponto 
 - [ ] Levantar os pontos sensíveis e quanto cada um custa: abrir conexão em `/ws`, criar sala e começar partida (sobe um jogo do Forge), entrar em sala (busca pelo código), validar deck, importar deck por link (busca externa), mensagens dentro da partida, `/metrics` e `/health`, e o endpoint de imagens do item 10.
 - [x] nginx: `limit_conn` e `limit_req` por IP em `/ws` (novas conexões por segundo e conexões abertas ao mesmo tempo), com rajada pequena permitida.
 - [x] `/metrics` e `/health` só para a rede interna (Prometheus), não para a internet: conferido, o nginx só repassa `/ws` para a ponte, então os dois ficam visíveis apenas na rede dos containers.
-- [ ] Ponte: limite de partidas e salas abertas ao mesmo tempo por IP e no total do servidor (fila ou recusa com aviso quando a máquina estiver cheia), e tempo máximo para salas vazias ou paradas.
+- [ ] Ponte: limite de partidas e salas abertas ao mesmo tempo por IP e no total do servidor (fila ou recusa com aviso quando a máquina estiver cheia), e tempo máximo para salas vazias ou paradas. O limite total e a fila passaram para o item 158.
 - [ ] Ponte: limite de mensagens por conexão (por exemplo, balde de fichas por segundo), descartando ou fechando a conexão que inundar; respostas de jogo legítimas (passar, atacar, escolher) nunca podem esbarrar no limite.
 - [x] Busca de sala pelo código: limitar tentativas por IP para ninguém varrer os códigos até achar uma sala alheia.
 - [ ] Importar por link: poucas importações por minuto por IP, cache curto do mesmo link, e respeitar os limites do Moxfield e do Archidekt (fila com intervalo mínimo e `User-Agent` identificado).
@@ -734,3 +734,223 @@ A decidir antes de começar:
 - Se cada lugar escolhe Pessoa ou Bot já ao criar a sala (desenho 2b, recomendado) ou se os bots só entram pela sala de espera.
 - Se a tela inicial abre direto no passo 1, com a estante "Meus decks / Decks prontos" só no passo 3 e na página Decks (recomendado), ou se a estante continua embaixo dos dois cartões.
 - Se o bot pode ocupar lugar em sala pública ou só em privada (pergunta que já estava no item 33).
+
+## 158. Desempenho do servidor com muita gente jogando
+
+Pedido em 03/12/2026. Com a mesa ficando popular, o servidor (`forge-bridge`, um processo Java com `-Xmx4g` que roda o Forge inteiro de cada partida) virou gargalo. Este item junta o trabalho de desempenho do servidor: **medir** o que pesa, **proteger** a máquina (fila de espera e vagas paradas liberadas) e **otimizar** o que a medição apontar. Hoje o painel do Grafana já mostra partidas vivas por formato e modo (`mesa.sessions`), jogadores e conexões, CPU, heap e GC da JVM e o tempo do `tick` que publica o estado de todas as partidas a cada 50 ms (`Metrics.TICK`); não mostra quanto **cada** partida custa. Ligado aos itens 19 (limites; a linha "limite de partidas e salas abertas ao mesmo tempo" passa a ser feita aqui), 124 (bots mais rápidos), 113 (loops) e 66 (Postgres, se um dia houver mais de um servidor).
+
+Ordem (decidida em 03/12/2026, porque o gargalo já acontece): a fila (parte 2) e a liberação de vagas paradas (parte 2b) saem logo, com X tirado dos picos de hoje no Grafana (partidas vivas × CPU da máquina) e com as métricas por partida da parte 1 indo junto. A sonda de carga e o relatório da parte 1 vêm depois e ajustam o X. Com a medição em produção de 03/12/2026 (o limite é a CPU das partidas contra o computador), a IA com menos Monte Carlo (item 124, parte 3 e decisão B) vem logo depois da fila, antes de pensar em máquina maior. Quando a medição terminar, este item vira uma spec (`docs/spec-desempenho-servidor.md`) com os números e as decisões.
+
+**Ponto de partida (03/12/2026).** O primeiro olhar no Grafana indicava o limite em 15 partidas; a medição abaixo mostrou a saturação por volta de 12, e a fila começa com **X = 10 e teto 12** (decidido no mesmo dia).
+
+**Medição em produção (03/12/2026, pelo Prometheus via Grafana: últimos 14 dias e o pico de hoje, das 13h às 17h30).**
+
+- **A máquina tem 2 núcleos e 12,5 GB de memória.** A JVM enxerga 2 processadores (`system_cpu_count`) e nenhum container tem limite de CPU ou memória; a CPU da máquina inteira chega a 2,0 núcleos (100%).
+- **O limite é a CPU, não a memória.** Das 13h20 às 17h10 a CPU da máquina ficou em 90–100% quase o tempo todo, com 11 a 19 partidas vivas, e a ponte sozinha respondia por ~90% dela. A memória "no limite" era o jeito da JVM: o heap usado chegou a 3,6 GB dos 4 GB, mas o que sobra depois da coleta (`jvm_gc_live_data_size_bytes`) ficou entre 1 e 2,4 GB, e a coleta de lixo tomou 2–7% do tempo. A máquina usava ~8,1 GB dos 12,5 GB.
+- **A saturação começa por volta de 12 partidas** (média de 11,9 partidas nas amostras com a CPU da máquina acima de 95%), contando as que estão na tela final. As 15 do painel já são depois do limite.
+- **Commander contra o computador pesa cerca de 2,5 vezes mais que Commander com 4 pessoas.** Regressão da CPU da ponte pelo número de partidas de cada tipo, nas amostras sem saturação (últimos 3 dias, a cada 2 min, R² = 0,7): **~0,15 núcleo por partida de Commander contra o computador** e **~0,06 núcleo por partida de Commander em rede**, mais ~0,08 núcleo de base. É a primeira resposta da parte 1, ainda por média: as partidas em rede foram poucas (média de 0,4 ao mesmo tempo, máximo 4,5), e a sonda de carga confirma por partida. A conta fecha com o que se vê: 2 núcleos ÷ 0,15 dá ~12 partidas contra o computador, o ponto em que a máquina satura.
+- **A maior parte da carga é contra o computador**: no pico, 10 a 18 partidas contra o computador para 1 a 6 em rede.
+- **Com a CPU cheia, todo mundo sente.** O `tick` que publica o estado de todas as partidas, que tem 50 ms de folga, levou em média até 64 ms em janelas de 5 minutos, com ciclos de 2 a 3,7 s: nesses momentos, o estado de **todas** as mesas atrasa segundos.
+- **O painel não mostra a CPU de cada container.** O cAdvisor só enxerga a máquina inteira (`id="/"`); os painéis por serviço (ponte, nginx, Prometheus, Grafana) estão vazios. Falta conferir a configuração dele (cgroup v2 no host).
+- Às 15h50 a CPU caiu a quase zero por alguns minutos com 9 partidas vivas e as conexões abertas, sem reinício (a ponte estava no ar havia 6,8 h): a explicar.
+
+Avaliação de quanto a otimização pode subir o X (pelo código e pela medição acima; os números finais saem da parte 1). Como o limite é a CPU e quase toda ela vai para as partidas contra o computador, o que sobe o X é gastar menos CPU por partida contra o computador ou ter mais núcleos:
+
+- **IA com menos Monte Carlo** (item 124, decisão B): o candidato mais forte. No estudo do item 124, o Monte Carlo era ~1,1–1,3 s dos ~2,3 s do turno de cada bot, e o Forge pensando sozinho, sem ele, ~0,26 s. Se o custo da partida contra o computador cair pela metade (de ~0,15 para ~0,08 núcleo), a mesma máquina passa de ~12 para ~20 partidas contra o computador. Estimativa: a sonda confirma.
+- **Mais núcleos**: a máquina tem só 2. Uma VPS com 4 núcleos dobra a conta (de ~12 para ~24 partidas contra o computador, hoje) sem mudar código; com 8, quadruplica. É o alívio mais rápido, e soma com o Monte Carlo. Decidido em 03/12/2026: **primeiro o Monte Carlo** (item 124, decisão B); a máquina maior fica para depois, se não bastar.
+- **Memória não limita hoje**: ~1–2,4 GB vivos com 11–19 partidas (na ordem de 100–150 MB por partida) e ~4 GB livres na máquina. Subir o `-Xmx` não sobe o X agora; só vai importar quando a CPU deixar de ser o limite (com 4 GB de heap, a memória apertaria perto de 25–30 partidas).
+- **Tela final e partidas paradas (parte 2b)**: quase não gastam CPU (a partida terminada não roda nada; contra o computador, os bots esperam parados a vez de quem sumiu). Liberá-las não alivia a CPU, mas faz o X contar só quem está jogando, e solta memória.
+- **Montar o estado menos vezes e publicar em mais de um thread**: o `tick` passou dos 50 ms com a CPU cheia; aliviar a montagem do estado ajuda no atraso que todos sentem, e um pouco na CPU.
+- **A pausa do Forge** (item 124, decisão A) e a trava única não aumentam a capacidade: uma é espera, a outra atrasa as respostas.
+
+**1. Medir: Commander contra o computador ou com 4 pessoas, qual pesa mais.**
+
+A pergunta: uma partida de Commander com 1 pessoa e 3 bots usa mais o servidor que uma com 4 pessoas? A suspeita é que o bot gaste muito mais CPU por minuto (IA e Monte Carlo pensando, item 124) mas dure menos, e que a de 4 pessoas fique parada a maior parte do tempo, mas por muito mais tempo, segurando memória e mandando o estado para 4 conexões. A resposta precisa vir em números, por partida e por minuto de partida:
+
+- [x] Primeira resposta, por média, com os dados de produção (03/12/2026, "Medição em produção" acima): Commander contra o computador ~0,15 núcleo por partida, Commander com 4 pessoas ~0,06. Falta confirmar por partida (abaixo).
+- [ ] Consertar o cAdvisor para o painel mostrar a CPU e a memória de cada container (hoje só a máquina inteira).
+- [ ] Explicar a queda da CPU a quase zero às 15h50 de 03/12/2026 com 9 partidas vivas (travamento? todas as partidas esperando alguém?).
+- [ ] Descobrir quais threads trabalham para cada partida (o laço do jogo do Forge, a IA e o Monte Carlo, o `BridgeEDT` do `UiDispatcher`, o `BridgePublisher`) para somar a CPU de cada uma (`ThreadMXBean.getThreadCpuTime`) na partida certa.
+- [ ] Métricas por partida no servidor, com etiquetas fechadas: CPU gasta (`mesa.match.cpu.seconds`, por formato, modo e quantas pessoas na mesa: 1 a 4), duração, bytes mandados aos navegadores e quantos estados foram montados; no fim de cada partida, também anotados no histórico (`MatchHistory`) para comparar depois.
+- [ ] Memória por partida: medir quanto o heap cresce com 1, 5 e 10 partidas de cada tipo abertas (no teste de carga abaixo), já que a JVM não diz a memória de cada partida em produção.
+- [ ] Sonda de carga reproduzível (no molde do `AiSpeedProbe`, fora do `mvn test`): N partidas simultâneas de Commander com 1 humano automático + 3 bots, e N com 4 humanos automáticos que respondem no ritmo de gente (esperas sorteadas entre as jogadas, não "passa tudo" na hora); anota CPU do processo, heap depois do GC, tempo do `tick` e atraso das respostas.
+- [ ] Separar no `mesa.sessions` as partidas na tela final (`state="encerrada"`) das que estão em jogo, para o painel e a fila contarem certo.
+- [ ] Painel no Grafana, seção nova **Custo das partidas**: CPU por minuto de partida e por partida inteira, por modo e pessoas na mesa; bytes por minuto; partidas vivas × CPU da máquina.
+- [ ] Relatório com os números e a resposta (em `docs/carga-servidor-<data>.html`, como os outros relatórios), e quantas partidas de cada tipo a máquina de produção aguenta com folga: é com esse número que o limite da fila (parte 2) é ajustado.
+
+**2. Fila de espera para quem joga sem conta, quando a mesa está cheia.**
+
+Quando houver X partidas em jogo (mais as salas aguardando), quem não está com a conta conectada espera numa fila em vez de abrir mais uma partida; quem está com a conta passa direto (o que também incentiva criar conta). Quem já está numa partida nunca é afetado.
+
+- [ ] Dois limites configuráveis sem reiniciar (propriedade do servidor e campos na área de admin): X para quem está sem conta e o teto maior para todos. Começam em 10 e 12 (abaixo da saturação medida, ~12 partidas, ver "Medição em produção"); sobem quando o Monte Carlo mais leve ou uma máquina maior abrirem folga.
+- [ ] Fila no servidor, em memória, por ordem de chegada (quem tem conta na frente, quando passar do teto maior): o pedido de começar partida contra o computador ou de criar sala entra nela; sai da fila quem desconectar ou cancelar; quando vaga um lugar, o primeiro é chamado e tem alguns segundos para começar antes de passar a vez.
+- [ ] Nunca barrados: entrar numa sala já criada, voltar à partida (`rejoin`, inclusive depois de recarregar), revanche e próximo jogo da série na mesma sala, e o Laboratório da área de admin.
+- [ ] Mensagens novas no protocolo (`src/forge/protocol.ts`, `npm run protocol-doc`): posição na fila, tempo estimado e "sua vez".
+- [ ] Tela de espera na mesa do navegador e na mesa no PC (`godot-table/`): "A mesa está cheia", posição e tempo estimado, botão para sair da fila e botão para entrar com a conta e passar na frente; o que dá para fazer enquanto isso (montar deck, ver novidades). O selo do estado do servidor (Tranquilo, Movimentado, Cheio) e os avisos de manutenção ficam no item 159.
+- [ ] Métricas e painel: tamanho da fila, tempo de espera, quantos desistiram, quantos entraram com a conta para passar; alerta quando a fila ficar grande por muito tempo (junto com o alerta de CPU de `docs/spec-alerta-cpu.md`).
+- [ ] Testes do servidor: entra na fila só sem conta e com o limite atingido, ordem de chegada, sai ao desconectar, quem volta à partida não espera, mudar o limite na área de admin vale na hora.
+- [ ] Novidades nas duas mesas (`novidade.md` e `novidade-pc.md`) com print da tela de espera.
+
+Decidido em 03/12/2026:
+
+- **O que o limite conta:** partidas em jogo, fora as que estão na tela final; as salas aguardando jogadores contam como vaga reservada (é o que deixa o amigo entrar sem fila e impede o limite de estourar quando a sala começa). O peso por tipo de partida pode vir depois, com os números da parte 1.
+- **O que entra na fila:** quem está sem conta e quer começar contra o computador ou criar sala. Entrar numa sala já criada passa direto.
+- **Quem tem conta:** passa direto até um segundo limite, mais alto que X (por exemplo, X + 20%); acima dele, todos esperam, e quem tem conta vai na frente.
+- **Valores de X e do teto maior:** X = 10 e teto 12 (revisto em 03/12/2026 com a medição em produção, que mostrou a máquina saturando por volta de 12 partidas; antes estavam 15 e 18). Ficam ajustáveis na área de admin e sobem quando a otimização ou a máquina abrirem folga.
+
+**2b. Liberar vagas paradas (decidido em 03/12/2026).**
+
+Partidas e salas que ninguém está usando seguram memória e, com a fila, também vagas.
+
+- [ ] Tela final: 10 minutos sem ação na tela de resultado (sem revanche nem saída) fecham a partida, e a mesa volta ao início com aviso; ao terminar a série, soltar o jogo do Forge e guardar só o necessário para revanche, relato e histórico.
+- [ ] Contra o computador, sem jogada da pessoa: aos 13 minutos, aviso "Ainda está aí?" na mesa (qualquer clique responde); aos 15, a partida é encerrada como abandonada e a vaga é liberada.
+- [ ] Sala aguardando jogadores: só com a fila ligada (servidor cheio), a sala que não começou há mais de 10 minutos fecha, com aviso para quem estava nela. Fora disso, sem limite.
+- [ ] Em rede, jogador conectado mas sem jogar: hoje os outros já podem votar para pular a vez de quem demora mais de 2 minutos (`SkipVote`, "Demorando…" na mesa). Acrescentar a votação para **tirar** o ausente da partida, com a mesma regra da maioria dos conectados. A decidir ao fazer: quando ela aparece (por exemplo, depois de 2 vezes pulado na mesma partida, ou 5 minutos sem jogar), o que acontece com as cartas dele (sai como quem concede, como hoje ao sair da partida) e o texto do aviso para quem é tirado.
+- [ ] Métricas: quantas partidas e salas cada regra fechou, para ver se os prazos estão certos.
+- [ ] Novidades nas duas mesas, com print do aviso "Ainda está aí?", da votação para tirar e do aviso de partida fechada; cenário no Laboratório para a votação para tirar, se a mesa montada reproduzir.
+- [ ] Testes do servidor de cada prazo (com os prazos encurtados por propriedade, como o `MESA_SLOW_MS`).
+
+**3. Próximos passos (depois da medição, na ordem que ela apontar).**
+
+- [ ] Bots mais leves: as partes 1 a 3 do item 124 (prevenção sem custo quadrático, pausa do Forge, força do Monte Carlo), agora também pelo custo no servidor, não só pela velocidade.
+- [ ] Partidas paradas: tempo máximo para sala vazia ou sem jogada (hoje só a partida sem ninguém conectado fecha, depois de 5 minutos, `mesa.grace`), e o vigia de loops do item 113.
+- [ ] Estado mais leve: mandar só o que mudou em vez do estado inteiro a cada mudança, e/ou compressão no WebSocket (`permessage-deflate`, hoje desligada no servidor), se a parte 1 mostrar que a rede ou a montagem do estado pesam.
+- [ ] Memória: ajustar o `-Xmx` e o coletor (G1 ou ZGC) com os números da parte 1, e conferir o que cada partida carrega do Forge que poderia ser compartilhado.
+- [ ] Mais de um servidor: só se uma máquina não bastar; alternativas no item 160 (seletor, distribuição automática, separar por tipo de partida).
+- [ ] Processar no aparelho do jogador: item 161 (partida contra o computador no PC do jogador, estado só com o que mudou).
+
+**Sugestões: o que medir, o que limitar e como aliviar (03/12/2026, a escolher depois da medição).**
+
+Cada sugestão vira tarefa da parte 3, ou decisão, quando for escolhida. Os pontos marcados com "hoje" foram conferidos no código nesse dia.
+
+O que medir, além da parte 1:
+
+- **O `tick` por partida, não só o total.** Hoje um único thread (`BridgePublisher`) publica o estado de **todas** as partidas a cada 50 ms, uma depois da outra: uma partida pesada (campo cheio, muitos espectadores) atrasa a de todo mundo. Medir o tempo de cada partida no `tick` e quantas vezes o ciclo passa dos 50 ms, para ver se o gargalo é esse thread antes da CPU.
+- **Tempo da jogada até a resposta**: do clique chegar ao servidor até o estado seguinte sair (p50 e p95, por modo). É o que a pessoa sente como "travado", e mostra se a fila ou o limite estão no ponto certo.
+- **Trava única de todas as partidas** (encontrada em 03/12/2026): o servidor tem um só `HeadlessGui` com um só `UiDispatcher`, e a trava dele serializa as atualizações de tela do Forge e as jogadas recebidas dos navegadores de **todas** as partidas. Com muitas partidas, o clique numa mesa espera o trabalho de outra. Medir quanto tempo cada um espera pela trava e quanto tempo a segura (p50 e p95, por partida); se pesar, avaliar uma trava por partida, conferindo antes o que do Forge é compartilhado entre partidas e precisa continuar serializado.
+- **Estados montados e tamanho deles**: hoje cada assento e **cada espectador** ganha um estado montado do zero a cada mudança (`Session.tick` chama `view.state` para cada um). Contar estados por segundo e bytes por partida, separando jogadores e espectadores.
+- **Threads vivas por partida e no total** (laço do Forge, IA, `BridgeEDT` do `UiDispatcher`, que hoje não tem teto) e memória viva depois do GC dividida pelas partidas vivas: a memória média por partida em produção.
+- **Turno do bot em produção** (o mesmo número da sonda do item 124), por formato e quantos bots na mesa.
+- **Ciclo de vida das vagas**: quanto tempo as partidas ficam na tela final, quanto tempo salas ficam aguardando sem começar (e quantas nunca começam), quantas partidas ficam no período de graça de 5 minutos com todos desconectados, quanto tempo de partida passa sem nenhuma jogada de pessoa.
+- **Picos por hora e dia da semana**: partidas vivas e CPU nos horários cheios, para saber se o problema é o pico (fila resolve) ou a média (precisa de máquina ou de otimização).
+- **Reinício do servidor**: quantas conexões voltam ao mesmo tempo depois de um deploy, já que todas as mesas tentam reconectar juntas.
+
+O que limitar:
+
+- **Partidas ao mesmo tempo**: no total, com a fila da parte 2, e **por pessoa** (uma partida viva por conta, aparelho ou IP; começar outra encerra ou pergunta sobre a anterior) e salas abertas por IP (item 19).
+- **Partidas sem ninguém jogando**: hoje nada encerra uma partida contra o computador em que a pessoa sumiu sem fechar a aba nem uma partida em rede com alguém ausente. Encerrar contra o computador depois de N minutos sem jogada e, em rede, um relógio de vez (ausente perde a vez, depois a partida); sala aguardando por mais de N minutos fecha. Decidido: ver a parte 2b.
+- **Tela final**: dúvida "partida já terminada, com os jogadores ainda na tela de resultado, continua gastando recurso?", respondida pelo código em 03/12/2026:
+  - **Memória: sim.** A partida continua viva no servidor (`Rooms.byCode`) com o jogo do Forge inteiro (`HostedMatch` e `Game`: todas as cartas e o registro), o diário da partida (`MatchJournal`: decks de todos, retratos do Forge dos últimos turnos e as ações) e o histórico do desfazer. Quanto isso ocupa ainda precisa ser medido (parte 1).
+  - **CPU: quase nada.** O laço do jogo do Forge já terminou; o `tick` passa pela partida a cada 50 ms e volta logo, porque nada mudou.
+  - **Conexões: sim**, uma por jogador na tela final, mais os espectadores.
+  - **Por quanto tempo:** contra o computador, até a pessoa sair (voltar ao início manda `leave` e a partida fecha na hora); em sala, até o último jogador sair. Quem fecha a aba libera depois dos 5 minutos de graça. **Quem deixa a aba aberta na tela final segura a partida para sempre**: nada fecha uma partida terminada com alguém conectado.
+  - **Conta como "jogando" no painel:** o `mesa.sessions{state="jogando"}` (Partidas em andamento no Grafana) conta toda partida com jogo do Forge criado, então inclui as que já acabaram e estão na tela final. A fila da parte 2 precisa contar só as que estão em jogo.
+  - O que fazer (decidido em 03/12/2026, tarefas nas partes 1 e 2b): separar no painel as partidas na tela final (estado "encerrada", que a área de admin já mostra); **10 minutos sem ação na tela de resultado** (sem revanche nem saída) fecham a partida, e a mesa volta ao início com aviso; e, ao terminar a série, soltar o jogo do Forge e guardar só o necessário para revanche, relato e histórico.
+- **Período de graça de reconexão** (5 minutos hoje, `mesa.grace`) mais curto quando o servidor estiver cheio.
+- **Espectadores**: hoje até 20 por sala e sem teto no total. Baixar por sala, pôr um teto geral e mandar o estado para quem assiste com menos frequência (por exemplo, 4 vezes por segundo em vez de 20).
+- **Força da IA e tempo de pensar** (item 124): teto por decisão e por turno, e menos Monte Carlo quando o servidor estiver cheio.
+- **Mensagens por conexão** (item 19), para um cliente com defeito não ocupar o servidor.
+
+Como aliviar sem limitar quem joga:
+
+- **Modo "servidor cheio" automático**: passando de um nível de CPU ou de partidas vivas, liga sozinho a fila, a IA mais leve nas partidas novas e o estado mais espaçado para espectadores; volta ao normal quando a carga cai. Aviso na área de admin e alerta.
+- **Montar o estado uma vez por ponto de vista**: espectadores que olham o mesmo assento recebem o mesmo texto já pronto, em vez de um estado montado para cada um.
+- **Publicar em mais de um thread** (um grupo pequeno de threads, ou cada partida no seu ritmo), para uma partida pesada não atrasar as outras.
+- **Pessoas antes dos bots**: a IA pensando com prioridade de thread mais baixa, para o clique de uma pessoa não esperar o bot de outra mesa.
+- **Estado só com o que mudou e compressão** (parte 3), se o tamanho do estado pesar.
+- **Reconexão espalhada**: depois de um reinício, cada mesa espera um tempo sorteado antes de reconectar, para não chegarem todas no mesmo segundo; deploy fora do horário de pico, com aviso antes.
+- **Máquina**: com os números da parte 1, decidir entre mais CPU e memória na mesma máquina, tirar Prometheus e Grafana da máquina do servidor, ou partir para mais de um servidor (parte 3).
+
+**Dúvidas anotadas.**
+
+- [x] O `JAVA_OPTS` (`-Xmx4g`) controla a memória da ponte; existe limite parecido para CPU? Respondido em 03/12/2026: o `-Xmx4g` limita só o heap da JVM (o processo usa mais: threads, metaspace, buffers da rede), e **nada limita a CPU hoje**: o `docker-compose.yml` não tem `cpus` nem `mem_limit` em nenhum serviço, e a JVM enxerga e usa todos os núcleos da máquina. Dá para limitar em dois níveis: no container (`cpus`, `cpu_shares` e `mem_limit` no `docker-compose.yml`, ou nos limites de recurso do serviço no Coolify) e na JVM (`-XX:ActiveProcessorCount` faz a JVM se dimensionar para menos núcleos, mas não impede o uso; `-XX:ParallelGCThreads`/`ConcGCThreads` para o coletor). Um teto de CPU não recusa partidas, só deixa todas mais lentas quando a máquina enche: protege o resto (nginx, que serve o site e as imagens; Prometheus; Grafana), mas não substitui a fila da parte 2.
+- [ ] Decidir com os números da parte 1: `cpu_shares` mais alto para o `web` (nginx) do que para a ponte, para o site nunca ficar sem CPU; `mem_limit` na ponte um pouco acima do `-Xmx` (para o container cair e reiniciar em vez de levar a máquina junto); e se vale um teto de `cpus` na ponte ou só a fila.
+
+## 159. Painel de avisos: comunicados, notícias e informações para os jogadores
+
+Pedido em 03/12/2026, ligado ao item 158: com a fila de espera, as vagas paradas liberadas e as manutenções para aguentar o movimento, os jogadores precisam de um lugar para saber o que está acontecendo e por quê. Esse lugar serve também para o que não é técnico: torneios, eventos, coleção nova chegando, ranking do mês, regras de conduta do chat.
+
+Hoje há duas peças, e nenhuma faz esse papel:
+
+- **Aviso do servidor** (`ServerNotice.java`, `src/ui/serverNotice.ts`, área de admin): **um** texto por vez, com horário opcional, numa faixa no alto de qualquer tela, que some 10 minutos depois do horário. Serve para "reinício às 22h", não para guardar histórico nem para notícias. A mesa no PC já conhece a mensagem (`server-notice`).
+- **Novidades** (painel e página em imagens): gerado sozinho dos CHANGELOGs, só fala do que mudou na mesa a cada versão.
+
+**1. Publicações e área de admin.**
+
+- [ ] Tipos de publicação: **Aviso** (urgente: manutenção, servidor cheio, problema conhecido; é o aviso do servidor de hoje, que passa a ser um tipo daqui), **Comunicado** (mudança de regra da casa, manutenção agendada, política), **Notícia** (torneio, evento, coleção nova, ranking do mês) e **Informação** (fixa: como funciona a fila, melhores horários para jogar, regras de conduta do chat).
+- [ ] Cada publicação com título, texto curto (com links), imagem opcional, quando começa e quando termina, prioridade (fixada no topo ou não) e para quem: todos, só quem está sem conta, só quem tem conta, só a mesa do navegador ou só a mesa no PC.
+- [ ] Área de admin: criar, editar, agendar, prévia como o jogador vê, tirar do ar; o aviso do servidor de hoje continua com o mesmo atalho (texto e horário) e vira uma publicação do tipo Aviso.
+- [ ] Guardadas no servidor em arquivo, como os outros dados (`/data`), com as antigas indo para um histórico.
+
+**2. Na mesa.**
+
+- [ ] Botão de avisos na tela inicial, com o número de não lidos (lidos guardados no aparelho, chave nova em `src/storage.ts`, e na conta quando houver): a lista das publicações em vigor, as fixadas no topo, e o histórico das passadas.
+- [ ] Na tela inicial, o destaque da publicação mais importante em vigor (por exemplo, "Torneio sábado às 15h" ou "Manutenção amanhã às 6h"), que pode ser fechado.
+- [ ] Durante a partida, só o tipo Aviso aparece (a faixa de hoje); o resto espera a pessoa voltar à tela inicial, para não atrapalhar o jogo.
+- [ ] Mesa no PC (`godot-table/`): o mesmo botão e a mesma lista, ou um aviso de que há publicações novas com link para a página.
+- [ ] Novidades nas duas mesas, com print do botão, da lista e do destaque.
+
+**3. Estado do servidor (o elo com o item 158).**
+
+- [ ] Selo do estado do servidor sempre visível na tela inicial e no painel: **Tranquilo**, **Movimentado** ou **Cheio** (com a fila ligada, quantas pessoas esperam e o tempo estimado), calculado pelo próprio servidor com os limites da fila. Com a fila ligada, o selo explica por que existe a fila e que entrar com a conta passa na frente.
+- [ ] Informação "Melhores horários para jogar": os horários com menos partidas na última semana, tirados das métricas, para espalhar o movimento dos horários de pico.
+- [ ] Manutenção agendada com contagem (o que o aviso do servidor já faz) e, depois do reinício, um aviso curto "Servidor de volta" para quem estava na tela inicial.
+
+**4. Sem pesar no servidor.**
+
+- [ ] Hoje toda tela inicial aberta pergunta o aviso ao servidor a cada 2 minutos (`GET /api/aviso`): com muita gente, isso também é carga. A lista de publicações e o estado do servidor saem com cache curto no nginx (por exemplo, 30 s), para milhares de telas abertas virarem um pedido ao servidor a cada 30 s; o que é urgente continua chegando pela conexão de quem está numa partida.
+- [ ] Métricas: publicações vistas e abertas, para saber se a informação chega.
+
+**5. Depois.**
+
+- [ ] Notificação do sistema (aplicativo instalado e mesa no PC) para avisos importantes, como manutenção e torneio, com permissão pedida ao jogador.
+
+Decidido em 03/12/2026:
+
+- **Painel próprio**, separado das Novidades: um botão novo de avisos no topo da tela inicial, com o contador de não lidos. Conferir o espaço no celular deitado (o topo já é cheio) e na mesa no PC antes de desenhar.
+- **Selo do estado do servidor sempre visível** na tela inicial (pequeno quando está Tranquilo, com a explicação e a fila quando está Movimentado ou Cheio).
+- **Só o admin escreve**, pela área de admin; torneios são divulgados por ele.
+- **Notificação do sistema fica para depois**: o primeiro pacote é o painel dentro da mesa.
+- A decidir ao desenhar (com prévias): onde fica o botão e o selo no topo, o visual da lista e do destaque.
+
+## 160. Mais de um servidor: seletor de canal ou distribuição automática
+
+Ideia de 03/12/2026, ligada ao item 158: quando uma VPS não bastar (hoje ela chega ao limite com cerca de 15 partidas), pôr mais servidores de jogo em outras VPS e mandar cada partida para um deles. É uma ideia a discutir: as alternativas abaixo vão do mais manual ao mais automático.
+
+Como é hoje: um servidor só. A mesa do navegador fala com o `/ws` do mesmo endereço do site (`src/forge/client.ts`) e a mesa no PC com um endereço fixo (`godot-table/game/config.gd`). Partidas, salas, códigos, espectadores e, com o item 158, a fila ficam na memória desse servidor; contas e sessões, decks públicos, histórico, ranking, torneios e relatos ficam em arquivos no `/data` dele.
+
+**Alternativas.**
+
+- **(A) Seletor manual de servidor ("canal")**: a tela inicial lista os servidores com o estado de cada um (Servidor 1: Tranquilo, Servidor 2: Cheio, item 159), e o jogador escolhe. O código da sala leva a marca do servidor (por exemplo, a primeira letra), e entrar numa sala vai direto para o servidor certo. Simples e visível; o ruim é deixar a escolha com o jogador: amigos precisam escolher o mesmo e todo mundo tende a escolher o primeiro.
+- **(B) Distribuição automática na hora de começar**: o servidor principal diz para qual VPS ir ao começar contra o computador ou criar sala (a menos carregada, pelas métricas de cada uma); o código da sala leva o servidor; ninguém escolhe nada. Transparente para o jogador; precisa que o principal conheça a carga de todos e um jeito de a mesa trocar de conexão no meio do caminho.
+- **(C) Balanceador na frente (nginx ou HAProxy)**: distribui as conexões entre os servidores. Não serve sozinho: a partida vive na memória de um servidor, então a conexão (e a reconexão, e os espectadores) precisa ir sempre para o mesmo, e o balanceador só sabe a sala depois da primeira mensagem. Acaba virando a (B) com mais uma peça.
+- **(D) Separar por tipo de partida**: uma VPS só para partidas contra o computador e outra para salas em rede, contas, site e o resto. A mesa escolhe o servidor pelo tipo de partida, sem seletor nem balanceamento. É o passo mais barato se a parte 1 do item 158 mostrar que as partidas contra o computador são as que pesam; não cresce além de dois servidores sem virar (A) ou (B).
+
+**O que vale para qualquer alternativa.**
+
+- [ ] Contas valendo em todos: a sessão de quem entrou com o Google precisa ser aceita por qualquer servidor (o principal confirma, ou um token assinado que todos sabem conferir), e o histórico, o ranking e os torneios ficam num lugar só (o principal, ou o banco do item 66).
+- [ ] Lista de salas (`/salas`), área de admin, Grafana e alertas juntando todos os servidores.
+- [ ] A mesma versão em todos ao mesmo tempo (o `hello` já confere a versão), e o deploy de mais de uma VPS no Coolify.
+- [ ] Reiniciar ou desligar um servidor sem derrubar as partidas dos outros; o aviso de manutenção (item 159) dizendo qual servidor.
+- [ ] Custo de cada VPS a mais, comparado com subir a máquina atual (mais núcleos e memória) e com a otimização do item 158.
+
+Decidido em 03/12/2026: escolher o caminho só depois da parte 1 (medição) e da otimização do item 158; até lá, as alternativas ficam registradas. A (D) depende da resposta da parte 1 (se as partidas contra o computador são as que pesam).
+
+## 161. Processar no aparelho do jogador para aliviar o servidor
+
+Ideia de 03/12/2026, ligada ao item 158: tirar do servidor trabalho que o aparelho do jogador pode fazer. Hoje o servidor roda o Forge inteiro de cada partida (regras e IA), e o aparelho só desenha a mesa; o que já sai do aparelho: textos, traduções e imagens das cartas (Scryfall e o cache), a repetição de partidas dos relatos e o laboratório de efeitos.
+
+**Caminhos, do mais promissor ao menos.**
+
+- **(1) Partida contra o computador no PC do jogador.** A mesa no PC leva junto o servidor do jogo (o `forge-bridge` com o Forge e um Java embutido) e, contra o computador, conecta nele mesmo, no próprio PC (a mesa no PC já sabe falar com `ws://127.0.0.1:7171/ws`, o endereço de teste). A partida inteira, inclusive a IA, que é a parte cara, roda no PC; a VPS só recebe o resultado no fim. Partidas contra o computador também funcionariam sem internet.
+  - Peso: download bem maior (o Forge e um Java, centenas de MB) e 1 a 2 GB de memória no PC durante a partida; atualizar o Forge e as correções de cartas pelo atualizador que a mesa no PC já tem.
+  - Ranking e estatísticas: o resultado de uma partida que roda no PC não é confiável (dá para mexer), então ela fica fora do ranking ou conta à parte.
+  - Licença: o Forge é GPL; distribuir o Forge junto com a mesa no PC traz as obrigações da GPL (código-fonte disponível), a conferir.
+- **(2) Estado só com o que mudou**: o servidor manda as diferenças e o aparelho monta a mesa a partir delas, em vez de o servidor montar e mandar o estado inteiro a cada mudança para cada jogador e espectador. Menos CPU no servidor e menos dados pela rede; já está nas sugestões do item 158.
+- **(3) Conferir antes de mandar**: o aparelho confere o deck (formato, quantidades, legalidade) antes de enviar, para o servidor receber menos pedidos que vai recusar. O servidor continua conferindo tudo. Ganho pequeno.
+- **(4) O Forge no navegador** (Java compilado para WebAssembly, com CheerpJ, TeaVM ou o GraalVM Web Image): só como experimento. O Forge é grande, usa muitos threads e reflexão, e o celular tem pouca memória; a chance de dar certo bem é baixa.
+- **(5) Um jogador hospedando a partida em rede no próprio aparelho**: não recomendado. Quem hospeda vê as mãos e o grimório de todos e pode trapacear, e a partida cai se ele cair.
+
+O que fica no servidor de qualquer jeito: partidas entre pessoas (as cartas escondidas só ficam seguras lá), contas, salas, ranking e histórico.
+
+Decidido em 03/12/2026: **nenhum caminho por enquanto**. O (1) fica registrado (download grande, licença e ranking a resolver) e o (4) não ganha experimento. O (2) segue como sugestão do item 158, por ser trabalho do servidor.
