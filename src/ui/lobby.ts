@@ -4,6 +4,8 @@ import { allDecks, commanderRules, hasCommandZone, isPrecon, readyDeckFits, DECK
 import { FORGE_URL, RequestError, type MatchConfig, type DeckValidation, type RoomInfo, type FRoom, type PublicRoom, type RoomSaying, type RoomVisibility } from '../forge/client';
 import { cacheGet, fetchByNames, fetchPrintings } from '../scryfall';
 import { mountAppHeader } from './appHeader';
+import { mountServerStatusStrip } from './serverStatusStrip';
+import { mountHomeShortcuts } from './homeShortcuts';
 import { openDeckPreview } from './deckPreview';
 import { joinableRooms, watchableRooms } from './publicRooms';
 import { contagemTexto } from '../salas/view';
@@ -693,6 +695,9 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
       opts.onCancelRoom(); waitingRoom = null; refresh();
       return !busy;
     }});
+  // Estado do servidor no alto e os blocos de Avisos e Novidades ao lado da última partida (somem com a sala de espera).
+  const strip = mountServerStatusStrip($('.home-content'), header.openAnnouncements);
+  mountHomeShortcuts($('.home-intro'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews });
   refresh();
   fitSidebar();
   const tour = createFirstVisitTour(root);

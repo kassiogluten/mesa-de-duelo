@@ -7,7 +7,7 @@ Data: 2026-12-03. Plano completo: item 159 do `ROADMAP.md`. Ligado ao item 158 e
 Enquanto a otimização do servidor não sai (item 158), os jogadores encontram partidas lentas nos horários de pico sem saber por quê. Este primeiro pacote faz a mesa dizer isso:
 
 1. **Faixa do estado do servidor** na tela inicial: Tranquilo, Movimentado ou Cheio, com uma frase e "Saiba mais".
-2. **Painel de avisos** (sino no topo, com o número de não lidos): as publicações do admin, a começar pelo comunicado "Estamos melhorando o servidor".
+2. **Painel de avisos** (megafone no topo, com o número de não lidos): as publicações do admin, a começar pelo comunicado "Estamos melhorando o servidor".
 3. **Melhores horários para jogar**, no painel: as 24 horas coloridas pelo movimento da última semana.
 4. **Blocos de Avisos e de Novidades na tela inicial**, como atalhos: o aviso mais importante e a novidade mais nova, cada um abrindo o seu painel.
 
@@ -16,7 +16,7 @@ Enquanto a otimização do servidor não sai (item 158), os jogadores encontram 
 Todas em 03/12/2026, com o usuário.
 
 - **Prioridade**: vem antes da fila e da otimização do item 158.
-- **Painel próprio**, separado das Novidades, aberto por um **sino** no topo com o número de não lidos.
+- **Painel próprio**, separado das Novidades, aberto por um **megafone** no topo com o número de não lidos (o sino já é o botão das Novidades).
 - **Estado do servidor numa faixa fina sob o topo, só na tela inicial, sempre visível** (também quando Tranquilo), com a bolinha da cor do estado, uma frase e "Saiba mais", que abre o painel.
 - **Melhores horários**: uma barra com as 24 horas coloridas pelo movimento da última semana, a hora de agora marcada e uma frase com os horários tranquilos.
 - **Blocos na tela inicial** (pedido no mesmo dia): um de Avisos e um de Novidades, compactos, na faixa de cima da tela inicial, à direita do "Sua última partida" (ou das boas-vindas), sem empurrar a escolha da partida para baixo. No celular deitado viram dois botões pequenos ("Avisos 2", "Novidades").
@@ -85,7 +85,7 @@ Todas em 03/12/2026, com o usuário.
 
 "Saiba mais" abre o painel. Com um aviso do servidor em vigor, a faixa de cima (a de hoje, em todas as telas) continua e esta não repete o texto. No celular deitado, a frase encurta para o nível e "Saiba mais".
 
-**Sino e painel** (novo, `src/ui/announcementsPanel.ts`), no topo entre o Instagram e as Novidades, com o número de não lidos (os lidos ficam numa chave nova em `src/storage.ts`, `KEYS.avisosLidos`). O painel:
+**Megafone e painel** (novo, `src/ui/announcementsPanel.ts`), no topo entre o Instagram e as Novidades, com o número de não lidos (os lidos ficam numa chave nova em `src/storage.ts`, `KEYS.avisosLidos`). O painel:
 
 1. **Estado do servidor agora**, com a mesma cor e uma explicação mais longa.
 2. **Melhores horários para jogar**: a barra das 24 horas (de mais claro, tranquilo, a mais forte, cheio), a hora de agora marcada e a frase dos horários tranquilos.
@@ -119,7 +119,13 @@ Primeiro pacote: a mesma faixa do estado na tela inicial (`godot-table/menu/`), 
 Cada fase é um commit (ou mais), com os testes verdes.
 
 1. **Servidor**: `Announcements`, `ServerStatus`, `PlayHours`, `GET /api/avisos` e as rotas da área de admin. Nada visível ainda. **Feita em 03/12/2026**: `NoticeBoard` serve a rota e faz as leituras periódicas; as vagas ocupadas saem de `Rooms.occupied()` (gauge `mesa.capacity.occupied`), já com a regra da fila; `Admin.respond` manda `Cache-Control: no-store`, então o cache de 30 s da fase 2 precisa de `proxy_ignore_headers Cache-Control` no nginx.
-2. **Mesa do navegador e área de admin**: faixa, sino, painel, os blocos de Avisos e Novidades na tela inicial e a aba Avisos; o nginx com o cache de 30 s. Novidade no `novidade.md` com prints da faixa (nos três níveis), do sino e do painel.
+2. **Mesa do navegador e área de admin**: faixa, megafone, painel, os blocos de Avisos e Novidades na tela inicial e a aba Avisos; o nginx com o cache de 30 s. Novidade no `novidade.md` com prints da faixa (nos três níveis), do megafone e do painel. **Feita em 03/12/2026**:
+   - `src/ui/noticeBoard.ts` pergunta `GET /api/avisos` a cada 2 minutos (e ao voltar para a aba) e substitui a pergunta do `serverNotice.ts`; com um servidor antigo (404), cai no `GET /api/aviso`.
+   - HTML em `announcementsView.ts`; faixa em `serverStatusStrip.ts`; megafone e painel em `announcementsPanel.ts`; blocos em `homeShortcuts.ts`; estilos em `announcements.css`.
+   - O aviso do servidor em vigor também aparece no topo do painel.
+   - No celular deitado, os dois botões de Avisos e Novidades ficam dentro da faixa do estado (uma linha só), e a faixa mostra só o nível.
+   - Área de admin: a aba Aviso virou **Avisos**, com o aviso do servidor em cima e as publicações embaixo (`src/admin/adminPosts.ts`).
+   - nginx: `location = /api/avisos` com cache de 30 s (`proxy_ignore_headers Cache-Control`) e o mesmo limite por IP do `/api/aviso`.
 3. **Mesa no PC**: faixa, botão e a página `/avisos`. Novidade no `novidade-pc.md` com prints.
 4. **Publicar o comunicado** pela área de admin, depois do deploy.
 

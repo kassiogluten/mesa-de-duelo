@@ -14,6 +14,10 @@ export const ICON_GEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7
 export const COIN_HEADS_PATH = 'M7.5 21v-3.6C5.6 16.2 4.5 14 4.5 11.2 4.5 6.6 7.9 3 12.2 3c3.4 0 5.6 2.2 5.6 5.6l1.9 3.2c.2.4-.1.8-.5.8h-1.3v1.4l.4.6-.4.6v1.1c0 .9-.7 1.6-1.6 1.6h-1.8V21z';
 export const COIN_TAILS_PATH = 'M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z';
 export const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+/** Megafone: o botão e o painel de avisos da tela inicial (o sino é o das Novidades). */
+export const ICON_MEGAPHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l8 4.5v-15L7 9H5a1 1 0 0 0-1 1Zm3 5 1.4 4.6a1 1 0 0 0 1 .7H11l-1.5-4.8M18 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** Tachinha: publicação fixada no topo do painel de avisos. */
+export const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const ICON_HOME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** Ícones mínimos no canto dos montes, para o cemitério (lápide) e o exílio (portal) não se confundirem de relance. */
 export const PILE_ICON_GY = '<span class="pile-icon gy-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 21V10.5a5.5 5.5 0 0 1 11 0V21M4 21h16M12 9.5v6M9.5 12h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';

@@ -920,11 +920,11 @@ Pedido em 03/12/2026, ligado ao item 158: com a fila de espera, as vagas paradas
 
 **Prioridade (03/12/2026): vem antes da fila e da otimização do item 158**, para os jogadores saberem que a lentidão é conhecida e está sendo resolvida, e terem paciência enquanto isso. O primeiro pacote é o mínimo para isso (spec: `docs/spec-painel-avisos.md`); o resto do item vem depois:
 
-- [ ] Selo do estado do servidor sempre visível na tela inicial (parte 3), calculado pelas vagas ocupadas (a contagem da fase 1 da spec do item 158) e pela CPU da ponte, com a explicação ao tocar: o que está acontecendo, o que está sendo feito, e que nos horários cheios as partidas podem ficar mais lentas.
-- [ ] Painel de avisos com publicações escritas pelo admin (partes 1 e 2, sem o público-alvo e sem imagem no primeiro pacote) e o primeiro comunicado fixado: "Estamos melhorando o servidor", com o que muda para o jogador e quando.
-- [ ] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
-- [ ] Blocos de Avisos e de Novidades na tela inicial, como atalhos (pedido em 03/12/2026): compactos, à direita do "Sua última partida"; no celular deitado, dois botões pequenos.
-- [ ] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
+- [x] Selo do estado do servidor sempre visível na tela inicial (parte 3), calculado pelas vagas ocupadas (a contagem da fase 1 da spec do item 158) e pela CPU da ponte, com a explicação ao tocar: o que está acontecendo, o que está sendo feito, e que nos horários cheios as partidas podem ficar mais lentas.
+- [ ] Painel de avisos com publicações escritas pelo admin (partes 1 e 2, sem o público-alvo e sem imagem no primeiro pacote) e o primeiro comunicado fixado: "Estamos melhorando o servidor", com o que muda para o jogador e quando. Painel e aba Avisos do admin feitos em 03/12/2026 (fase 2 da spec, aberto por um **megafone**, porque o sino já é o das Novidades); falta publicar o comunicado depois do deploy (fase 4).
+- [x] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
+- [x] Blocos de Avisos e de Novidades na tela inicial, como atalhos (pedido em 03/12/2026): compactos, à direita do "Sua última partida"; no celular deitado, dois botões pequenos.
+- [x] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
 - [ ] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote.
 - [ ] Novidades nas duas mesas, com prints do selo e do painel.
 
@@ -956,7 +956,7 @@ Hoje há duas peças, e nenhuma faz esse papel:
 
 **4. Sem pesar no servidor.**
 
-- [ ] Hoje toda tela inicial aberta pergunta o aviso ao servidor a cada 2 minutos (`GET /api/aviso`): com muita gente, isso também é carga. A lista de publicações e o estado do servidor saem com cache curto no nginx (por exemplo, 30 s), para milhares de telas abertas virarem um pedido ao servidor a cada 30 s; o que é urgente continua chegando pela conexão de quem está numa partida.
+- [x] Hoje toda tela inicial aberta pergunta o aviso ao servidor a cada 2 minutos (`GET /api/aviso`): com muita gente, isso também é carga. A lista de publicações e o estado do servidor saem com cache curto no nginx (por exemplo, 30 s), para milhares de telas abertas virarem um pedido ao servidor a cada 30 s; o que é urgente continua chegando pela conexão de quem está numa partida.
 - [ ] Métricas: publicações vistas e abertas, para saber se a informação chega.
 
 **5. Depois.**

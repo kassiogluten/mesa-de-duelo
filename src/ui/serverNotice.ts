@@ -1,6 +1,5 @@
 // Faixa do aviso do servidor (manutenção, reinício marcado): fixa no alto de qualquer tela, com o texto e a contagem.
 import type { ServerNoticeData } from '../forge/client';
-import { bridgeHttpUrl } from '../forge/client';
 import { KEYS, loadJSON, saveJSON } from '../storage';
 import { esc } from './cardtext';
 import { ICON_CLOSE } from './icons';
@@ -10,8 +9,6 @@ const ICON_WRENCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 
 
 /** Até quando a faixa fica depois do horário (o mesmo do servidor, ServerNotice.java): o reinício pode atrasar. */
 export const EXPIRES_AFTER_MS = 10 * 60_000;
-/** De quanto em quanto tempo a tela pergunta ao servidor (GET /api/aviso), para quem não está conectado a uma partida. */
-const POLL_MS = 2 * 60_000;
 
 /** Em que fase está o aviso: a faixa fechada volta sozinha quando ele muda de fase (a 5 min e a 1 min do horário). */
 export type NoticeStage = 'far' | 'soon' | 'imminent' | 'past';
@@ -63,8 +60,8 @@ export function shouldShow(n: ServerNoticeData | null, dismissed: Dismissed | nu
 }
 
 /**
- * A faixa da página: recebe o aviso pelo WebSocket (quem está numa partida ou sala) e pergunta ao servidor de tempos
- * em tempos (quem está na tela inicial). Uma só por página, presa ao body, por cima de qualquer tela.
+ * A faixa da página: recebe o aviso pelo WebSocket (quem está numa partida ou sala) e pelo painel de avisos, que
+ * pergunta ao servidor de tempos em tempos (noticeBoard.ts). Uma só por página, presa ao body, por cima de qualquer tela.
  */
 function createServerNotice() {
   let current: ServerNoticeData | null = null;
@@ -114,24 +111,7 @@ function createServerNotice() {
     render();
   }
 
-  async function poll() {
-    if (document.hidden) return;
-    try {
-      const response = await fetch(bridgeHttpUrl('/api/aviso'), { cache: 'no-store' });
-      if (!response.ok) return;
-      const body = await response.json() as { notice?: ServerNoticeData | null };
-      set(body.notice ?? null);
-    } catch { /* servidor fora do ar: fica o que havia */ }
-  }
-
-  /** Começa a perguntar ao servidor (uma vez por página). */
-  function watch() {
-    void poll();
-    window.setInterval(() => void poll(), POLL_MS);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(); });
-  }
-
-  return { set, watch };
+  return { set };
 }
 
 export const serverNotice = createServerNotice();

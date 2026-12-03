@@ -126,6 +126,8 @@ export const KEYS = {
   deckLayoutHome: 'mesa:deckLayout:home',
   /** Aviso do servidor que o jogador fechou: o id e a fase (JSON); a faixa volta na fase seguinte. Todas as telas. */
   avisoServidor: 'mesa:aviso-servidor',
+  /** Publicações do painel de avisos já vistas: os ids (JSON, até 100). Tela inicial. */
+  avisosLidos: 'mesa:avisos-lidos',
   /** Última versão do painel Novidades que o jogador viu. Tela inicial. */
   novidades: 'mesa:novidades',
   /** Relatos enviados por este aparelho: código, chave para ver a resposta e servidor (JSON, até 50). Meus relatos. */

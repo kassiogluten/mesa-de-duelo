@@ -1,5 +1,6 @@
-// Cabeçalho da tela inicial e de Meus decks: abas, Instagram, Novidades, instalar, menu ⋯ e conta.
+// Cabeçalho da tela inicial e de Meus decks: abas, Instagram, Avisos, Novidades, instalar, menu ⋯ e conta.
 import { mountChangelog } from './changelog';
+import { mountAnnouncements } from './announcementsPanel';
 import { installButton } from './pwa';
 import { openFeedbackForm } from './feedbackForm';
 import { latestMatch } from '../feedback';
@@ -33,6 +34,8 @@ export function mountAppHeader(root: HTMLElement, options: AppHeaderOptions) {
   const disclosure = root.querySelector<HTMLButtonElement>('.news > .news-btn')!;
   panel.id = `news-panel-${options.active}`;
   disclosure.setAttribute('aria-controls', panel.id);
+  // Avisos (megafone): entre o Instagram e as Novidades.
+  const announcements = mountAnnouncements(root.querySelector('.home-news > .news')!);
   // O menu ⋯ (relatar e tema) e a conta ficam na ponta, depois de Novidades; no celular, ao lado das abas (CSS).
   mountMaisMenu(root.querySelector<HTMLElement>('[data-app-tema]')!, () => {
     panel.hidden = true; disclosure.setAttribute('aria-expanded', 'false');
@@ -59,6 +62,10 @@ export function mountAppHeader(root: HTMLElement, options: AppHeaderOptions) {
     if (to === 'decks') options.onDecks(); else options.onPlay();
   });
   return {
+    /** Abre o painel de avisos (a faixa do estado e o bloco de Avisos da tela inicial). */
+    openAnnouncements: () => announcements.open(),
+    /** Abre o painel Novidades (o bloco de Novidades da tela inicial). */
+    openNews() { if (panel.hidden) disclosure.click(); disclosure.focus({ preventScroll: true }); },
     /** A contagem ao lado de Salas: quantas salas esperam jogadores e quantas partidas dá para assistir. */
     setRooms(open: number, live: number, text: string) {
       const link = root.querySelector<HTMLAnchorElement>('[data-app-salas]')!, badge = link.querySelector<HTMLElement>('.nav-count')!;

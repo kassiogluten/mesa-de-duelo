@@ -76,6 +76,8 @@ function seen() {
 function markSeen() {
   save(SEEN_KEY, NEWS_VERSION);
 }
+/** Há versão com novidade que o jogador ainda não viu no painel (o ponto do botão). */
+export const newsUnseen = () => seen() !== NEWS_VERSION;
 
 /** Quantas versões o painel mostra de cada vez: as mais recentes primeiro, e o resto pelo botão no fim. */
 const PAGE = 5;

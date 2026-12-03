@@ -1,0 +1,124 @@
+/* Painel de avisos: a faixa do estado do servidor, o megafone com o painel e os blocos de Avisos e Novidades da tela inicial. */
+:root { --status-tranquilo: var(--heal); --status-movimentado: #f5c842; --status-cheio: var(--red); }
+[data-level='tranquilo'] { --status: var(--status-tranquilo); }
+[data-level='movimentado'] { --status: var(--status-movimentado); }
+[data-level='cheio'] { --status: var(--status-cheio); }
+.status-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--status, var(--muted)); box-shadow: 0 0 8px color-mix(in srgb, var(--status, transparent) 70%, transparent); }
+
+/* Faixa fina sob o topo, só na tela inicial. */
+.status-strip {
+  display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 7px 8px 7px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--status) 9%, var(--azul-090d18, #090d18)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status) 30%, transparent);
+  font-size: 13.5px; line-height: 1.35;
+}
+.status-strip:not([data-level]) { display: none; }
+.status-main { display: contents; }
+.status-strip .status-text { flex: 1; min-width: 0; color: var(--azul-d8dfec, #d8dfec); }
+.status-strip b { color: var(--status); font-weight: 700; }
+.status-more {
+  flex: none; min-height: 30px; padding: 3px 12px; border: 1px solid #ffffff22; border-radius: 999px; background: transparent;
+  color: var(--ink); font: 600 12.5px var(--body); cursor: pointer;
+}
+.status-more:hover { border-color: var(--gold); color: var(--gold); }
+.status-strip[data-level='tranquilo'] .status-more { color: var(--muted); }
+
+/* Megafone e o número de não lidos. */
+.shared-shell-header .avisos { position: relative; }
+.avisos-btn svg { width: 20px; height: 20px; }
+.avisos-count {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--gold); color: var(--azul-070d19, #070d19); font: 700 11px/18px var(--body); text-align: center;
+}
+.avisos-count[hidden] { display: none; }
+/* O painel abre embaixo do megafone, como o de Novidades (que tem as mesmas medidas, em style.css). */
+.avisos-panel {
+  position: absolute; z-index: 5; top: calc(100% + 8px); right: 0; width: min(420px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto;
+  padding: 4px 18px 14px; border-radius: 12px; background: var(--azul-0c1220, #0c1220); box-shadow: var(--menu-shadow);
+  font-size: 14px; line-height: 1.45; transform-origin: top right; animation: menu-pop 160ms var(--ease-out-strong);
+}
+.avisos-panel[hidden] { display: none; }
+/* No celular o painel se alinha ao cabeçalho, e não ao botão (como o de Novidades, em appHeader.css). */
+@media (max-width: 700px) {
+  .shared-shell-header .avisos { position: static; }
+  .avisos-panel { left: 0; right: 0; width: auto; max-height: min(70vh, calc(100dvh - 140px)); }
+}
+.avisos-head { margin: 14px 0 4px; font: 700 17px var(--display); color: var(--gold); }
+.avisos-content h3 { margin: 0 0 4px; font: 700 15px var(--display); }
+.avisos-content section { padding: 12px 0; }
+.avisos-content section + section, .avisos-content section + .avisos-vazio { border-top: 1px solid var(--line); }
+.avisos-content p { margin: 4px 0; }
+.avisos-status h3 { display: flex; align-items: center; gap: 8px; color: var(--status); }
+.avisos-horas small { color: var(--muted); }
+
+/* As 24 horas: de mais apagada (tranquila) a mais forte (cheia), com a hora de agora sublinhada. */
+.horas { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; margin: 8px 0 2px; }
+.hora { position: relative; height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--gold) 14%, #ffffff0a); }
+.hora[data-step='1'] { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+.hora[data-step='2'] { background: color-mix(in srgb, var(--gold-deep) 70%, transparent); }
+.hora[data-step='3'] { background: var(--red); }
+.hora[data-now]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 2px; background: var(--ink); }
+.horas-eixo { display: flex; justify-content: space-between; margin: 6px 0 6px; color: var(--muted); font-size: 11px; }
+
+.aviso-post { padding: 12px 0; }
+.aviso-post + .aviso-post { border-top: 1px solid var(--line); }
+.aviso-post h3 { margin: 2px 0 4px; }
+.aviso-post p { overflow-wrap: anywhere; }
+.aviso-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.aviso-kind { color: var(--gold); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.aviso-post.unread .aviso-kind::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--gold); vertical-align: 1px; }
+.aviso-pin { display: inline-flex; color: var(--gold); }
+.aviso-pin svg, .atalho-eyebrow svg { width: 14px; height: 14px; }
+.avisos-vazio { padding: 12px 0 4px; color: var(--muted); }
+
+/* Blocos na tela inicial, numa coluna à direita da última partida (ou das boas-vindas). */
+.home-intro:has(> .home-shortcuts) { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: stretch; }
+.home-intro > :is(.welcome, .replay) { grid-column: 1; }
+.home-shortcuts { grid-column: 2; grid-row: 1; align-self: start; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Sem última partida nem boas-vindas, os blocos ficam lado a lado na largura toda. */
+.home-intro:not(:has(> :is(.welcome, .replay):not([hidden]))) { grid-template-columns: 1fr; }
+.home-intro:not(:has(> :is(.welcome, .replay):not([hidden]))) .home-shortcuts { grid-column: 1; flex-direction: row; }
+.atalho {
+  position: relative; isolation: isolate; overflow: hidden; flex: none; display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 12px;
+  border-radius: 14px; background: var(--azul-0d1626, #0d1626); box-shadow: inset 0 0 0 1px #ffffff14;
+}
+.atalho[hidden] { display: none; }
+.home-intro .atalho-eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.atalho-eyebrow small { margin-left: auto; color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.atalho-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 600 16px/1.25 var(--display); overflow-wrap: anywhere; }
+.home-intro .atalho-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
+.home-intro .atalho-foot { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding-top: 8px; font-size: 13px; }
+.atalho-more { color: var(--muted); }
+.atalho-link { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--gold); font: 600 13px var(--body); cursor: pointer; }
+.atalho-link:hover { text-decoration: underline; }
+/* A miniatura do print fica ao fundo do bloco de Novidades, esmaecida à esquerda para o texto continuar legível. */
+.atalho-thumb { position: absolute; inset: 0 0 0 40%; z-index: -2; width: 60%; height: 100%; object-fit: cover; object-position: top; opacity: .6; }
+.atalho-news::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--azul-0d1626, #0d1626) 45%, color-mix(in srgb, var(--azul-0d1626, #0d1626) 55%, transparent)); }
+.atalho-compact { display: none; }
+
+/* Tela média: os blocos descem para baixo da última partida, lado a lado. */
+@media (max-width: 960px) {
+  .home-intro:has(> .home-shortcuts) { grid-template-columns: 1fr; }
+  .home-shortcuts { grid-column: 1; grid-row: auto; flex-direction: row; }
+}
+@media (max-width: 960px) { .home-shortcuts .atalho { flex: 1 1 0; } }
+.home-intro:not(:has(> :is(.welcome, .replay):not([hidden]))) .atalho { flex: 1 1 0; }
+
+/* Celular deitado: a faixa encurta para o nível, e os blocos viram dois botões pequenos. */
+@media (max-width: 700px), (max-height: 500px) {
+  .status-strip { margin-top: 8px; padding: 4px 6px 4px 12px; font-size: 12.5px; }
+  .status-strip .status-line, .status-colon, .status-strip:has(.atalho-compact) .status-more { display: none; }
+  .status-strip b { font-weight: 600; }
+  /* Sem estado do servidor, a faixa fica só com os dois botões. */
+  .status-strip:not([data-level]):has(.atalho-compact) { display: flex; justify-content: flex-end; padding: 0; background: none; box-shadow: none; }
+  .home-intro:has(> .home-shortcuts) { display: block; }
+  .home-shortcuts { display: none; }
+  .atalho-compact { display: flex; gap: 6px; margin-left: auto; }
+  .atalho-pill {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 11px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--panel); color: var(--ink); font: 600 13px var(--body); cursor: pointer;
+  }
+  .atalho-pill svg { width: 16px; height: 16px; }
+  .atalho-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--azul-070d19, #070d19); font: 700 11px/18px var(--body); }
+  .atalho-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  :is(.atalho-badge, .atalho-dot)[hidden] { display: none; }
+}
