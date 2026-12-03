@@ -513,7 +513,7 @@ As decisões A, B e C (no fim do item) são perguntadas ao usuário, com as alte
 
 - [ ] Os itens "Atualizar só o que mudou a cada `state`" e "Cartas fora da tela... sem montar elementos" do 114, medidos com `scripts/medir-desenho.mjs` (hoje: 9 ms com o campo vazio, ~55 ms com 100–160 permanentes, ~80 ms com 240, num computador rápido).
 
-- [ ] Decidir antes de fazer: (A) a pausa do Forge: tirar do servidor e deixar o ritmo com a fila da mesa (recomendado: a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio), só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto.
+- [ ] Decisão B resolvida em 03/12/2026 pelo peso dos bots em 3 níveis (item 158): Pesado, Médio ou Leve pela carga do servidor, com piso pelo nível de conta. Decidir antes de fazer: (A) a pausa do Forge: tirar do servidor e deixar o ritmo com a fila da mesa (recomendado: a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio), só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto.
 
 ## 125. Efeitos da mesa em WebGL
 
@@ -826,6 +826,28 @@ Partidas e salas que ninguém está usando seguram memória e, com a fila, tamb�
 - [ ] Memória: ajustar o `-Xmx` e o coletor (G1 ou ZGC) com os números da parte 1, e conferir o que cada partida carrega do Forge que poderia ser compartilhado.
 - [ ] Mais de um servidor: só se uma máquina não bastar; alternativas no item 160 (seletor, distribuição automática, separar por tipo de partida).
 - [ ] Processar no aparelho do jogador: item 161 (partida contra o computador no PC do jogador, estado só com o que mudou).
+
+**Peso dos bots em 3 níveis, pela carga do servidor (decidido em 03/12/2026).**
+
+O Forge já tem os botões para isso, por bot e lidos a cada decisão (`AiController.flatMonteCarloConfig()`), então o peso pode mudar no meio da partida:
+
+| Peso | Como (no Forge) | Pensamento do bot (estudo do item 124) |
+| --- | --- | --- |
+| **Pesado** (hoje) | Monte Carlo na força máxima (`setFlatMonteCarloMaxOverride(true)`) | até 1,5 s por decisão e 6 s por turno |
+| **Médio** | modo de celular do Forge (`game.AI_FLAT_MONTE_CARLO_LITE`, sem a força máxima) | até 600 ms por decisão e 2,5 s por turno |
+| **Leve** | sem Monte Carlo, só as regras do perfil (`setFlatMonteCarloOverride(false)`) | ~0,26 s por turno (o Forge pensando sozinho) |
+
+- **O que decide**: o estado do servidor (item 159): Tranquilo → Pesado, Movimentado → Médio, Cheio → Leve. Com **piso pelo nível de conta** (item 162): Ouro nunca desce de Pesado, Prata nunca de Médio. Numa mesa com mais de uma pessoa (sala completada com o computador), vale o maior nível entre elas.
+- **Quando muda**: também no meio da partida, a cada mudança do estado do servidor (que já sobe na hora e só desce depois de 3 minutos calmos); volta ao peso normal quando o movimento baixa.
+- **O jogador sabe**, de forma discreta: uma linha na escolha da partida e no painel de avisos ("Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar").
+- Resolve a decisão B do item 124 (o Monte Carlo) e é a variação (d) da ideia abaixo, agora para todos com o piso por nível.
+
+Tarefas:
+
+- [ ] Servidor: aplicar o peso aos bots de cada partida ao começar e a cada mudança do `ServerStatus` (os overrides do `AiController` de cada jogador do computador e o `AI_FLAT_MONTE_CARLO_LITE` do jogo), com o piso pelo nível das pessoas da mesa; métrica do peso em uso (partidas por peso).
+- [ ] Medir com a `AiSpeedProbe` e a CPU por partida (spec do item 158, fase 1) o custo de cada peso, para ajustar os limites de vagas e a tabela acima.
+- [ ] Mesa: a linha na escolha da partida (com o estado do servidor) e no painel de avisos; novidade nas duas mesas, com print.
+- [ ] Teste do servidor: peso por estado e por nível, troca no meio da partida valendo na decisão seguinte, piso pelo maior nível da mesa.
 
 **Ideia alternativa: desativar os bots enquanto o servidor estiver cheio (03/12/2026, a discutir).**
 
