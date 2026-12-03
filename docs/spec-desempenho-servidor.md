@@ -1,6 +1,6 @@
 # Spec: Fila de espera e vagas paradas (desempenho do servidor)
 
-Data: 2026-12-03. Plano e histórico das decisões: item 158 do `ROADMAP.md`.
+Data: 2026-12-03. Plano e histórico das decisões: item 165 do `ROADMAP.md`.
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ A IA com menos Monte Carlo, que é o que mais sobe a capacidade, é a parte 3 do
 
 ## Por que agora: a medição de 03/12/2026
 
-Dados do Prometheus de produção (últimos 14 dias e o pico de 03/12, das 13h às 17h30), detalhes no item 158:
+Dados do Prometheus de produção (últimos 14 dias e o pico de 03/12, das 13h às 17h30), detalhes no item 165:
 
 - A máquina tem **2 núcleos** e 12,5 GB de memória. A CPU é o limite: ficou em 90–100% por quase quatro horas, quase toda gasta pela ponte. A memória tinha folga (1–2,4 GB vivos no heap de 4 GB, coleta de lixo em 2–7% do tempo, ~4 GB livres na máquina).
 - A máquina satura por volta de **12 partidas** (contando as que estão na tela final).
@@ -78,7 +78,7 @@ Todas em 03/12/2026, com o usuário.
 
 - `start` e `host` passam por `queue.offer(...)`; `lab-host` passa direto, mas conta como vaga em vez de chamar `solo()`/`host()` direto. O modo de repetição continua passando direto.
 - `close()`, o fim da série (`Session.ended` com `matchOver()`), a sala que começa e a mudança de limite chamam `queue.release()`.
-- Gauge `mesa.sessions` ganha `state="encerrada"` (série concluída, na tela final) e `state="jogando"` passa a ser `started() && !matchOver()`. **Muda a série histórica do painel**: o Grafana e o item 158 precisam saber que antes da mudança "jogando" incluía a tela final.
+- Gauge `mesa.sessions` ganha `state="encerrada"` (série concluída, na tela final) e `state="jogando"` passa a ser `started() && !matchOver()`. **Muda a série histórica do painel**: o Grafana e o item 165 precisam saber que antes da mudança "jogando" incluía a tela final.
 
 **`IdleSweeper` (novo, ou métodos no `Rooms`): as vagas paradas.**
 
@@ -179,5 +179,5 @@ Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala para
 
 - IA com menos Monte Carlo (item 124, parte 3), com a sonda `AiSpeedProbe` e a CPU por partida da fase 1 mostrando o ganho; depois, subir X e o teto.
 - Painel de avisos com o selo do estado do servidor (item 159), que usa a `Capacity` desta spec.
-- Teste de carga e relatório da parte 1 do item 158.
+- Teste de carga e relatório da parte 1 do item 165.
 - Máquina maior ou mais de um servidor (item 160), só se a CPU continuar no limite.

@@ -101,7 +101,7 @@ A ideia é limitar **por IP (e por conexão, quando fizer sentido)** cada ponto 
 - [ ] Levantar os pontos sensíveis e quanto cada um custa: abrir conexão em `/ws`, criar sala e começar partida (sobe um jogo do Forge), entrar em sala (busca pelo código), validar deck, importar deck por link (busca externa), mensagens dentro da partida, `/metrics` e `/health`, e o endpoint de imagens do item 10.
 - [x] nginx: `limit_conn` e `limit_req` por IP em `/ws` (novas conexões por segundo e conexões abertas ao mesmo tempo), com rajada pequena permitida.
 - [x] `/metrics` e `/health` só para a rede interna (Prometheus), não para a internet: conferido, o nginx só repassa `/ws` para a ponte, então os dois ficam visíveis apenas na rede dos containers.
-- [ ] Ponte: limite de partidas e salas abertas ao mesmo tempo por IP e no total do servidor (fila ou recusa com aviso quando a máquina estiver cheia), e tempo máximo para salas vazias ou paradas. O limite total e a fila passaram para o item 158.
+- [ ] Ponte: limite de partidas e salas abertas ao mesmo tempo por IP e no total do servidor (fila ou recusa com aviso quando a máquina estiver cheia), e tempo máximo para salas vazias ou paradas. O limite total e a fila passaram para o item 165.
 - [ ] Ponte: limite de mensagens por conexão (por exemplo, balde de fichas por segundo), descartando ou fechando a conexão que inundar; respostas de jogo legítimas (passar, atacar, escolher) nunca podem esbarrar no limite.
 - [x] Busca de sala pelo código: limitar tentativas por IP para ninguém varrer os códigos até achar uma sala alheia.
 - [ ] Importar por link: poucas importações por minuto por IP, cache curto do mesmo link, e respeitar os limites do Moxfield e do Archidekt (fila com intervalo mínimo e `User-Agent` identificado).
@@ -513,7 +513,7 @@ As decisões A, B e C (no fim do item) são perguntadas ao usuário, com as alte
 
 - [ ] Os itens "Atualizar só o que mudou a cada `state`" e "Cartas fora da tela... sem montar elementos" do 114, medidos com `scripts/medir-desenho.mjs` (hoje: 9 ms com o campo vazio, ~55 ms com 100–160 permanentes, ~80 ms com 240, num computador rápido).
 
-- [ ] Decisão B resolvida em 03/12/2026 pelo peso dos bots em 3 níveis (item 158): Pesado, Médio ou Leve pela carga do servidor, com piso pelo nível de conta. Decidir antes de fazer: (A) a pausa do Forge: tirar do servidor e deixar o ritmo com a fila da mesa (recomendado: a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio), só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto.
+- [ ] Decisão B resolvida em 03/12/2026 pelo peso dos bots em 3 níveis (item 165): Pesado, Médio ou Leve pela carga do servidor, com piso pelo nível de conta. Decidir antes de fazer: (A) a pausa do Forge: tirar do servidor e deixar o ritmo com a fila da mesa (recomendado: a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio), só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto.
 
 ## 125. Efeitos da mesa em WebGL
 
@@ -735,7 +735,229 @@ A decidir antes de começar:
 - Se a tela inicial abre direto no passo 1, com a estante "Meus decks / Decks prontos" só no passo 3 e na página Decks (recomendado), ou se a estante continua embaixo dos dois cartões.
 - Se o bot pode ocupar lugar em sala pública ou só em privada (pergunta que já estava no item 33).
 
-## 158. Desempenho do servidor com muita gente jogando
+## 159. Painel de avisos: comunicados, notícias e informações para os jogadores
+
+Pedido em 03/12/2026, ligado ao item 165: com a fila de espera, as vagas paradas liberadas e as manutenções para aguentar o movimento, os jogadores precisam de um lugar para saber o que está acontecendo e por quê. Esse lugar serve também para o que não é técnico: torneios, eventos, coleção nova chegando, ranking do mês, regras de conduta do chat.
+
+**Prioridade (03/12/2026): vem antes da fila e da otimização do item 165**, para os jogadores saberem que a lentidão é conhecida e está sendo resolvida, e terem paciência enquanto isso. O primeiro pacote é o mínimo para isso (spec: `docs/spec-painel-avisos.md`); o resto do item vem depois:
+
+- [x] Selo do estado do servidor sempre visível na tela inicial (parte 3), calculado pelas vagas ocupadas (a contagem da fase 1 da spec do item 165) e pela CPU da ponte, com a explicação ao tocar: o que está acontecendo, o que está sendo feito, e que nos horários cheios as partidas podem ficar mais lentas.
+- [ ] Painel de avisos com publicações escritas pelo admin (partes 1 e 2, sem o público-alvo e sem imagem no primeiro pacote) e o primeiro comunicado fixado: "Estamos melhorando o servidor", com o que muda para o jogador e quando. Painel e aba Avisos do admin feitos em 03/12/2026 (fase 2 da spec, aberto por um **megafone**, porque o sino já é o das Novidades); falta publicar o comunicado depois do deploy (fase 4).
+- [x] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
+- [x] Blocos de Avisos e de Novidades na tela inicial, como atalhos (pedido em 03/12/2026): compactos, à direita do "Sua última partida"; no celular deitado, dois botões pequenos.
+- [x] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
+- [x] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote. Feito em 03/12/2026 (fase 3): botão Avisos e estado do servidor ao lado de Novidades, abrindo a página `/avisos`, e o aviso fixado na vitrine.
+- [x] Novidades nas duas mesas, com prints do selo e do painel.
+
+Hoje há duas peças, e nenhuma faz esse papel:
+
+- **Aviso do servidor** (`ServerNotice.java`, `src/ui/serverNotice.ts`, área de admin): **um** texto por vez, com horário opcional, numa faixa no alto de qualquer tela, que some 10 minutos depois do horário. Serve para "reinício às 22h", não para guardar histórico nem para notícias. A mesa no PC já conhece a mensagem (`server-notice`).
+- **Novidades** (painel e página em imagens): gerado sozinho dos CHANGELOGs, só fala do que mudou na mesa a cada versão.
+
+**1. Publicações e área de admin.**
+
+- [ ] Tipos de publicação: **Aviso** (urgente: manutenção, servidor cheio, problema conhecido; é o aviso do servidor de hoje, que passa a ser um tipo daqui), **Comunicado** (mudança de regra da casa, manutenção agendada, política), **Notícia** (torneio, evento, coleção nova, ranking do mês) e **Informação** (fixa: como funciona a fila, melhores horários para jogar, regras de conduta do chat).
+- [ ] Cada publicação com título, texto curto (com links), imagem opcional, quando começa e quando termina, prioridade (fixada no topo ou não) e para quem: todos, só quem está sem conta, só quem tem conta, só a mesa do navegador ou só a mesa no PC.
+- [ ] Área de admin: criar, editar, agendar, prévia como o jogador vê, tirar do ar; o aviso do servidor de hoje continua com o mesmo atalho (texto e horário) e vira uma publicação do tipo Aviso.
+- [ ] Guardadas no servidor em arquivo, como os outros dados (`/data`), com as antigas indo para um histórico.
+
+**2. Na mesa.**
+
+- [ ] Botão de avisos na tela inicial, com o número de não lidos (lidos guardados no aparelho, chave nova em `src/storage.ts`, e na conta quando houver): a lista das publicações em vigor, as fixadas no topo, e o histórico das passadas.
+- [ ] Na tela inicial, o destaque da publicação mais importante em vigor (por exemplo, "Torneio sábado às 15h" ou "Manutenção amanhã às 6h"), que pode ser fechado.
+- [ ] Durante a partida, só o tipo Aviso aparece (a faixa de hoje); o resto espera a pessoa voltar à tela inicial, para não atrapalhar o jogo.
+- [ ] Mesa no PC (`godot-table/`): o mesmo botão e a mesma lista, ou um aviso de que há publicações novas com link para a página.
+- [ ] Novidades nas duas mesas, com print do botão, da lista e do destaque.
+
+**3. Estado do servidor (o elo com o item 165).**
+
+- [ ] Selo do estado do servidor sempre visível na tela inicial e no painel: **Tranquilo**, **Movimentado** ou **Cheio** (com a fila ligada, quantas pessoas esperam e o tempo estimado), calculado pelo próprio servidor com os limites da fila. Com a fila ligada, o selo explica por que existe a fila e que entrar com a conta passa na frente.
+- [ ] Informação "Melhores horários para jogar": os horários com menos partidas na última semana, tirados das métricas, para espalhar o movimento dos horários de pico.
+- [ ] Manutenção agendada com contagem (o que o aviso do servidor já faz) e, depois do reinício, um aviso curto "Servidor de volta" para quem estava na tela inicial.
+
+**4. Sem pesar no servidor.**
+
+- [x] Hoje toda tela inicial aberta pergunta o aviso ao servidor a cada 2 minutos (`GET /api/aviso`): com muita gente, isso também é carga. A lista de publicações e o estado do servidor saem com cache curto no nginx (por exemplo, 30 s), para milhares de telas abertas virarem um pedido ao servidor a cada 30 s; o que é urgente continua chegando pela conexão de quem está numa partida.
+- [ ] Métricas: publicações vistas e abertas, para saber se a informação chega.
+
+**5. Depois.**
+
+- [ ] Notificação do sistema (aplicativo instalado e mesa no PC) para avisos importantes, como manutenção e torneio, com permissão pedida ao jogador.
+
+Decidido em 03/12/2026:
+
+- **Painel próprio**, separado das Novidades: um botão novo de avisos no topo da tela inicial, com o contador de não lidos. Conferir o espaço no celular deitado (o topo já é cheio) e na mesa no PC antes de desenhar.
+- **Selo do estado do servidor sempre visível** na tela inicial (pequeno quando está Tranquilo, com a explicação e a fila quando está Movimentado ou Cheio).
+- **Só o admin escreve**, pela área de admin; torneios são divulgados por ele.
+- **Notificação do sistema fica para depois**: o primeiro pacote é o painel dentro da mesa.
+- A decidir ao desenhar (com prévias): onde fica o botão e o selo no topo, o visual da lista e do destaque.
+
+## 160. Mais de um servidor: seletor de canal ou distribuição automática
+
+Ideia de 03/12/2026, ligada ao item 165: quando uma VPS não bastar (hoje ela chega ao limite com cerca de 15 partidas), pôr mais servidores de jogo em outras VPS e mandar cada partida para um deles. É uma ideia a discutir: as alternativas abaixo vão do mais manual ao mais automático.
+
+Como é hoje: um servidor só. A mesa do navegador fala com o `/ws` do mesmo endereço do site (`src/forge/client.ts`) e a mesa no PC com um endereço fixo (`godot-table/game/config.gd`). Partidas, salas, códigos, espectadores e, com o item 165, a fila ficam na memória desse servidor; contas e sessões, decks públicos, histórico, ranking, torneios e relatos ficam em arquivos no `/data` dele.
+
+**Alternativas.**
+
+- **(A) Seletor manual de servidor ("canal")**: a tela inicial lista os servidores com o estado de cada um (Servidor 1: Tranquilo, Servidor 2: Cheio, item 159), e o jogador escolhe. O código da sala leva a marca do servidor (por exemplo, a primeira letra), e entrar numa sala vai direto para o servidor certo. Simples e visível; o ruim é deixar a escolha com o jogador: amigos precisam escolher o mesmo e todo mundo tende a escolher o primeiro.
+- **(B) Distribuição automática na hora de começar**: o servidor principal diz para qual VPS ir ao começar contra o computador ou criar sala (a menos carregada, pelas métricas de cada uma); o código da sala leva o servidor; ninguém escolhe nada. Transparente para o jogador; precisa que o principal conheça a carga de todos e um jeito de a mesa trocar de conexão no meio do caminho.
+- **(C) Balanceador na frente (nginx ou HAProxy)**: distribui as conexões entre os servidores. Não serve sozinho: a partida vive na memória de um servidor, então a conexão (e a reconexão, e os espectadores) precisa ir sempre para o mesmo, e o balanceador só sabe a sala depois da primeira mensagem. Acaba virando a (B) com mais uma peça.
+- **(D) Separar por tipo de partida**: uma VPS só para partidas contra o computador e outra para salas em rede, contas, site e o resto. A mesa escolhe o servidor pelo tipo de partida, sem seletor nem balanceamento. É o passo mais barato se a parte 1 do item 165 mostrar que as partidas contra o computador são as que pesam; não cresce além de dois servidores sem virar (A) ou (B).
+
+**O que vale para qualquer alternativa.**
+
+- [ ] Contas valendo em todos: a sessão de quem entrou com o Google precisa ser aceita por qualquer servidor (o principal confirma, ou um token assinado que todos sabem conferir), e o histórico, o ranking e os torneios ficam num lugar só (o principal, ou o banco do item 66).
+- [ ] Lista de salas (`/salas`), área de admin, Grafana e alertas juntando todos os servidores.
+- [ ] A mesma versão em todos ao mesmo tempo (o `hello` já confere a versão), e o deploy de mais de uma VPS no Coolify.
+- [ ] Reiniciar ou desligar um servidor sem derrubar as partidas dos outros; o aviso de manutenção (item 159) dizendo qual servidor.
+- [ ] Custo de cada VPS a mais, comparado com subir a máquina atual (mais núcleos e memória) e com a otimização do item 165.
+
+Decidido em 03/12/2026: escolher o caminho só depois da parte 1 (medição) e da otimização do item 165; até lá, as alternativas ficam registradas. A (D) depende da resposta da parte 1 (se as partidas contra o computador são as que pesam).
+
+## 161. Processar no aparelho do jogador para aliviar o servidor
+
+Ideia de 03/12/2026, ligada ao item 165: tirar do servidor trabalho que o aparelho do jogador pode fazer. Hoje o servidor roda o Forge inteiro de cada partida (regras e IA), e o aparelho só desenha a mesa; o que já sai do aparelho: textos, traduções e imagens das cartas (Scryfall e o cache), a repetição de partidas dos relatos e o laboratório de efeitos.
+
+**Caminhos, do mais promissor ao menos.**
+
+- **(1) Partida contra o computador no PC do jogador.** A mesa no PC leva junto o servidor do jogo (o `forge-bridge` com o Forge e um Java embutido) e, contra o computador, conecta nele mesmo, no próprio PC (a mesa no PC já sabe falar com `ws://127.0.0.1:7171/ws`, o endereço de teste). A partida inteira, inclusive a IA, que é a parte cara, roda no PC; a VPS só recebe o resultado no fim. Partidas contra o computador também funcionariam sem internet.
+  - Peso: download bem maior (o Forge e um Java, centenas de MB) e 1 a 2 GB de memória no PC durante a partida; atualizar o Forge e as correções de cartas pelo atualizador que a mesa no PC já tem.
+  - Ranking e estatísticas: o resultado de uma partida que roda no PC não é confiável (dá para mexer), então ela fica fora do ranking ou conta à parte.
+  - Licença: o Forge é GPL; distribuir o Forge junto com a mesa no PC traz as obrigações da GPL (código-fonte disponível), a conferir.
+- **(2) Estado só com o que mudou**: o servidor manda as diferenças e o aparelho monta a mesa a partir delas, em vez de o servidor montar e mandar o estado inteiro a cada mudança para cada jogador e espectador. Menos CPU no servidor e menos dados pela rede; já está nas sugestões do item 165.
+- **(3) Conferir antes de mandar**: o aparelho confere o deck (formato, quantidades, legalidade) antes de enviar, para o servidor receber menos pedidos que vai recusar. O servidor continua conferindo tudo. Ganho pequeno.
+- **(4) O Forge no navegador** (Java compilado para WebAssembly, com CheerpJ, TeaVM ou o GraalVM Web Image): só como experimento. O Forge é grande, usa muitos threads e reflexão, e o celular tem pouca memória; a chance de dar certo bem é baixa.
+- **(5) Um jogador hospedando a partida em rede no próprio aparelho**: não recomendado. Quem hospeda vê as mãos e o grimório de todos e pode trapacear, e a partida cai se ele cair.
+
+O que fica no servidor de qualquer jeito: partidas entre pessoas (as cartas escondidas só ficam seguras lá), contas, salas, ranking e histórico.
+
+Decidido em 03/12/2026: **nenhum caminho por enquanto**. O (1) fica registrado (download grande, licença e ranking a resolver) e o (4) não ganha experimento. O (2) segue como sugestão do item 165, por ser trabalho do servidor.
+
+## 162. Níveis de conta: Bronze, Prata e Ouro
+
+Pedido em 03/12/2026, ligado aos itens 165 e 159: em vez de só "com conta" e "sem conta", três níveis, e quanto maior o nível, menos limitação, inclusive na fila.
+
+- **Bronze**: quem joga sem entrar com a conta.
+- **Prata**: quem entrou com a conta (Google).
+- **Ouro**: conta marcada pelo admin (por exemplo, apoiadores), com validade opcional.
+
+**Decidido em 03/12/2026:**
+
+| | Bronze | Prata | Ouro |
+| --- | --- | --- | --- |
+| Fila de espera (item 165) | espera a partir de X (10) | espera a partir do teto (12), na frente de Bronze | não espera até o teto + uma reserva só para Ouro (por exemplo, 2 vagas); acima disso, é o primeiro da fila |
+| Bots com o servidor cheio (ideia do item 165) | limitado, conforme a variação escolhida | joga contra o computador | joga contra o computador |
+| Os outros limites | iguais para todos por enquanto (prazos de inatividade, partidas ao mesmo tempo, força da IA) | | |
+
+- O jogador vê o próprio nível: selo no menu da conta e na tela de espera da fila ("Prata: você passa na frente de quem joga sem conta"). Bronze vê o convite para entrar com a conta. Os outros jogadores não veem o nível de ninguém.
+- **Só o admin faz alguém virar Ouro**, num painel novo da área de admin (aba **Contas Ouro**): busca a conta e a adiciona, com data de fim opcional (sem data, vale até tirar); fica guardado quem marcou e quando. Não há pedido, compra nem convite do lado do jogador.
+- **Por enquanto, os únicos benefícios são os da tabela** (fila e bots com o servidor cheio). Outros ficam como recomendações, abaixo, para discutir depois.
+
+**Tarefas.**
+
+- [ ] Servidor: o nível de cada conta guardado no arquivo da conta (`Accounts.java`: `nivel` e `nivelAte`, Ouro só pelo admin), lido em `Rooms.owner(msg)`; sem conta é Bronze. Ouro vencido volta a Prata sozinho.
+- [ ] `Capacity` (spec `docs/spec-desempenho-servidor.md`): três limites, X para Bronze, teto para Prata e teto + reserva para Ouro; fila ordenada por nível e depois por chegada.
+- [ ] Área de admin, aba nova **Contas Ouro**: a lista das contas Ouro com a validade e quem marcou; buscar conta (por apelido, nome ou id, e a partir das partidas recentes) para adicionar, com data de fim opcional; tirar o Ouro; a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
+- [ ] **Prévias dos selos** (Bronze, Prata, Ouro) no menu da conta e na tela de espera, nos temas escuro e claro e no celular deitado, para o usuário escolher **antes** de construir as telas.
+- [ ] Mesa do navegador: selo do nível no menu da conta (`contaMenu`) e na tela de espera; convite para entrar com a conta para quem é Bronze; aviso quando o Ouro estiver para vencer (a decidir se entra).
+- [ ] Mesa no PC: o selo no menu da conta e na tela de espera.
+- [ ] Métricas com o nível como etiqueta fechada (`bronze`, `prata`, `ouro`): fila, espera, partidas iniciadas.
+- [ ] Política de privacidade: dizer que o nível fica guardado na conta.
+- [ ] Novidades nas duas mesas, com print do selo no menu da conta e na tela de espera.
+- [ ] Testes do servidor: nível pela conta, Ouro vencido vira Prata, ordem da fila por nível, reserva de Ouro, só o admin muda o nível.
+
+**Recomendações de novos benefícios (para discutir depois, nada decidido).**
+
+Ligados à carga do servidor (os que mais combinam com o motivo dos níveis):
+
+- **Prazos de inatividade maiores** para Prata e Ouro (por exemplo, 20 ou 30 minutos na tela final em vez de 10).
+- **IA na força máxima** para Ouro quando o Monte Carlo ficar mais leve para todos (item 124, decisão B), como um estilo de computador "forte" só para Ouro.
+- **Mais de uma partida ao mesmo tempo** para Ouro (jogar e assistir, ou duas mesas), com Bronze limitado a uma por aparelho e Prata a uma por conta.
+- **Volta à partida mais longa** para Prata e Ouro quando a conexão cai (hoje 5 minutos para todos).
+- **Mais espectadores** nas salas criadas por Ouro (hoje 20 por sala).
+
+Sem custo de servidor (reconhecimento e conveniência):
+
+- **Selo visível para os outros** na mesa e nas salas, só para quem quiser mostrar (hoje decidido: ninguém vê o nível dos outros).
+- **Código de sala escolhido** e salas fixas que não expiram para Ouro (o servidor já aceita código escolhido em `host`).
+- **Novidades em primeira mão**: testar recursos novos antes de todos (uma "mesa de testes" para Ouro).
+- **Mais decks guardados na conta** ou mais decks públicos, se um dia houver limite.
+- **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
+- **Molduras, tapetes ou capas** de deck exclusivas.
+- **Bot com LLM** (item 163), se o custo por partida não couber para todos.
+
+Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
+
+## 163. Bot baseado em LLM
+
+Ideia alternativa e futura de 03/12/2026, ligada aos itens 165 (desempenho do servidor) e 124 (bots mais rápidos): um oponente do computador que decide com um modelo de linguagem (por exemplo, o Claude Haiku 5.5, `claude-haiku-5-5`, pelo custo e pela rapidez, ou o Sonnet 5.5 para um estilo "forte") em vez da IA do Forge. Nada decidido; é para discutir depois da medição do item 165.
+
+**Por que pode interessar.**
+
+- **Servidor**: a parte cara de uma partida contra o computador é a IA pensando (o Monte Carlo do Forge, ~0,15 núcleo por partida de Commander com 3 bots contra ~0,06 com 4 pessoas). O modelo roda fora da VPS; o servidor continua rodando as regras do Forge, mas sem simular jogadas. Troca CPU por custo de API, que cresce com o número de partidas.
+- **Para o jogador**: um oponente que joga mais parecido com gente, com estilos (agressivo, controlador, "o amigo da mesa de Commander"), que pode explicar a jogada ("ataquei você porque você é a maior ameaça") e conversar no chat da partida (item 157) e na política da mesa de Commander.
+
+**Alternativas, da mais leve à mais completa.**
+
+- **(a) Só personalidade**: a IA do Forge continua decidindo tudo, e o modelo só escreve as falas do bot no chat a partir do que aconteceu (poucas chamadas por partida, custo baixo). Não alivia o servidor; é o jeito mais barato de testar se o jogador gosta.
+- **(b) Híbrido (recomendado para começar, se entrar)**: o modelo toma só as decisões grandes (mulligan, o que lançar no turno, quem atacar e com o quê, alvos importantes, quem é a ameaça), e a IA do Forge, sem Monte Carlo, faz o resto (passar a prioridade, pagar mana, escolhas simples). Poucas chamadas por turno, e o Monte Carlo sai da conta.
+- **(c) O modelo decide tudo**: a cada decisão, o servidor manda a mesa vista pelo assento do bot e a lista de ações válidas que o Forge oferece, e o modelo escolhe uma. É o mais fiel, mas são dezenas de decisões por turno: lento e caro.
+- **(d) Modelo pequeno rodando no próprio servidor**: não recomendado. Sem GPU, a VPS de 2 núcleos ficaria mais carregada do que com o Monte Carlo.
+- **(e) Modelo rodando no PC do jogador** (mesa no PC, com o caminho (1) do item 161): sem custo de API nem de servidor, mas pesado para o PC e com as mesmas dúvidas de download do item 161.
+
+**Pontos a pesar.**
+
+- **Jogada sempre válida**: o modelo escolhe numa lista de ações que o Forge gerou, nunca escreve uma jogada livre; resposta fora da lista, demora ou API fora do ar fazem a IA do Forge decidir no lugar, sem travar a partida.
+- **Tempo**: uma chamada leva de 1 a vários segundos. A meta do item 124 (turno de bot com mediana de até 1 s) só cabe com poucas chamadas por turno, como no (b), e com as decisões do turno pedidas juntas.
+- **Custo**: medir os tokens por partida (Commander com 3 bots é o caso caro) e decidir quem paga: para todos com um teto diário, só com o servidor cheio, ou como benefício de Prata ou Ouro (item 162).
+- **Só o que o assento do bot vê**: o modelo recebe a mesma visão de um jogador naquele lugar (sem as mãos e o grimório dos outros), para não trapacear.
+- **Privacidade**: não mandar apelido, conta ou IP de quem joga para o serviço externo; se o bot conversar no chat, o texto das pessoas vai para a API, o que entra na política de privacidade e precisa de aviso.
+- **Força**: um modelo de linguagem pode jogar pior que o Forge em contas de combate e de mana; por isso o (b) deixa o cálculo com o Forge.
+
+**Como seria o primeiro passo.** Um experimento no Laboratório, fora das partidas de verdade: um bot do tipo (b) num duelo, medindo o tempo por turno, os tokens por partida e se as jogadas fazem sentido, antes de qualquer decisão.
+
+**Dúvidas anotadas.**
+
+- [ ] Qual alternativa, se alguma: (a), (b) ou (c).
+- [ ] Quem paga e com qual teto: todos, só com o servidor cheio, ou só Prata/Ouro.
+- [ ] Se o bot conversa no chat, e com que aviso de privacidade.
+- [ ] Se entra como um estilo de computador novo, ao lado dos que já existem, ou no lugar deles.
+
+## 164. Mesa no PC: métricas de quem joga por ela
+
+Pedido em 03/12/2026. Saber quantas pessoas usam a mesa no PC (`godot-table/`), como usam e se ela está indo bem, para comparar com a mesa do navegador e decidir onde investir. Hoje:
+
+- O servidor só conta as conexões que se apresentam no `hello` (`mesa.ws.client.hello`, com `client` = godot). A mesa do navegador ainda não manda o `hello`, então nada separa as duas mesas nas outras métricas (partidas, jogadores conectados).
+- A mesa no PC já manda a versão (`clientVersion`) e a do protocolo, mas elas não viram métrica; só a recusa por mesa desatualizada é contada (`mesa.requests.rejected`, motivo "desatualizada").
+- Os downloads (o zip do Windows e o .tar.gz do Linux) e as aberturas (o atualizador sempre busca `/mesa-pc/versao.json`) só aparecem nos logs do nginx.
+- A área de admin tem o funil semanal do navegador (`Funnel.java`), sem nada da mesa no PC.
+
+O que medir:
+
+- [ ] **A mesa do navegador também se apresenta** (`hello` com `client: 'web'`), para toda métrica abaixo separar navegador e PC.
+- [ ] **Agora**: jogadores conectados e partidas vivas por mesa (etiqueta `client` em `mesa.players.connected` e `mesa.sessions`: navegador, PC ou as duas, quando é crossplay).
+- [ ] **Partidas**: iniciadas e terminadas por mesa (a mesma etiqueta em `mesa.matches.started` e `mesa.matches.ended`), com duração, abandono e quantas são crossplay.
+- [ ] **Pessoas, não conexões**: quantas pessoas diferentes abriram e jogaram pela mesa no PC por dia e por semana (com conta, pela conta; sem conta, por um identificador aleatório da instalação, criado na primeira abertura, sem nada do PC), somadas no servidor como no funil, só o total. E quantas voltam (abriu numa semana e jogou na seguinte).
+- [ ] **Downloads e instalações**: cliques em Baixar na página `/baixar`, por sistema; downloads concluídos; instalações novas (primeira abertura), para ver quantos downloads viram jogador.
+- [ ] **Versões em uso**: quantas mesas estão na versão atual, uma atrás ou mais antigas (etiqueta fechada, relativa à versão publicada, e não a versão em si, para não multiplicar séries) e quanto tempo o atualizador leva para levar todo mundo à versão nova.
+- [ ] **Sistema e máquina**: Windows ou Linux, placa integrada ou dedicada e o degrau de qualidade que valeu (escolhido ou o do Automático), com etiquetas fechadas.
+- [ ] **Saúde**: FPS médio e o pior 1% de cada partida (a mesa já mede o FPS), quedas de conexão e reconexões, e a mesa fechada sem querer (a abertura seguinte encontra a sessão anterior sem fechamento normal).
+
+Onde ver:
+
+- [ ] Grafana: seção **Mesa no PC** (agora, partidas por mesa, versões, sistemas, FPS).
+- [ ] Área de admin: bloco semanal ao lado do funil, com downloads, instalações novas, pessoas que jogaram, partidas (e a parte do total) e versões.
+
+Privacidade: nada de conta, apelido, IP ou nome da placa nas métricas, só etiquetas com valores fechados, como o resto do `Metrics.java`. O identificador da instalação serve só para contar, não aparece na área de admin e entra na política de privacidade (`/privacidade`).
+
+Dúvidas anotadas:
+
+- [ ] Contar quem joga sem conta pelo identificador da instalação (mais certo, mas entra na política de privacidade) ou só pelas contas e conexões (mais simples, mas conta a mais quem reconecta).
+- [ ] Downloads pelo log do nginx (precisa levar a contagem para o Prometheus) ou só pelo clique na `/baixar` (conta a intenção, não o download).
+- [ ] FPS e máquina: mandados ao servidor no fim de cada partida, ou só nos relatos, como hoje.
+
+## 165. Desempenho do servidor com muita gente jogando
 
 Pedido em 03/12/2026. Com a mesa ficando popular, o servidor (`forge-bridge`, um processo Java com `-Xmx4g` que roda o Forge inteiro de cada partida) virou gargalo. Este item junta o trabalho de desempenho do servidor: **medir** o que pesa, **proteger** a máquina (fila de espera e vagas paradas liberadas) e **otimizar** o que a medição apontar. Hoje o painel do Grafana já mostra partidas vivas por formato e modo (`mesa.sessions`), jogadores e conexões, CPU, heap e GC da JVM e o tempo do `tick` que publica o estado de todas as partidas a cada 50 ms (`Metrics.TICK`); não mostra quanto **cada** partida custa. Ligado aos itens 19 (limites; a linha "limite de partidas e salas abertas ao mesmo tempo" passa a ser feita aqui), 124 (bots mais rápidos), 113 (loops) e 66 (Postgres, se um dia houver mais de um servidor).
 
@@ -847,7 +1069,7 @@ O Forge já tem os botões para isso, por bot e lidos a cada decisão (`AiContro
 Tarefas:
 
 - [ ] Servidor: aplicar o peso aos bots de cada partida ao começar e a cada mudança do `ServerStatus` (os overrides do `AiController` de cada jogador do computador e o `AI_FLAT_MONTE_CARLO_LITE` do jogo), com o piso pelo nível das pessoas da mesa; métrica do peso em uso (partidas por peso).
-- [ ] Medir com a `AiSpeedProbe` e a CPU por partida (spec do item 158, fase 1) o custo de cada peso, para ajustar os limites de vagas e a tabela acima.
+- [ ] Medir com a `AiSpeedProbe` e a CPU por partida (spec do item 165, fase 1) o custo de cada peso, para ajustar os limites de vagas e a tabela acima.
 - [ ] Mesa: a linha na escolha da partida (com o estado do servidor) e no painel de avisos; novidade nas duas mesas, com print.
 - [ ] Teste do servidor: peso por estado e por nível, troca no meio da partida valendo na decisão seguinte, piso pelo maior nível da mesa.
 
@@ -943,225 +1165,3 @@ Como aliviar sem limitar quem joga:
 
 - [x] O `JAVA_OPTS` (`-Xmx4g`) controla a memória da ponte; existe limite parecido para CPU? Respondido em 03/12/2026: o `-Xmx4g` limita só o heap da JVM (o processo usa mais: threads, metaspace, buffers da rede), e **nada limita a CPU hoje**: o `docker-compose.yml` não tem `cpus` nem `mem_limit` em nenhum serviço, e a JVM enxerga e usa todos os núcleos da máquina. Dá para limitar em dois níveis: no container (`cpus`, `cpu_shares` e `mem_limit` no `docker-compose.yml`, ou nos limites de recurso do serviço no Coolify) e na JVM (`-XX:ActiveProcessorCount` faz a JVM se dimensionar para menos núcleos, mas não impede o uso; `-XX:ParallelGCThreads`/`ConcGCThreads` para o coletor). Um teto de CPU não recusa partidas, só deixa todas mais lentas quando a máquina enche: protege o resto (nginx, que serve o site e as imagens; Prometheus; Grafana), mas não substitui a fila da parte 2.
 - [ ] Decidir com os números da parte 1: `cpu_shares` mais alto para o `web` (nginx) do que para a ponte, para o site nunca ficar sem CPU; `mem_limit` na ponte um pouco acima do `-Xmx` (para o container cair e reiniciar em vez de levar a máquina junto); e se vale um teto de `cpus` na ponte ou só a fila.
-
-## 159. Painel de avisos: comunicados, notícias e informações para os jogadores
-
-Pedido em 03/12/2026, ligado ao item 158: com a fila de espera, as vagas paradas liberadas e as manutenções para aguentar o movimento, os jogadores precisam de um lugar para saber o que está acontecendo e por quê. Esse lugar serve também para o que não é técnico: torneios, eventos, coleção nova chegando, ranking do mês, regras de conduta do chat.
-
-**Prioridade (03/12/2026): vem antes da fila e da otimização do item 158**, para os jogadores saberem que a lentidão é conhecida e está sendo resolvida, e terem paciência enquanto isso. O primeiro pacote é o mínimo para isso (spec: `docs/spec-painel-avisos.md`); o resto do item vem depois:
-
-- [x] Selo do estado do servidor sempre visível na tela inicial (parte 3), calculado pelas vagas ocupadas (a contagem da fase 1 da spec do item 158) e pela CPU da ponte, com a explicação ao tocar: o que está acontecendo, o que está sendo feito, e que nos horários cheios as partidas podem ficar mais lentas.
-- [ ] Painel de avisos com publicações escritas pelo admin (partes 1 e 2, sem o público-alvo e sem imagem no primeiro pacote) e o primeiro comunicado fixado: "Estamos melhorando o servidor", com o que muda para o jogador e quando. Painel e aba Avisos do admin feitos em 03/12/2026 (fase 2 da spec, aberto por um **megafone**, porque o sino já é o das Novidades); falta publicar o comunicado depois do deploy (fase 4).
-- [x] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
-- [x] Blocos de Avisos e de Novidades na tela inicial, como atalhos (pedido em 03/12/2026): compactos, à direita do "Sua última partida"; no celular deitado, dois botões pequenos.
-- [x] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
-- [x] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote. Feito em 03/12/2026 (fase 3): botão Avisos e estado do servidor ao lado de Novidades, abrindo a página `/avisos`, e o aviso fixado na vitrine.
-- [x] Novidades nas duas mesas, com prints do selo e do painel.
-
-Hoje há duas peças, e nenhuma faz esse papel:
-
-- **Aviso do servidor** (`ServerNotice.java`, `src/ui/serverNotice.ts`, área de admin): **um** texto por vez, com horário opcional, numa faixa no alto de qualquer tela, que some 10 minutos depois do horário. Serve para "reinício às 22h", não para guardar histórico nem para notícias. A mesa no PC já conhece a mensagem (`server-notice`).
-- **Novidades** (painel e página em imagens): gerado sozinho dos CHANGELOGs, só fala do que mudou na mesa a cada versão.
-
-**1. Publicações e área de admin.**
-
-- [ ] Tipos de publicação: **Aviso** (urgente: manutenção, servidor cheio, problema conhecido; é o aviso do servidor de hoje, que passa a ser um tipo daqui), **Comunicado** (mudança de regra da casa, manutenção agendada, política), **Notícia** (torneio, evento, coleção nova, ranking do mês) e **Informação** (fixa: como funciona a fila, melhores horários para jogar, regras de conduta do chat).
-- [ ] Cada publicação com título, texto curto (com links), imagem opcional, quando começa e quando termina, prioridade (fixada no topo ou não) e para quem: todos, só quem está sem conta, só quem tem conta, só a mesa do navegador ou só a mesa no PC.
-- [ ] Área de admin: criar, editar, agendar, prévia como o jogador vê, tirar do ar; o aviso do servidor de hoje continua com o mesmo atalho (texto e horário) e vira uma publicação do tipo Aviso.
-- [ ] Guardadas no servidor em arquivo, como os outros dados (`/data`), com as antigas indo para um histórico.
-
-**2. Na mesa.**
-
-- [ ] Botão de avisos na tela inicial, com o número de não lidos (lidos guardados no aparelho, chave nova em `src/storage.ts`, e na conta quando houver): a lista das publicações em vigor, as fixadas no topo, e o histórico das passadas.
-- [ ] Na tela inicial, o destaque da publicação mais importante em vigor (por exemplo, "Torneio sábado às 15h" ou "Manutenção amanhã às 6h"), que pode ser fechado.
-- [ ] Durante a partida, só o tipo Aviso aparece (a faixa de hoje); o resto espera a pessoa voltar à tela inicial, para não atrapalhar o jogo.
-- [ ] Mesa no PC (`godot-table/`): o mesmo botão e a mesma lista, ou um aviso de que há publicações novas com link para a página.
-- [ ] Novidades nas duas mesas, com print do botão, da lista e do destaque.
-
-**3. Estado do servidor (o elo com o item 158).**
-
-- [ ] Selo do estado do servidor sempre visível na tela inicial e no painel: **Tranquilo**, **Movimentado** ou **Cheio** (com a fila ligada, quantas pessoas esperam e o tempo estimado), calculado pelo próprio servidor com os limites da fila. Com a fila ligada, o selo explica por que existe a fila e que entrar com a conta passa na frente.
-- [ ] Informação "Melhores horários para jogar": os horários com menos partidas na última semana, tirados das métricas, para espalhar o movimento dos horários de pico.
-- [ ] Manutenção agendada com contagem (o que o aviso do servidor já faz) e, depois do reinício, um aviso curto "Servidor de volta" para quem estava na tela inicial.
-
-**4. Sem pesar no servidor.**
-
-- [x] Hoje toda tela inicial aberta pergunta o aviso ao servidor a cada 2 minutos (`GET /api/aviso`): com muita gente, isso também é carga. A lista de publicações e o estado do servidor saem com cache curto no nginx (por exemplo, 30 s), para milhares de telas abertas virarem um pedido ao servidor a cada 30 s; o que é urgente continua chegando pela conexão de quem está numa partida.
-- [ ] Métricas: publicações vistas e abertas, para saber se a informação chega.
-
-**5. Depois.**
-
-- [ ] Notificação do sistema (aplicativo instalado e mesa no PC) para avisos importantes, como manutenção e torneio, com permissão pedida ao jogador.
-
-Decidido em 03/12/2026:
-
-- **Painel próprio**, separado das Novidades: um botão novo de avisos no topo da tela inicial, com o contador de não lidos. Conferir o espaço no celular deitado (o topo já é cheio) e na mesa no PC antes de desenhar.
-- **Selo do estado do servidor sempre visível** na tela inicial (pequeno quando está Tranquilo, com a explicação e a fila quando está Movimentado ou Cheio).
-- **Só o admin escreve**, pela área de admin; torneios são divulgados por ele.
-- **Notificação do sistema fica para depois**: o primeiro pacote é o painel dentro da mesa.
-- A decidir ao desenhar (com prévias): onde fica o botão e o selo no topo, o visual da lista e do destaque.
-
-## 160. Mais de um servidor: seletor de canal ou distribuição automática
-
-Ideia de 03/12/2026, ligada ao item 158: quando uma VPS não bastar (hoje ela chega ao limite com cerca de 15 partidas), pôr mais servidores de jogo em outras VPS e mandar cada partida para um deles. É uma ideia a discutir: as alternativas abaixo vão do mais manual ao mais automático.
-
-Como é hoje: um servidor só. A mesa do navegador fala com o `/ws` do mesmo endereço do site (`src/forge/client.ts`) e a mesa no PC com um endereço fixo (`godot-table/game/config.gd`). Partidas, salas, códigos, espectadores e, com o item 158, a fila ficam na memória desse servidor; contas e sessões, decks públicos, histórico, ranking, torneios e relatos ficam em arquivos no `/data` dele.
-
-**Alternativas.**
-
-- **(A) Seletor manual de servidor ("canal")**: a tela inicial lista os servidores com o estado de cada um (Servidor 1: Tranquilo, Servidor 2: Cheio, item 159), e o jogador escolhe. O código da sala leva a marca do servidor (por exemplo, a primeira letra), e entrar numa sala vai direto para o servidor certo. Simples e visível; o ruim é deixar a escolha com o jogador: amigos precisam escolher o mesmo e todo mundo tende a escolher o primeiro.
-- **(B) Distribuição automática na hora de começar**: o servidor principal diz para qual VPS ir ao começar contra o computador ou criar sala (a menos carregada, pelas métricas de cada uma); o código da sala leva o servidor; ninguém escolhe nada. Transparente para o jogador; precisa que o principal conheça a carga de todos e um jeito de a mesa trocar de conexão no meio do caminho.
-- **(C) Balanceador na frente (nginx ou HAProxy)**: distribui as conexões entre os servidores. Não serve sozinho: a partida vive na memória de um servidor, então a conexão (e a reconexão, e os espectadores) precisa ir sempre para o mesmo, e o balanceador só sabe a sala depois da primeira mensagem. Acaba virando a (B) com mais uma peça.
-- **(D) Separar por tipo de partida**: uma VPS só para partidas contra o computador e outra para salas em rede, contas, site e o resto. A mesa escolhe o servidor pelo tipo de partida, sem seletor nem balanceamento. É o passo mais barato se a parte 1 do item 158 mostrar que as partidas contra o computador são as que pesam; não cresce além de dois servidores sem virar (A) ou (B).
-
-**O que vale para qualquer alternativa.**
-
-- [ ] Contas valendo em todos: a sessão de quem entrou com o Google precisa ser aceita por qualquer servidor (o principal confirma, ou um token assinado que todos sabem conferir), e o histórico, o ranking e os torneios ficam num lugar só (o principal, ou o banco do item 66).
-- [ ] Lista de salas (`/salas`), área de admin, Grafana e alertas juntando todos os servidores.
-- [ ] A mesma versão em todos ao mesmo tempo (o `hello` já confere a versão), e o deploy de mais de uma VPS no Coolify.
-- [ ] Reiniciar ou desligar um servidor sem derrubar as partidas dos outros; o aviso de manutenção (item 159) dizendo qual servidor.
-- [ ] Custo de cada VPS a mais, comparado com subir a máquina atual (mais núcleos e memória) e com a otimização do item 158.
-
-Decidido em 03/12/2026: escolher o caminho só depois da parte 1 (medição) e da otimização do item 158; até lá, as alternativas ficam registradas. A (D) depende da resposta da parte 1 (se as partidas contra o computador são as que pesam).
-
-## 161. Processar no aparelho do jogador para aliviar o servidor
-
-Ideia de 03/12/2026, ligada ao item 158: tirar do servidor trabalho que o aparelho do jogador pode fazer. Hoje o servidor roda o Forge inteiro de cada partida (regras e IA), e o aparelho só desenha a mesa; o que já sai do aparelho: textos, traduções e imagens das cartas (Scryfall e o cache), a repetição de partidas dos relatos e o laboratório de efeitos.
-
-**Caminhos, do mais promissor ao menos.**
-
-- **(1) Partida contra o computador no PC do jogador.** A mesa no PC leva junto o servidor do jogo (o `forge-bridge` com o Forge e um Java embutido) e, contra o computador, conecta nele mesmo, no próprio PC (a mesa no PC já sabe falar com `ws://127.0.0.1:7171/ws`, o endereço de teste). A partida inteira, inclusive a IA, que é a parte cara, roda no PC; a VPS só recebe o resultado no fim. Partidas contra o computador também funcionariam sem internet.
-  - Peso: download bem maior (o Forge e um Java, centenas de MB) e 1 a 2 GB de memória no PC durante a partida; atualizar o Forge e as correções de cartas pelo atualizador que a mesa no PC já tem.
-  - Ranking e estatísticas: o resultado de uma partida que roda no PC não é confiável (dá para mexer), então ela fica fora do ranking ou conta à parte.
-  - Licença: o Forge é GPL; distribuir o Forge junto com a mesa no PC traz as obrigações da GPL (código-fonte disponível), a conferir.
-- **(2) Estado só com o que mudou**: o servidor manda as diferenças e o aparelho monta a mesa a partir delas, em vez de o servidor montar e mandar o estado inteiro a cada mudança para cada jogador e espectador. Menos CPU no servidor e menos dados pela rede; já está nas sugestões do item 158.
-- **(3) Conferir antes de mandar**: o aparelho confere o deck (formato, quantidades, legalidade) antes de enviar, para o servidor receber menos pedidos que vai recusar. O servidor continua conferindo tudo. Ganho pequeno.
-- **(4) O Forge no navegador** (Java compilado para WebAssembly, com CheerpJ, TeaVM ou o GraalVM Web Image): só como experimento. O Forge é grande, usa muitos threads e reflexão, e o celular tem pouca memória; a chance de dar certo bem é baixa.
-- **(5) Um jogador hospedando a partida em rede no próprio aparelho**: não recomendado. Quem hospeda vê as mãos e o grimório de todos e pode trapacear, e a partida cai se ele cair.
-
-O que fica no servidor de qualquer jeito: partidas entre pessoas (as cartas escondidas só ficam seguras lá), contas, salas, ranking e histórico.
-
-Decidido em 03/12/2026: **nenhum caminho por enquanto**. O (1) fica registrado (download grande, licença e ranking a resolver) e o (4) não ganha experimento. O (2) segue como sugestão do item 158, por ser trabalho do servidor.
-
-## 162. Níveis de conta: Bronze, Prata e Ouro
-
-Pedido em 03/12/2026, ligado aos itens 158 e 159: em vez de só "com conta" e "sem conta", três níveis, e quanto maior o nível, menos limitação, inclusive na fila.
-
-- **Bronze**: quem joga sem entrar com a conta.
-- **Prata**: quem entrou com a conta (Google).
-- **Ouro**: conta marcada pelo admin (por exemplo, apoiadores), com validade opcional.
-
-**Decidido em 03/12/2026:**
-
-| | Bronze | Prata | Ouro |
-| --- | --- | --- | --- |
-| Fila de espera (item 158) | espera a partir de X (10) | espera a partir do teto (12), na frente de Bronze | não espera até o teto + uma reserva só para Ouro (por exemplo, 2 vagas); acima disso, é o primeiro da fila |
-| Bots com o servidor cheio (ideia do item 158) | limitado, conforme a variação escolhida | joga contra o computador | joga contra o computador |
-| Os outros limites | iguais para todos por enquanto (prazos de inatividade, partidas ao mesmo tempo, força da IA) | | |
-
-- O jogador vê o próprio nível: selo no menu da conta e na tela de espera da fila ("Prata: você passa na frente de quem joga sem conta"). Bronze vê o convite para entrar com a conta. Os outros jogadores não veem o nível de ninguém.
-- **Só o admin faz alguém virar Ouro**, num painel novo da área de admin (aba **Contas Ouro**): busca a conta e a adiciona, com data de fim opcional (sem data, vale até tirar); fica guardado quem marcou e quando. Não há pedido, compra nem convite do lado do jogador.
-- **Por enquanto, os únicos benefícios são os da tabela** (fila e bots com o servidor cheio). Outros ficam como recomendações, abaixo, para discutir depois.
-
-**Tarefas.**
-
-- [ ] Servidor: o nível de cada conta guardado no arquivo da conta (`Accounts.java`: `nivel` e `nivelAte`, Ouro só pelo admin), lido em `Rooms.owner(msg)`; sem conta é Bronze. Ouro vencido volta a Prata sozinho.
-- [ ] `Capacity` (spec `docs/spec-desempenho-servidor.md`): três limites, X para Bronze, teto para Prata e teto + reserva para Ouro; fila ordenada por nível e depois por chegada.
-- [ ] Área de admin, aba nova **Contas Ouro**: a lista das contas Ouro com a validade e quem marcou; buscar conta (por apelido, nome ou id, e a partir das partidas recentes) para adicionar, com data de fim opcional; tirar o Ouro; a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
-- [ ] **Prévias dos selos** (Bronze, Prata, Ouro) no menu da conta e na tela de espera, nos temas escuro e claro e no celular deitado, para o usuário escolher **antes** de construir as telas.
-- [ ] Mesa do navegador: selo do nível no menu da conta (`contaMenu`) e na tela de espera; convite para entrar com a conta para quem é Bronze; aviso quando o Ouro estiver para vencer (a decidir se entra).
-- [ ] Mesa no PC: o selo no menu da conta e na tela de espera.
-- [ ] Métricas com o nível como etiqueta fechada (`bronze`, `prata`, `ouro`): fila, espera, partidas iniciadas.
-- [ ] Política de privacidade: dizer que o nível fica guardado na conta.
-- [ ] Novidades nas duas mesas, com print do selo no menu da conta e na tela de espera.
-- [ ] Testes do servidor: nível pela conta, Ouro vencido vira Prata, ordem da fila por nível, reserva de Ouro, só o admin muda o nível.
-
-**Recomendações de novos benefícios (para discutir depois, nada decidido).**
-
-Ligados à carga do servidor (os que mais combinam com o motivo dos níveis):
-
-- **Prazos de inatividade maiores** para Prata e Ouro (por exemplo, 20 ou 30 minutos na tela final em vez de 10).
-- **IA na força máxima** para Ouro quando o Monte Carlo ficar mais leve para todos (item 124, decisão B), como um estilo de computador "forte" só para Ouro.
-- **Mais de uma partida ao mesmo tempo** para Ouro (jogar e assistir, ou duas mesas), com Bronze limitado a uma por aparelho e Prata a uma por conta.
-- **Volta à partida mais longa** para Prata e Ouro quando a conexão cai (hoje 5 minutos para todos).
-- **Mais espectadores** nas salas criadas por Ouro (hoje 20 por sala).
-
-Sem custo de servidor (reconhecimento e conveniência):
-
-- **Selo visível para os outros** na mesa e nas salas, só para quem quiser mostrar (hoje decidido: ninguém vê o nível dos outros).
-- **Código de sala escolhido** e salas fixas que não expiram para Ouro (o servidor já aceita código escolhido em `host`).
-- **Novidades em primeira mão**: testar recursos novos antes de todos (uma "mesa de testes" para Ouro).
-- **Mais decks guardados na conta** ou mais decks públicos, se um dia houver limite.
-- **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
-- **Molduras, tapetes ou capas** de deck exclusivas.
-- **Bot com LLM** (item 163), se o custo por partida não couber para todos.
-
-Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
-
-## 163. Bot baseado em LLM
-
-Ideia alternativa e futura de 03/12/2026, ligada aos itens 158 (desempenho do servidor) e 124 (bots mais rápidos): um oponente do computador que decide com um modelo de linguagem (por exemplo, o Claude Haiku 5.5, `claude-haiku-5-5`, pelo custo e pela rapidez, ou o Sonnet 5.5 para um estilo "forte") em vez da IA do Forge. Nada decidido; é para discutir depois da medição do item 158.
-
-**Por que pode interessar.**
-
-- **Servidor**: a parte cara de uma partida contra o computador é a IA pensando (o Monte Carlo do Forge, ~0,15 núcleo por partida de Commander com 3 bots contra ~0,06 com 4 pessoas). O modelo roda fora da VPS; o servidor continua rodando as regras do Forge, mas sem simular jogadas. Troca CPU por custo de API, que cresce com o número de partidas.
-- **Para o jogador**: um oponente que joga mais parecido com gente, com estilos (agressivo, controlador, "o amigo da mesa de Commander"), que pode explicar a jogada ("ataquei você porque você é a maior ameaça") e conversar no chat da partida (item 157) e na política da mesa de Commander.
-
-**Alternativas, da mais leve à mais completa.**
-
-- **(a) Só personalidade**: a IA do Forge continua decidindo tudo, e o modelo só escreve as falas do bot no chat a partir do que aconteceu (poucas chamadas por partida, custo baixo). Não alivia o servidor; é o jeito mais barato de testar se o jogador gosta.
-- **(b) Híbrido (recomendado para começar, se entrar)**: o modelo toma só as decisões grandes (mulligan, o que lançar no turno, quem atacar e com o quê, alvos importantes, quem é a ameaça), e a IA do Forge, sem Monte Carlo, faz o resto (passar a prioridade, pagar mana, escolhas simples). Poucas chamadas por turno, e o Monte Carlo sai da conta.
-- **(c) O modelo decide tudo**: a cada decisão, o servidor manda a mesa vista pelo assento do bot e a lista de ações válidas que o Forge oferece, e o modelo escolhe uma. É o mais fiel, mas são dezenas de decisões por turno: lento e caro.
-- **(d) Modelo pequeno rodando no próprio servidor**: não recomendado. Sem GPU, a VPS de 2 núcleos ficaria mais carregada do que com o Monte Carlo.
-- **(e) Modelo rodando no PC do jogador** (mesa no PC, com o caminho (1) do item 161): sem custo de API nem de servidor, mas pesado para o PC e com as mesmas dúvidas de download do item 161.
-
-**Pontos a pesar.**
-
-- **Jogada sempre válida**: o modelo escolhe numa lista de ações que o Forge gerou, nunca escreve uma jogada livre; resposta fora da lista, demora ou API fora do ar fazem a IA do Forge decidir no lugar, sem travar a partida.
-- **Tempo**: uma chamada leva de 1 a vários segundos. A meta do item 124 (turno de bot com mediana de até 1 s) só cabe com poucas chamadas por turno, como no (b), e com as decisões do turno pedidas juntas.
-- **Custo**: medir os tokens por partida (Commander com 3 bots é o caso caro) e decidir quem paga: para todos com um teto diário, só com o servidor cheio, ou como benefício de Prata ou Ouro (item 162).
-- **Só o que o assento do bot vê**: o modelo recebe a mesma visão de um jogador naquele lugar (sem as mãos e o grimório dos outros), para não trapacear.
-- **Privacidade**: não mandar apelido, conta ou IP de quem joga para o serviço externo; se o bot conversar no chat, o texto das pessoas vai para a API, o que entra na política de privacidade e precisa de aviso.
-- **Força**: um modelo de linguagem pode jogar pior que o Forge em contas de combate e de mana; por isso o (b) deixa o cálculo com o Forge.
-
-**Como seria o primeiro passo.** Um experimento no Laboratório, fora das partidas de verdade: um bot do tipo (b) num duelo, medindo o tempo por turno, os tokens por partida e se as jogadas fazem sentido, antes de qualquer decisão.
-
-**Dúvidas anotadas.**
-
-- [ ] Qual alternativa, se alguma: (a), (b) ou (c).
-- [ ] Quem paga e com qual teto: todos, só com o servidor cheio, ou só Prata/Ouro.
-- [ ] Se o bot conversa no chat, e com que aviso de privacidade.
-- [ ] Se entra como um estilo de computador novo, ao lado dos que já existem, ou no lugar deles.
-
-## 164. Mesa no PC: métricas de quem joga por ela
-
-Pedido em 03/12/2026. Saber quantas pessoas usam a mesa no PC (`godot-table/`), como usam e se ela está indo bem, para comparar com a mesa do navegador e decidir onde investir. Hoje:
-
-- O servidor só conta as conexões que se apresentam no `hello` (`mesa.ws.client.hello`, com `client` = godot). A mesa do navegador ainda não manda o `hello`, então nada separa as duas mesas nas outras métricas (partidas, jogadores conectados).
-- A mesa no PC já manda a versão (`clientVersion`) e a do protocolo, mas elas não viram métrica; só a recusa por mesa desatualizada é contada (`mesa.requests.rejected`, motivo "desatualizada").
-- Os downloads (o zip do Windows e o .tar.gz do Linux) e as aberturas (o atualizador sempre busca `/mesa-pc/versao.json`) só aparecem nos logs do nginx.
-- A área de admin tem o funil semanal do navegador (`Funnel.java`), sem nada da mesa no PC.
-
-O que medir:
-
-- [ ] **A mesa do navegador também se apresenta** (`hello` com `client: 'web'`), para toda métrica abaixo separar navegador e PC.
-- [ ] **Agora**: jogadores conectados e partidas vivas por mesa (etiqueta `client` em `mesa.players.connected` e `mesa.sessions`: navegador, PC ou as duas, quando é crossplay).
-- [ ] **Partidas**: iniciadas e terminadas por mesa (a mesma etiqueta em `mesa.matches.started` e `mesa.matches.ended`), com duração, abandono e quantas são crossplay.
-- [ ] **Pessoas, não conexões**: quantas pessoas diferentes abriram e jogaram pela mesa no PC por dia e por semana (com conta, pela conta; sem conta, por um identificador aleatório da instalação, criado na primeira abertura, sem nada do PC), somadas no servidor como no funil, só o total. E quantas voltam (abriu numa semana e jogou na seguinte).
-- [ ] **Downloads e instalações**: cliques em Baixar na página `/baixar`, por sistema; downloads concluídos; instalações novas (primeira abertura), para ver quantos downloads viram jogador.
-- [ ] **Versões em uso**: quantas mesas estão na versão atual, uma atrás ou mais antigas (etiqueta fechada, relativa à versão publicada, e não a versão em si, para não multiplicar séries) e quanto tempo o atualizador leva para levar todo mundo à versão nova.
-- [ ] **Sistema e máquina**: Windows ou Linux, placa integrada ou dedicada e o degrau de qualidade que valeu (escolhido ou o do Automático), com etiquetas fechadas.
-- [ ] **Saúde**: FPS médio e o pior 1% de cada partida (a mesa já mede o FPS), quedas de conexão e reconexões, e a mesa fechada sem querer (a abertura seguinte encontra a sessão anterior sem fechamento normal).
-
-Onde ver:
-
-- [ ] Grafana: seção **Mesa no PC** (agora, partidas por mesa, versões, sistemas, FPS).
-- [ ] Área de admin: bloco semanal ao lado do funil, com downloads, instalações novas, pessoas que jogaram, partidas (e a parte do total) e versões.
-
-Privacidade: nada de conta, apelido, IP ou nome da placa nas métricas, só etiquetas com valores fechados, como o resto do `Metrics.java`. O identificador da instalação serve só para contar, não aparece na área de admin e entra na política de privacidade (`/privacidade`).
-
-Dúvidas anotadas:
-
-- [ ] Contar quem joga sem conta pelo identificador da instalação (mais certo, mas entra na política de privacidade) ou só pelas contas e conexões (mais simples, mas conta a mais quem reconecta).
-- [ ] Downloads pelo log do nginx (precisa levar a contagem para o Prometheus) ou só pelo clique na `/baixar` (conta a intenção, não o download).
-- [ ] FPS e máquina: mandados ao servidor no fim de cada partida, ou só nos relatos, como hoje.

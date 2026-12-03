@@ -1,10 +1,10 @@
 # Spec: Painel de avisos e estado do servidor (primeiro pacote)
 
-Data: 2026-12-03. Plano completo: item 159 do `ROADMAP.md`. Ligado ao item 158 e a `docs/spec-desempenho-servidor.md`.
+Data: 2026-12-03. Plano completo: item 159 do `ROADMAP.md`. Ligado ao item 165 e a `docs/spec-desempenho-servidor.md`.
 
 ## Objetivo
 
-Enquanto a otimização do servidor não sai (item 158), os jogadores encontram partidas lentas nos horários de pico sem saber por quê. Este primeiro pacote faz a mesa dizer isso:
+Enquanto a otimização do servidor não sai (item 165), os jogadores encontram partidas lentas nos horários de pico sem saber por quê. Este primeiro pacote faz a mesa dizer isso:
 
 1. **Faixa do estado do servidor** na tela inicial: Tranquilo, Movimentado ou Cheio, com uma frase e "Saiba mais".
 2. **Painel de avisos** (megafone no topo, com o número de não lidos): as publicações do admin, a começar pelo comunicado "Estamos melhorando o servidor".
@@ -15,7 +15,7 @@ Enquanto a otimização do servidor não sai (item 158), os jogadores encontram 
 
 Todas em 03/12/2026, com o usuário.
 
-- **Prioridade**: vem antes da fila e da otimização do item 158.
+- **Prioridade**: vem antes da fila e da otimização do item 165.
 - **Painel próprio**, separado das Novidades, aberto por um **megafone** no topo com o número de não lidos (o sino já é o botão das Novidades).
 - **Estado do servidor numa faixa fina sob o topo, só na tela inicial, sempre visível** (também quando Tranquilo), com a bolinha da cor do estado, uma frase e "Saiba mais", que abre o painel.
 - **Melhores horários**: uma barra com as 24 horas coloridas pelo movimento da última semana, a hora de agora marcada e uma frase com os horários tranquilos.
