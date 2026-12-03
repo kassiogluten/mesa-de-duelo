@@ -865,6 +865,8 @@ Pontos a pesar: a maior parte de quem joga hoje joga contra o computador, então
 
 A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela. Decidido em 03/12/2026 que, se entrar, vale só para Bronze: Prata e Ouro continuam jogando contra o computador com o servidor cheio (item 162).
 
+**Ideia alternativa e futura: um bot baseado em LLM (03/12/2026, a discutir).** Tira do servidor a parte cara da IA (o Monte Carlo) e troca CPU por custo de API; alternativas, riscos e dúvidas no item 163.
+
 **Sugestões: o que medir, o que limitar e como aliviar (03/12/2026, a escolher depois da medição).**
 
 Cada sugestão vira tarefa da parte 3, ou decisão, quando for escolhida. Os pontos marcados com "hoje" foram conferidos no código nesse dia.
@@ -1062,5 +1064,41 @@ Sem custo de servidor (reconhecimento e conveniência):
 - **Mais decks guardados na conta** ou mais decks públicos, se um dia houver limite.
 - **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
 - **Molduras, tapetes ou capas** de deck exclusivas.
+- **Bot com LLM** (item 163), se o custo por partida não couber para todos.
 
 Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
+
+## 163. Bot baseado em LLM
+
+Ideia alternativa e futura de 03/12/2026, ligada aos itens 158 (desempenho do servidor) e 124 (bots mais rápidos): um oponente do computador que decide com um modelo de linguagem (por exemplo, o Claude Haiku 5.5, `claude-haiku-5-5`, pelo custo e pela rapidez, ou o Sonnet 5.5 para um estilo "forte") em vez da IA do Forge. Nada decidido; é para discutir depois da medição do item 158.
+
+**Por que pode interessar.**
+
+- **Servidor**: a parte cara de uma partida contra o computador é a IA pensando (o Monte Carlo do Forge, ~0,15 núcleo por partida de Commander com 3 bots contra ~0,06 com 4 pessoas). O modelo roda fora da VPS; o servidor continua rodando as regras do Forge, mas sem simular jogadas. Troca CPU por custo de API, que cresce com o número de partidas.
+- **Para o jogador**: um oponente que joga mais parecido com gente, com estilos (agressivo, controlador, "o amigo da mesa de Commander"), que pode explicar a jogada ("ataquei você porque você é a maior ameaça") e conversar no chat da partida (item 157) e na política da mesa de Commander.
+
+**Alternativas, da mais leve à mais completa.**
+
+- **(a) Só personalidade**: a IA do Forge continua decidindo tudo, e o modelo só escreve as falas do bot no chat a partir do que aconteceu (poucas chamadas por partida, custo baixo). Não alivia o servidor; é o jeito mais barato de testar se o jogador gosta.
+- **(b) Híbrido (recomendado para começar, se entrar)**: o modelo toma só as decisões grandes (mulligan, o que lançar no turno, quem atacar e com o quê, alvos importantes, quem é a ameaça), e a IA do Forge, sem Monte Carlo, faz o resto (passar a prioridade, pagar mana, escolhas simples). Poucas chamadas por turno, e o Monte Carlo sai da conta.
+- **(c) O modelo decide tudo**: a cada decisão, o servidor manda a mesa vista pelo assento do bot e a lista de ações válidas que o Forge oferece, e o modelo escolhe uma. É o mais fiel, mas são dezenas de decisões por turno: lento e caro.
+- **(d) Modelo pequeno rodando no próprio servidor**: não recomendado. Sem GPU, a VPS de 2 núcleos ficaria mais carregada do que com o Monte Carlo.
+- **(e) Modelo rodando no PC do jogador** (mesa no PC, com o caminho (1) do item 161): sem custo de API nem de servidor, mas pesado para o PC e com as mesmas dúvidas de download do item 161.
+
+**Pontos a pesar.**
+
+- **Jogada sempre válida**: o modelo escolhe numa lista de ações que o Forge gerou, nunca escreve uma jogada livre; resposta fora da lista, demora ou API fora do ar fazem a IA do Forge decidir no lugar, sem travar a partida.
+- **Tempo**: uma chamada leva de 1 a vários segundos. A meta do item 124 (turno de bot com mediana de até 1 s) só cabe com poucas chamadas por turno, como no (b), e com as decisões do turno pedidas juntas.
+- **Custo**: medir os tokens por partida (Commander com 3 bots é o caso caro) e decidir quem paga: para todos com um teto diário, só com o servidor cheio, ou como benefício de Prata ou Ouro (item 162).
+- **Só o que o assento do bot vê**: o modelo recebe a mesma visão de um jogador naquele lugar (sem as mãos e o grimório dos outros), para não trapacear.
+- **Privacidade**: não mandar apelido, conta ou IP de quem joga para o serviço externo; se o bot conversar no chat, o texto das pessoas vai para a API, o que entra na política de privacidade e precisa de aviso.
+- **Força**: um modelo de linguagem pode jogar pior que o Forge em contas de combate e de mana; por isso o (b) deixa o cálculo com o Forge.
+
+**Como seria o primeiro passo.** Um experimento no Laboratório, fora das partidas de verdade: um bot do tipo (b) num duelo, medindo o tempo por turno, os tokens por partida e se as jogadas fazem sentido, antes de qualquer decisão.
+
+**Dúvidas anotadas.**
+
+- [ ] Qual alternativa, se alguma: (a), (b) ou (c).
+- [ ] Quem paga e com qual teto: todos, só com o servidor cheio, ou só Prata/Ouro.
+- [ ] Se o bot conversa no chat, e com que aviso de privacidade.
+- [ ] Se entra como um estilo de computador novo, ao lado dos que já existem, ou no lugar deles.
