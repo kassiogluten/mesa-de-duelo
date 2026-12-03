@@ -61,6 +61,11 @@ import io.netty.handler.codec.http.QueryStringDecoder;
  *                                  conexões abertas o receberiam
  *   PUT    aviso {text, at}        marca o aviso e o manda a todos (at: horário em ms desde 1970; ausente, sem horário)
  *   DELETE aviso                   retira o aviso de todas as telas
+ *   GET    publicacoes             {publicacoes, antigas}: as publicações do painel de avisos ({@link Announcements})
+ *   POST   publicacoes {kind, title, text, startsAt?, endsAt?, pinned?}  cria uma publicação
+ *   PUT    publicacoes/{id} {...}  troca a publicação
+ *   DELETE publicacoes/{id}        tira do ar (fica nas antigas)
+ *   GET    status                  {level, since, cpu, occupied, limit, reason}: o estado do servidor ({@link ServerStatus})
  *   GET    chat                    {contas: [...]}: as contas silenciadas no chat da partida e as bloqueadas ({@link ChatModeration#adminJson})
  *   PUT    chat/{conta}/bloqueio {on}  bloqueia (ou libera) o chat da conta
  *   POST   logout
@@ -87,6 +92,8 @@ final class Admin {
     /** Aviso do servidor; null nos testes que não o usam. */
     private volatile ServerNotice notice;
     private volatile java.util.function.IntSupplier connections = () -> 0;
+    /** Painel de avisos e estado do servidor; null nos testes que não o usam. */
+    private volatile NoticeBoard board;
     /** Contadores de quem começa a jogar; null nos testes que não os usam. */
     private volatile Funnel funnel;
     /** Resultados do teste de desempenho; null nos testes que não os usam. */
@@ -123,6 +130,7 @@ final class Admin {
     void funnel(Funnel f) { funnel = f; }
     void benchmarks(Benchmarks b) { benchmarks = b; }
     void chat(ChatModeration c) { chat = c; }
+    void board(NoticeBoard b) { board = b; }
     /** O aviso do servidor e quantas conexões estão abertas. */
     void notice(ServerNotice n, java.util.function.IntSupplier connections) { notice = n; this.connections = connections; }
 
@@ -146,6 +154,15 @@ final class Admin {
             }
             if (path.equals("desempenho") || path.startsWith("desempenho/")) return benchmarks(method, path.substring("desempenho".length()));
             if (path.equals("aviso")) return notice(method, body);
+            if (path.equals("publicacoes") || path.startsWith("publicacoes/")) {
+                NoticeBoard b = board;
+                return b == null ? Response.error(404, "Painel de avisos desligado.") : b.posts().handle(method, path.substring("publicacoes".length()), body);
+            }
+            if (path.equals("status")) {
+                NoticeBoard b = board;
+                if (b == null) return Response.error(404, "Painel de avisos desligado.");
+                return "GET".equals(method) ? Response.json(200, b.status().adminJson()) : Response.error(405, "Use GET.");
+            }
             if (path.equals("chat") || path.startsWith("chat/")) return chat(method, path, body);
             if ((path.equals("historico") || path.startsWith("historico/")) && "GET".equals(method)) return history(path.substring("historico".length()));
             if ((path.equals("ranking") || path.startsWith("ranking/")) && "GET".equals(method)) return ranking(path.substring("ranking".length()));

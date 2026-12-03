@@ -35,8 +35,9 @@ import java.net.InetSocketAddress;
  * por {@link #broadcast}; no modo play cada conexão recebe só o que é endereçado a ela ({@link #send(Channel, String)}).
  * Na mesma porta: GET /metrics, GET /health e, no modo play, POST /api/relatos ({@link Feedback}), POST /api/funil ({@link Funnel}),
  * POST /api/desempenho ({@link Benchmarks}), GET /api/ranking ({@link PublicRanking}),
- * os torneios ({@link Tournaments}), os dados das cartas ({@link CardDataCache}), a tela de detalhes do deck ({@link DeckApi}), a área de admin ({@link Admin}) e GET /api/aviso
- * ({@link ServerNotice}, que também chega pelo WebSocket a quem conecta enquanto o aviso vale).
+ * os torneios ({@link Tournaments}), os dados das cartas ({@link CardDataCache}), a tela de detalhes do deck ({@link DeckApi}), a área de admin ({@link Admin}), GET /api/aviso
+ * ({@link ServerNotice}, que também chega pelo WebSocket a quem conecta enquanto o aviso vale) e GET /api/avisos
+ * ({@link NoticeBoard}: o estado do servidor, as publicações e os melhores horários para a tela inicial).
  */
 final class BridgeServer {
     private final String host;
@@ -66,6 +67,7 @@ final class BridgeServer {
     private volatile PublicRanking ranking;
     /** Aviso do servidor (manutenção); null no modo watch. */
     private volatile ServerNotice notice;
+    private volatile NoticeBoard board;
 
     interface Listener {
         void onConnect(Channel ch);
@@ -90,6 +92,7 @@ final class BridgeServer {
     void deckApi(DeckApi d) { deckApi = d; }
     void ranking(PublicRanking r) { ranking = r; }
     void notice(ServerNotice n) { notice = n; n.broadcaster(this::sendAll); }
+    void board(NoticeBoard b) { board = b; }
 
     void start() throws InterruptedException {
         EventLoopGroup boss = new NioEventLoopGroup(1);
@@ -125,6 +128,8 @@ final class BridgeServer {
                     if (rk != null) ch.pipeline().addLast(rk.new Handler());
                     ServerNotice sn = notice;
                     if (sn != null) ch.pipeline().addLast(sn.new Handler());
+                    NoticeBoard nb = board;
+                    if (nb != null) ch.pipeline().addLast(nb.new Handler());
                     ch.pipeline()
                         .addLast(new HttpEndpoints())
                         .addLast(new WebSocketServerProtocolHandler("/ws", null, true, 1 << 20))

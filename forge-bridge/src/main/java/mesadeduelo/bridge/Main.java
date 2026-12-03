@@ -126,6 +126,11 @@ public final class Main {
             ServerNotice notice = new ServerNotice(System::currentTimeMillis);
             server.notice(notice);
             admin.notice(notice, server::clientCount);
+            ServerStatus status = new ServerStatus(ServerStatus::processCpu, rooms::occupied, ServerStatus::configuredLimit, System::currentTimeMillis);
+            NoticeBoard board = new NoticeBoard(Announcements.inDir(store.dir().getParent()), status, notice, history, System::currentTimeMillis);
+            server.board(board);
+            admin.board(board);
+            board.start();
             server.start();
             Log.bridge().info("Relatos em %s (%d guardados)", store.dir(), store.files());
             Log.bridge().info("Histórico de partidas em %s", history.dir());

@@ -118,7 +118,7 @@ Primeiro pacote: a mesma faixa do estado na tela inicial (`godot-table/menu/`), 
 
 Cada fase é um commit (ou mais), com os testes verdes.
 
-1. **Servidor**: `Announcements`, `ServerStatus`, `PlayHours`, `GET /api/avisos` e as rotas da área de admin. Nada visível ainda.
+1. **Servidor**: `Announcements`, `ServerStatus`, `PlayHours`, `GET /api/avisos` e as rotas da área de admin. Nada visível ainda. **Feita em 03/12/2026**: `NoticeBoard` serve a rota e faz as leituras periódicas; as vagas ocupadas saem de `Rooms.occupied()` (gauge `mesa.capacity.occupied`), já com a regra da fila; `Admin.respond` manda `Cache-Control: no-store`, então o cache de 30 s da fase 2 precisa de `proxy_ignore_headers Cache-Control` no nginx.
 2. **Mesa do navegador e área de admin**: faixa, sino, painel, os blocos de Avisos e Novidades na tela inicial e a aba Avisos; o nginx com o cache de 30 s. Novidade no `novidade.md` com prints da faixa (nos três níveis), do sino e do painel.
 3. **Mesa no PC**: faixa, botão e a página `/avisos`. Novidade no `novidade-pc.md` com prints.
 4. **Publicar o comunicado** pela área de admin, depois do deploy.

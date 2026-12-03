@@ -92,10 +92,19 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 () -> byCode.values().stream().filter(s -> s.isRoom() && format.equals(s.config.format()) && !s.started()).count(),
                 "format", format, "mode", Metrics.mode(true), "state", "aguardando");
         }
+        Metrics.gauge("mesa.capacity.occupied", "Vagas ocupadas: partidas em jogo e salas aguardando jogadores (fora a tela final)", this, Rooms::occupied);
         Metrics.gauge("mesa.players.connected", "Jogadores humanos conectados a uma partida ou sala",
             () -> byCode.values().stream().mapToLong(s -> java.util.Arrays.stream(s.seats).filter(seat -> seat.channel != null).count()).sum());
         Metrics.gauge("mesa.players.reconnecting", "Jogadores que caíram de uma partida em andamento e ainda podem voltar",
             () -> byCode.values().stream().filter(Session::started).mapToLong(s -> java.util.Arrays.stream(s.seats).filter(seat -> seat.taken && seat.channel == null).count()).sum());
+    }
+
+    /**
+     * Vagas ocupadas: partidas em jogo (com jogo do Forge e a série não concluída) e salas aguardando jogadores, que valem
+     * como vaga reservada; as partidas na tela final não contam (docs/spec-desempenho-servidor.md).
+     */
+    int occupied() {
+        return (int) byCode.values().stream().filter(s -> s.started() ? !s.matchOver() : s.isRoom()).count();
     }
 
     void replay(Replay r) { replay = r; }
