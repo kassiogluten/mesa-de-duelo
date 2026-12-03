@@ -17,7 +17,7 @@ import { readNewsFeed } from './scripts/news-feed.mjs';
 // tenta <endereço>.html entre as páginas guardadas antes de cair no index.html). Os scripts das duas últimas saem em
 // ferramentas/ e ficam fora do cache do app instalado; os das outras páginas vão em assets/ e são guardados com o app.
 const fixtures = Object.fromEntries(readdirSync('tests/fixtures').filter(f => f.endsWith('.html')).map(f => [f.replace('.html', ''), `tests/fixtures/${f}`]));
-const PAGES = ['novidades', 'privacidade', 'sobre', 'partidas', 'torneios', 'ranking', 'contador', 'rever', 'salas', 'vincular', 'baixar', 'admin'] as const;
+const PAGES = ['novidades', 'avisos', 'privacidade', 'sobre', 'partidas', 'torneios', 'ranking', 'contador', 'rever', 'salas', 'vincular', 'baixar', 'admin'] as const;
 const TOOLS = new Set<string>(['admin', ...Object.keys(fixtures)]);
 
 // /efeitos é o Laboratório de efeitos e /desempenho o Teste de desempenho (/benchmark também), abertos a todos (menu ⋯);

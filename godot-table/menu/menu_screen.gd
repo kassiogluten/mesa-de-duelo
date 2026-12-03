@@ -40,6 +40,9 @@ var _column: HomeColumn
 var _options: HomeOptions
 var _news: NewsButton
 var _showcase: HomeShowcase
+## Os avisos do servidor (a faixa ao lado de Novidades e o aviso fixado na vitrine).
+var _announcements: AnnouncementsFeed
+var _status_strip: ServerStatusStrip
 ## A conferência dos decks de Meus decks (criada só quando um deles é o escolhido).
 var _checker: DeckCheck
 ## O endereço da arte da capa à mostra e o de cada ladrilho, para encaixar a arte quando ela chega.
@@ -104,13 +107,20 @@ func _ready() -> void:
 	# na coluna, com os itens da versão mais nova (abre o mesmo painel).
 	_news = NewsButton.new()
 	add_child(_news)
+	# Ao lado, o botão Avisos e o estado do servidor (abrem a página de avisos no navegador); o aviso fixado entra na
+	# vitrine antes das novidades.
+	_announcements = AnnouncementsFeed.new()
+	add_child(_announcements)
+	_status_strip = ServerStatusStrip.new()
+	_status_strip.feed = _announcements
+	add_child(_status_strip)
 	_showcase = HomeShowcase.new()
 	add_child(_showcase)
 	_showcase.open_news.connect(func() -> void: _news.open())
-	_showcase.show_feed(_news.feed.feed)
-	_news.feed.updated.connect(func() -> void:
-		_showcase.show_feed(_news.feed.feed)
-		_place_showcase())
+	_showcase.open_post.connect(_status_strip.open)
+	_refresh_showcase()
+	_news.feed.updated.connect(_refresh_showcase)
+	_announcements.updated.connect(_refresh_showcase)
 	# Depois de cada arrumação da coluna (os botões mudam de lugar sem a coluna mudar de tamanho).
 	_column.sort_children.connect(func() -> void: _place_showcase.call_deferred())
 
@@ -143,6 +153,26 @@ func _layout() -> void:
 	var options_h: float = _options.get_combined_minimum_size().y
 	_options.position = Vector2(column_x, view.y - view.y * 0.05 - DeckTile.SIZE.y * 0.5 - options_h * 0.5 + DeckTile.LIFT * 0.5)
 	_options.size = Vector2(column_w, options_h)
+	_place_showcase()
+	_place_status()
+
+
+## A faixa dos avisos ao lado de Novidades, até a conta no canto de cima à direita.
+func _place_status() -> void:
+	if _status_strip == null or _news == null:
+		return
+	var x: float = _news.position.x + _news.size.x + 12.0
+	_status_strip.place(Vector2(x, HudStyle.MARGIN), size.x - AccountPanel.WIDTH - HudStyle.MARGIN - 24.0 - x)
+
+
+## As novidades e o aviso fixado na vitrine (cada vez que um dos dois chega do site ou do servidor).
+func _refresh_showcase() -> void:
+	# Só troca quando mudou: a vitrine volta para o primeiro item a cada show_feed.
+	var key: String = str(JSON.stringify([_news.feed.feed, _announcements.pinned()]).hash())
+	if _showcase.has_meta("key") and _showcase.get_meta("key") == key:
+		return
+	_showcase.set_meta("key", key)
+	_showcase.show_feed(_news.feed.feed, _announcements.pinned())
 	_place_showcase()
 
 

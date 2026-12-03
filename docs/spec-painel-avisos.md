@@ -126,7 +126,12 @@ Cada fase é um commit (ou mais), com os testes verdes.
    - No celular deitado, os dois botões de Avisos e Novidades ficam dentro da faixa do estado (uma linha só), e a faixa mostra só o nível.
    - Área de admin: a aba Aviso virou **Avisos**, com o aviso do servidor em cima e as publicações embaixo (`src/admin/adminPosts.ts`).
    - nginx: `location = /api/avisos` com cache de 30 s (`proxy_ignore_headers Cache-Control`) e o mesmo limite por IP do `/api/aviso`.
-3. **Mesa no PC**: faixa, botão e a página `/avisos`. Novidade no `novidade-pc.md` com prints.
+3. **Mesa no PC**: faixa, botão e a página `/avisos`. Novidade no `novidade-pc.md` com prints. **Feita em 03/12/2026**:
+   - `godot-table/net/announcements_feed.gd` pergunta `/api/avisos` a cada 2 minutos; os lidos ficam nas preferências (`avisos_lidos`).
+   - `godot-table/menu/server_status_strip.gd`: ao lado de Novidades, o botão **Avisos** (com os não lidos) e o estado do servidor; os dois abrem `/avisos?mesa=pc` no navegador e marcam os avisos como vistos. Sem lugar, a frase some e fica só o nível; sem resposta do servidor, a faixa some.
+   - A vitrine (`home_showcase.gd`) mostra o aviso fixado primeiro ("COMUNICADO · FIXADO"); clicar nele abre a página.
+   - A página `avisos.html` (`src/avisos.ts`) mostra o mesmo conteúdo do painel do navegador, de 2 em 2 minutos.
+   - Prints: `godot-table/tools/preview_announcements.gd`.
 4. **Publicar o comunicado** pela área de admin, depois do deploy.
 
 ## Testes

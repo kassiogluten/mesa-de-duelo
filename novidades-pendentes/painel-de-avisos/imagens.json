@@ -1,15 +1,60 @@
 {
   "Estado do servidor na tela inicial": [
-    { "img": "faixa-tranquilo.webp", "legenda": "Servidor tranquilo: faixa verde, boa hora para jogar." },
-    { "img": "faixa-movimentado.webp", "legenda": "Servidor movimentado: faixa amarela, as partidas podem ficar um pouco mais lentas." },
-    { "img": "faixa-cheio.webp", "legenda": "Servidor cheio: faixa vermelha, com o aviso de que estamos trabalhando nisso." }
+    {
+      "img": "faixa-tranquilo.webp",
+      "legenda": "Servidor tranquilo: faixa verde, boa hora para jogar."
+    },
+    {
+      "img": "faixa-movimentado.webp",
+      "legenda": "Servidor movimentado: faixa amarela, as partidas podem ficar um pouco mais lentas."
+    },
+    {
+      "img": "faixa-cheio.webp",
+      "legenda": "Servidor cheio: faixa vermelha, com o aviso de que estamos trabalhando nisso."
+    }
   ],
   "Painel de avisos": [
-    { "img": "megafone.webp", "legenda": "O megafone no topo, com o número de avisos que você ainda não viu." },
-    { "img": "painel-avisos.webp", "legenda": "O painel: o estado do servidor agora, a barra dos melhores horários para jogar e os avisos, com o fixado no topo." }
+    {
+      "img": "megafone.webp",
+      "legenda": "O megafone no topo, com o número de avisos que você ainda não viu."
+    },
+    {
+      "img": "painel-avisos.webp",
+      "legenda": "O painel: o estado do servidor agora, a barra dos melhores horários para jogar e os avisos, com o fixado no topo."
+    }
   ],
   "Avisos e novidades na tela inicial": [
-    { "img": "blocos-inicio.webp", "legenda": "Os blocos ao lado da última partida: o aviso mais importante e a novidade mais recente." },
-    { "img": "faixa-celular.webp", "legenda": "No celular deitado, a faixa mostra o nível do servidor e os botões de Avisos e Novidades." }
+    {
+      "img": "blocos-inicio.webp",
+      "legenda": "Os blocos ao lado da última partida: o aviso mais importante e a novidade mais recente."
+    },
+    {
+      "img": "faixa-celular.webp",
+      "legenda": "No celular deitado, a faixa mostra o nível do servidor e os botões de Avisos e Novidades."
+    }
+  ],
+  "Avisos e estado do servidor na tela inicial": [
+    {
+      "img": "pc-faixa-tranquilo.webp",
+      "legenda": "O botão Avisos, com 2 avisos ainda não vistos, e o servidor tranquilo."
+    },
+    {
+      "img": "pc-faixa-movimentado.webp",
+      "legenda": "Servidor movimentado: as partidas podem ficar um pouco mais lentas."
+    },
+    {
+      "img": "pc-faixa-cheio.webp",
+      "legenda": "Servidor cheio, com o aviso de que estamos trabalhando nisso."
+    },
+    {
+      "img": "pagina-avisos.webp",
+      "legenda": "A página de avisos que abre no navegador: o estado do servidor, os melhores horários para jogar e os comunicados."
+    }
+  ],
+  "Aviso fixado na vitrine": [
+    {
+      "img": "pc-vitrine-aviso.webp",
+      "legenda": "O comunicado fixado na vitrine da tela inicial, antes das novidades."
+    }
   ]
 }

@@ -1,10 +1,13 @@
-# A vitrine de novidades da tela inicial: os itens da versão mais nova, um de cada vez, com o print da página Novidades em
-# imagens, o título e o começo do texto; troca sozinha, para com o mouse em cima e abre o painel Novidades ao clicar.
+# A vitrine de novidades da tela inicial: o aviso fixado (se houver) e os itens da versão mais nova, um de cada vez, com o
+# print da página Novidades em imagens, o título e o começo do texto; troca sozinha, para com o mouse em cima e abre o
+# painel Novidades (ou a página de avisos, no aviso) ao clicar.
 class_name HomeShowcase
 extends PanelContainer
 
 ## Clicou na vitrine: abrir o painel Novidades.
 signal open_news
+## Clicou no aviso fixado: abrir a página de avisos.
+signal open_post
 
 ## Quanto tempo cada item fica à mostra.
 const SLIDE_S := 7.0
@@ -121,9 +124,13 @@ func _init() -> void:
 	visible = false
 
 
-## Monta os itens a partir das novidades (o formato de NewsFeed.parse) e mostra o primeiro; sem nenhum, a vitrine some.
-func show_feed(feed: Dictionary) -> void:
+## Monta os itens a partir das novidades (o formato de NewsFeed.parse), com o aviso fixado na frente (uma publicação de
+## AnnouncementsFeed, ou {}), e mostra o primeiro; sem nenhum, a vitrine some.
+func show_feed(feed: Dictionary, pinned: Dictionary = {}) -> void:
 	slides = pick_slides(feed)
+	if not pinned.is_empty():
+		slides.push_front(post_slide(pinned))
+		slides = slides.slice(0, MAX_SLIDES)
 	_rebuild_dots()
 	current = -1
 	_time = 0.0
@@ -154,6 +161,15 @@ static func pick_slides(feed: Dictionary) -> Array:
 	return []
 
 
+## O aviso fixado como item da vitrine: "COMUNICADO · FIXADO", o título e o começo do texto, sem print.
+static func post_slide(post: Dictionary) -> Dictionary:
+	var kind: String = Txt.of(AnnouncementsFeed.KINDS.get(Txt.of(post.get("kind")), "Aviso"))
+	return {
+		"version": "", "release": kind, "caption": "%s · FIXADO" % kind.to_upper(), "title": Txt.of(post.get("title")),
+		"text": Txt.of(post.get("text")).replace("\n", " ").strip_edges(), "image": "", "post": Txt.of(post.get("id")),
+	}
+
+
 ## O print que mostra o resultado: o primeiro que não é o "Antes:" de um antes e depois.
 static func main_image(images: Variant) -> String:
 	var list: Array = images if images is Array else []
@@ -181,7 +197,8 @@ func show_slide(index: int, fade: bool = true) -> void:
 		await out.finished
 		if not is_inside_tree() or slides.is_empty() or slides[current] != slide:
 			return
-	_caption.text = "NOVIDADES · %s" % Txt.of(slide["release"]).to_upper()
+	_caption.text = Txt.of(slide["caption"]) if slide.has("caption") else "NOVIDADES · %s" % Txt.of(slide["release"]).to_upper()
+	tooltip_text = "Abrir os avisos (no navegador)." if slide.has("post") else "Abrir as Novidades."
 	_title.text = Txt.of(slide["title"])
 	_text.text = Txt.of(slide["text"])
 	_frame.visible = Txt.of(slide["image"]) != ""
@@ -207,7 +224,10 @@ func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		open_news.emit()
+		if current >= 0 and current < slides.size() and (slides[current] as Dictionary).has("post"):
+			open_post.emit()
+		else:
+			open_news.emit()
 
 
 ## A altura que a vitrine ocupa (some sem espaço) e a largura da moldura do print.

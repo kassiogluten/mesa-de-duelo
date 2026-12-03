@@ -865,6 +865,36 @@ Pontos a pesar: a maior parte de quem joga hoje joga contra o computador, então
 
 A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela. Decidido em 03/12/2026 que, se entrar, vale só para Bronze: Prata e Ouro continuam jogando contra o computador com o servidor cheio (item 162).
 
+**Ideia: no máximo um bot por partida, pelo nível e pela carga (03/12/2026, a discutir).**
+
+Refina a variação (c) acima: em vez de desligar o computador, as partidas novas contra o computador (e o "Completar com o computador" das salas) passam a ter **no máximo 1 bot** quando a carga pede, e o nível de conta (item 162) decide a partir de que estado do servidor (item 159). Proposta para discutir:
+
+| Estado do servidor | Bronze (sem conta) | Prata | Ouro |
+| --- | --- | --- | --- |
+| **Tranquilo** | sem limite (até 3) | sem limite | sem limite |
+| **Movimentado** | 1 bot | sem limite | sem limite |
+| **Cheio** | 1 bot | 1 bot | sem limite |
+
+- **Por que ajuda**: o custo cresce com os bots na mesa. Pela medição em produção, o duelo contra 1 bot custa ~0,06 núcleo e o Commander com 3 bots ~0,15; o custo de cada bot a mais sai da medição por partida (parte 1), com 1, 2 e 3 bots.
+- **Só nas partidas novas**: quem já começou com 3 bots continua com eles; o limite é lido ao começar a partida, como o estado do servidor naquele momento.
+- **O Commander com 1 bot vira Commander a dois.** Os outros lugares podem ser completados por pessoas (sala com convite ou pública), o que também leva gente para as partidas em rede, que pesam menos.
+- **O jogador sabe na hora da escolha**: os lugares 2 e 3 do computador ficam indisponíveis, com a explicação ("Servidor movimentado: no máximo 1 computador por partida") e, para quem está sem conta, o atalho para entrar com a conta e jogar com mais; mais o atalho para as salas públicas.
+- **Mesa com mais de uma pessoa** (sala completada com o computador): vale o maior nível entre elas, como no peso dos bots.
+- **Vaivém**: como no peso dos bots, o limite volta só depois de alguns minutos calmos, não no primeiro alívio da CPU.
+
+Tarefas (se entrar):
+
+- [ ] Servidor: limite de bots no `start` e no `fill-computers` pelo estado do servidor e pelo maior nível da mesa; recusa com motivo próprio (`mesa.requests.rejected`, motivo "limite-bots") e métrica de partidas que saíram com o limite.
+- [ ] Mesa do navegador e mesa no PC: os lugares do computador indisponíveis com a explicação e os atalhos; novidade nas duas mesas, com print.
+- [ ] Teste do servidor: limite por estado e por nível, partida já começada sem mudança, maior nível da mesa.
+
+Dúvidas anotadas:
+
+- [ ] A tabela: Bronze limitado já no Movimentado ou só no Cheio; Prata com 1 ou 2 bots no Cheio.
+- [ ] Junto com o peso dos bots (1 bot Leve no Cheio é o caso mais barato) ou no lugar dele.
+- [ ] Junto com as variações (a) a (e) acima ou no lugar delas (por exemplo, para Bronze no Cheio, 1 bot em vez de nenhuma partida contra o computador).
+- [ ] Se vale também nas salas de teste do Laboratório.
+
 **Ideia alternativa e futura: um bot baseado em LLM (03/12/2026, a discutir).** Tira do servidor a parte cara da IA (o Monte Carlo) e troca CPU por custo de API; alternativas, riscos e dúvidas no item 163.
 
 **Sugestões: o que medir, o que limitar e como aliviar (03/12/2026, a escolher depois da medição).**
@@ -925,8 +955,8 @@ Pedido em 03/12/2026, ligado ao item 158: com a fila de espera, as vagas paradas
 - [x] Melhores horários para jogar (parte 3), calculados pelo próprio servidor a partir das partidas da última semana.
 - [x] Blocos de Avisos e de Novidades na tela inicial, como atalhos (pedido em 03/12/2026): compactos, à direita do "Sua última partida"; no celular deitado, dois botões pequenos.
 - [x] O aviso do servidor de hoje continua como está (a faixa) e passa a aparecer também no painel.
-- [ ] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote.
-- [ ] Novidades nas duas mesas, com prints do selo e do painel.
+- [x] Mesa no PC: o selo e um link para o painel na página, se o painel próprio da mesa no PC não couber no primeiro pacote. Feito em 03/12/2026 (fase 3): botão Avisos e estado do servidor ao lado de Novidades, abrindo a página `/avisos`, e o aviso fixado na vitrine.
+- [x] Novidades nas duas mesas, com prints do selo e do painel.
 
 Hoje há duas peças, e nenhuma faz esse papel:
 
@@ -1102,3 +1132,36 @@ Ideia alternativa e futura de 03/12/2026, ligada aos itens 158 (desempenho do se
 - [ ] Quem paga e com qual teto: todos, só com o servidor cheio, ou só Prata/Ouro.
 - [ ] Se o bot conversa no chat, e com que aviso de privacidade.
 - [ ] Se entra como um estilo de computador novo, ao lado dos que já existem, ou no lugar deles.
+
+## 164. Mesa no PC: métricas de quem joga por ela
+
+Pedido em 03/12/2026. Saber quantas pessoas usam a mesa no PC (`godot-table/`), como usam e se ela está indo bem, para comparar com a mesa do navegador e decidir onde investir. Hoje:
+
+- O servidor só conta as conexões que se apresentam no `hello` (`mesa.ws.client.hello`, com `client` = godot). A mesa do navegador ainda não manda o `hello`, então nada separa as duas mesas nas outras métricas (partidas, jogadores conectados).
+- A mesa no PC já manda a versão (`clientVersion`) e a do protocolo, mas elas não viram métrica; só a recusa por mesa desatualizada é contada (`mesa.requests.rejected`, motivo "desatualizada").
+- Os downloads (o zip do Windows e o .tar.gz do Linux) e as aberturas (o atualizador sempre busca `/mesa-pc/versao.json`) só aparecem nos logs do nginx.
+- A área de admin tem o funil semanal do navegador (`Funnel.java`), sem nada da mesa no PC.
+
+O que medir:
+
+- [ ] **A mesa do navegador também se apresenta** (`hello` com `client: 'web'`), para toda métrica abaixo separar navegador e PC.
+- [ ] **Agora**: jogadores conectados e partidas vivas por mesa (etiqueta `client` em `mesa.players.connected` e `mesa.sessions`: navegador, PC ou as duas, quando é crossplay).
+- [ ] **Partidas**: iniciadas e terminadas por mesa (a mesma etiqueta em `mesa.matches.started` e `mesa.matches.ended`), com duração, abandono e quantas são crossplay.
+- [ ] **Pessoas, não conexões**: quantas pessoas diferentes abriram e jogaram pela mesa no PC por dia e por semana (com conta, pela conta; sem conta, por um identificador aleatório da instalação, criado na primeira abertura, sem nada do PC), somadas no servidor como no funil, só o total. E quantas voltam (abriu numa semana e jogou na seguinte).
+- [ ] **Downloads e instalações**: cliques em Baixar na página `/baixar`, por sistema; downloads concluídos; instalações novas (primeira abertura), para ver quantos downloads viram jogador.
+- [ ] **Versões em uso**: quantas mesas estão na versão atual, uma atrás ou mais antigas (etiqueta fechada, relativa à versão publicada, e não a versão em si, para não multiplicar séries) e quanto tempo o atualizador leva para levar todo mundo à versão nova.
+- [ ] **Sistema e máquina**: Windows ou Linux, placa integrada ou dedicada e o degrau de qualidade que valeu (escolhido ou o do Automático), com etiquetas fechadas.
+- [ ] **Saúde**: FPS médio e o pior 1% de cada partida (a mesa já mede o FPS), quedas de conexão e reconexões, e a mesa fechada sem querer (a abertura seguinte encontra a sessão anterior sem fechamento normal).
+
+Onde ver:
+
+- [ ] Grafana: seção **Mesa no PC** (agora, partidas por mesa, versões, sistemas, FPS).
+- [ ] Área de admin: bloco semanal ao lado do funil, com downloads, instalações novas, pessoas que jogaram, partidas (e a parte do total) e versões.
+
+Privacidade: nada de conta, apelido, IP ou nome da placa nas métricas, só etiquetas com valores fechados, como o resto do `Metrics.java`. O identificador da instalação serve só para contar, não aparece na área de admin e entra na política de privacidade (`/privacidade`).
+
+Dúvidas anotadas:
+
+- [ ] Contar quem joga sem conta pelo identificador da instalação (mais certo, mas entra na política de privacidade) ou só pelas contas e conexões (mais simples, mas conta a mais quem reconecta).
+- [ ] Downloads pelo log do nginx (precisa levar a contagem para o Prometheus) ou só pelo clique na `/baixar` (conta a intenção, não o download).
+- [ ] FPS e máquina: mandados ao servidor no fim de cada partida, ou só nos relatos, como hoje.

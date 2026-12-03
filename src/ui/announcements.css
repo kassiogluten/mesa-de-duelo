@@ -123,3 +123,7 @@
   .atalho-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   :is(.atalho-badge, .atalho-dot)[hidden] { display: none; }
 }
+
+/* Página /avisos (a mesa no PC abre esta): o mesmo conteúdo do painel, numa coluna. */
+.avisos-pagina .avisos-content { max-width: 640px; font-size: 15px; line-height: 1.5; }
+.avisos-pagina .avisos-content > section:first-child { padding-top: 0; }
