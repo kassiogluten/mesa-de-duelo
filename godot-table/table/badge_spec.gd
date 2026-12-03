@@ -90,7 +90,7 @@ static func for_pile(cards: Array, ctx: Dictionary) -> Dictionary:
 		var damage: int = 0
 		for c: Variant in cards:
 			damage += FieldLayout.attack_damage(c)
-		spec["bottom_mid"] = [{"icon": "sword", "text": str(damage), "bg": RED.darkened(0.18), "fg": Color.WHITE, "border": RED.lightened(0.45),
+		spec["bottom_mid"] = [{"icon": "sword", "text": CompactNumber.compact(damage), "bg": RED.darkened(0.18), "fg": Color.WHITE, "border": RED.lightened(0.45),
 			"name": "%d atacam juntas: %d de dano se não houver bloqueio" % [cards.size(), damage]}]
 	return spec
 
@@ -162,7 +162,7 @@ static func for_card(card: Dictionary, ctx: Dictionary, copies: int = 1) -> Dict
 		if keyword != "":
 			counter_keywords.append(keyword)
 		var color: Color = UP.lightened(0.35) if key == "P1P1" else (DOWN.lightened(0.3) if key == "M1M1" else GOLD_LIGHT)
-		chips.append({"icon": CardLabels.counter_icon(key), "text": str(n), "bg": DARK, "fg": color, "name": CardLabels.counter_name(key)})
+		chips.append({"icon": CardLabels.counter_icon(key), "text": CompactNumber.compact(n), "bg": DARK, "fg": color, "name": CardLabels.counter_name(key)})
 	# Palavras-chave (a que vem de um marcador já aparece nele).
 	if not face_down:
 		for k: String in CardLabels.field_keywords(card):
@@ -186,13 +186,13 @@ static func for_card(card: Dictionary, ctx: Dictionary, copies: int = 1) -> Dict
 	# Canto de cima à direita: o valor que a carta conta, cópias no monte, anexos e cartas exiladas por ela.
 	top_right.append_array(count_chips(card, ctx, true))
 	if copies > 1:
-		top_right.append({"text": "×%d" % copies, "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
+		top_right.append({"text": "×" + CompactNumber.compact(copies), "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
 	var attached: int = int((ctx.get("attached", {}) as Dictionary).get(id, 0))
 	if attached > 1:
-		top_right.append({"icon": "clip", "text": str(attached), "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
+		top_right.append({"icon": "clip", "text": CompactNumber.compact(attached), "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
 	var exiled: int = int((ctx.get("exiled", {}) as Dictionary).get(id, 0))
 	if exiled > 0:
-		top_right.append({"icon": "exile", "text": str(exiled), "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
+		top_right.append({"icon": "exile", "text": CompactNumber.compact(exiled), "bg": DARK, "fg": INK, "border": Color(GOLD, 0.6)})
 	# Mira: alvo de algo na pilha (azul se quem mira é você, laranja se é outro).
 	var targets: Dictionary = ctx.get("targets", {})
 	if targets.has(id):

@@ -228,7 +228,7 @@ static func _lifelink(stage: CombatStage, blow: Dictionary, from: Vector3, amoun
 		Fx.burst(alive, to, CombatPieces.LIFELINK, 22, 1.0, 0.6, 0.07)
 		if gain > 0:
 			MomentPieces.spiral(alive, to - Vector3(0, 0.3, 0), Color(0.5, 1.0, 0.6), 10, 0.9, 0.8 / alive.speed)
-			DamageNumber.pop(alive, to, "+%d" % gain, DamageNumber.LIFE, gain, true)
+			DamageNumber.pop(alive, to, "+" + CompactNumber.compact(gain), DamageNumber.LIFE, gain, true)
 			if alive.sounds:
 				alive.sounds.play("heal", to)
 			var alive_stage: CombatStage = stage_ref.get_ref() as CombatStage

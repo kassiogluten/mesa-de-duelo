@@ -2,6 +2,12 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.267.1] - 2026-12-03
+
+### Corrigido
+
+- **Números grandes abreviados na mesa.** Poder e resistência, lealdade, marcadores, vida, mana na reserva, dano de comandante e os números que sobem dos golpes agora aparecem abreviados quando passam de mil (1,5k, 196k, 1,9M), em vez de esticar o selo para fora da carta. O número inteiro aparece ao passar o mouse e no inspetor. Acima de 999 milhões, a mesa mostra "999M+", e o jogo continua contando o valor de verdade.
+
 ## [0.261.0] - 2026-11-29
 
 ### Corrigido

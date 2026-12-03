@@ -1,4 +1,5 @@
 import type { FForecast } from '../forge/client';
+import { compactNumber } from './compactNumber';
 import { esc } from './cardtext';
 
 /** Vida que já conta como baixa, e quanto falta do limite de veneno (10) e de dano de comandante (21) para avisar. */
@@ -41,9 +42,9 @@ export function forecastBadgeHTML(f: FForecast, compact = false) {
   const reason = forecastReason(f);
   const worst = commanderHits(f).sort((a, b) => b.after - a.after)[0];
   const show = (part: 'life' | 'poison' | 'commander') => !compact || part === reason;
-  const html = [lifeLoss(f) && show('life') ? `<span class="lf-life"><span class="lf-arrow">→</span><b>${f.lifeAfter}</b></span>` : '',
-    poisonGain(f) && show('poison') ? `<small class="lf-poison">Veneno ${f.poisonAfter}/${POISON_LIMIT}</small>` : '',
-    worst && show('commander') ? `<small class="lf-commander">Comandante ${worst.after}/${COMMANDER_LIMIT}</small>` : ''].join('');
+  const html = [lifeLoss(f) && show('life') ? `<span class="lf-life"><span class="lf-arrow">→</span><b>${compactNumber(f.lifeAfter)}</b></span>` : '',
+    poisonGain(f) && show('poison') ? `<small class="lf-poison">Veneno ${compactNumber(f.poisonAfter ?? 0)}/${POISON_LIMIT}</small>` : '',
+    worst && show('commander') ? `<small class="lf-commander">Comandante ${compactNumber(worst.after)}/${COMMANDER_LIMIT}</small>` : ''].join('');
   return `<div class="life-forecast${level ? ` ${level}` : ''}" aria-hidden="true">${html}${level === 'lethal' ? '<em>Letal!</em>' : ''}</div>`;
 }
 

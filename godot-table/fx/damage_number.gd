@@ -26,8 +26,8 @@ static func color_for(event: Dictionary, card_color: Color) -> Color:
 ## O texto do número ("-3", "3 veneno", "+4").
 static func text_for(event: Dictionary, amount: int) -> String:
 	if bool(event.get("infect", false)):
-		return "%d veneno" % amount
-	return "-%d" % amount
+		return "%s veneno" % CompactNumber.compact(amount)
+	return "-" + CompactNumber.compact(amount)
 
 
 ## Mostra `text` sobre `target` (uma carta, ou o retrato com `player`); `amount` dá o tamanho e o peso.

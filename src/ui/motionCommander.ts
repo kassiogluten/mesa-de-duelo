@@ -1,6 +1,7 @@
 // O golpe de comandante num jogador: a coroa dourada que se estampa no retrato (e se parte no golpe que chega a 21) e a coroa pequena que voa até o contador "Dano X/21", que rola do número de antes para o de agora.
 import type { PresentationEvent } from './presentationTimeline';
 import { center, reduced, type MotionKit, type Point } from './motionKit';
+import { compactNumber } from './compactNumber';
 import { COMMANDER_CRITICAL, COMMANDER_LIMIT, COMMANDER_NEAR, commanderCounterChange, countsOf } from './commanderCounter';
 
 /** A cor da aura, do rastro e das faíscas do comandante que golpeia. */
@@ -19,7 +20,7 @@ export function createCommanderMotion(kit: MotionKit) {
   /** Escreve um valor no contador, com o alerta de perto de 21. */
   function show(counter: HTMLElement, value: number) {
     const b = counter.querySelector('b');
-    if (b) b.textContent = `${value}/${COMMANDER_LIMIT}`;
+    if (b) b.textContent = `${compactNumber(value)}/${COMMANDER_LIMIT}`;
     // O jogador já eliminado (o golpe que chega a 21 também) fica sem o alerta: a mesa desenhou o contador com `out`.
     const calm = counter.classList.contains('out');
     counter.classList.toggle('danger', !calm && value >= COMMANDER_NEAR);
@@ -93,7 +94,7 @@ export function createCommanderMotion(kit: MotionKit) {
     const at = center(counter);
     if (change && at) {
       const plus = effect(`commander-plus${lethal ? ' lethal' : ''}`, { ...at, cy: at.cy + at.h / 2, w: 40, h: 20 });
-      plus.textContent = `+${change.hit}`;
+      plus.textContent = `+${compactNumber(change.hit)}`;
       animate(plus, [{ opacity: 0, translate: '0 -6px', scale: '.6' }, { opacity: 1, translate: '0 2px', scale: '1.15', offset: .2 }, { opacity: 1, translate: '0 6px', scale: '1', offset: .7 }, { opacity: 0, translate: '0 12px' }], 1000, 'ease-out');
       later(() => remove(plus), 1020);
     }

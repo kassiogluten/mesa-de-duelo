@@ -197,8 +197,8 @@ func _relayout() -> void:
 	if _icon == null:
 		return
 	var shown: int = shown_count()
-	_count.text = "×%d" % shown if shown > 1 else ""
-	var reserve: String = "×%d" % count if count > 1 else ""
+	_count.text = "×" + CompactNumber.compact(shown) if shown > 1 else ""
+	var reserve: String = "×" + CompactNumber.compact(count) if count > 1 else ""
 	var font: Font = _count.get_theme_font("font")
 	var font_size: int = _count.get_theme_font_size("font_size")
 	var reserve_w: float = font.get_string_size(reserve, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if reserve != "" and font else 0.0

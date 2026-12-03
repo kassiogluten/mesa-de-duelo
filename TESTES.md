@@ -60,7 +60,7 @@ O hook de pre-commit (`.githooks/pre-commit`, ligado pelo `npm install`) roda `n
 
 ## Falhas conhecidas
 
-Sete, desde 2026-11-13, 2026-11-16, 2026-11-18 e 2026-11-19 (a do servidor com as cartas de Star Trek passou inteira em 16/11/2026); fora elas, a suíte da mesa, a do servidor, os testes de navegador e as partidas (`test:e2e`) passam inteiros, e qualquer outra falha é nova e precisa ser investigada.
+Nove, desde 2026-11-13, 2026-11-16, 2026-11-18, 2026-11-19, 2026-11-24 e 2026-11-26 (a do servidor com as cartas de Star Trek passou inteira em 16/11/2026); fora elas, a suíte da mesa, a do servidor, os testes de navegador e as partidas (`test:e2e`) passam inteiros, e qualquer outra falha é nova e precisa ser investigada.
 
 - `test-lab-scenarios` no `npm run test:e2e` (2026-11-13): o cenário "Shared Fate: a carta exilada do grimório do oponente" (para investigar, da 0.166.0) falha em "exílio do Jogador 2", 49/50, todas as vezes pelo executor, também no código de antes da mudança daquele dia (conferido com `git stash push -u -m`). Rodando o script sozinho contra um servidor já de pé (`node forge-bridge/scripts/test-lab-scenarios.mjs ws://127.0.0.1:7171/ws`) passavam os 50; em 15/11/2026 falhou também sozinho (50/51), no mesmo cenário e no código do servidor de antes da mudança daquele dia (conferido com `git stash push -- forge-bridge/src/main`). O executor só mostra as últimas 40 linhas, e a linha `FAIL` fica antes delas.
 - `gpu-layer.browser.mjs` no `npm run test:browser` (2026-11-18): "the living table drew 5 frames in 1 s (about 30 expected)", a mesa viva desenha poucos quadros no navegador sem tela desta máquina (Linux); falhou também no código de antes da mudança daquele dia (o limpa campo), conferido com o stash.

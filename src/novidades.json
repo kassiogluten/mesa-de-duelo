@@ -1,4 +1,10 @@
 {
+  "0.267.1": {
+    "Números grandes abreviados na mesa": [
+      { "img": "0.267.1/selo-pr.webp", "legenda": "O Okaun com 196.608 de poder e resistência: o selo mostra 196k/196k e cabe na carta." },
+      { "img": "0.267.1/vida.webp", "legenda": "Vida de 1.900.000 como 1,9M e 12.345 manas vermelhas na reserva como ×12k." }
+    ]
+  },
   "0.267.0": {
     "Pilha com movimento e som": [
       { "img": "0.267.0/pouso-na-pilha.webp", "legenda": "O gatilho acabou de pousar sobre três mágicas: a onda dourada e as faíscas saem da borda do topo." }

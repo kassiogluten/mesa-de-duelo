@@ -62,6 +62,8 @@
 .forge .attack-group > .stack-n { top: calc(50% + var(--atk-dy, 0px) - var(--atk-half) - 14px); right: auto; left: -10px; }
 .forge .attack-group > .stack-atk { bottom: auto; top: calc(50% + var(--atk-dy, 0px) + var(--atk-half) - 12px); }
 .forge .pt { font-size: max(14px, calc(var(--cw) * .15)); }
+/* P/R comprido ("196k/196k"): letra menor, para não cobrir os marcadores do outro canto. */
+.forge .pt.wide { font-size: max(11px, calc(var(--cw) * .1)); padding: 1px 4px; }
 .forge .ctr.kw { min-width: 21px; min-height: 21px; justify-content: center; }
 .forge .ctr.kw svg { width: 15px; height: 15px; }
 /* Voar: o lugar inteiro (carta, selos e P/T) flutua, subindo e descendo devagar; a sombra faz o movimento contrário e fica

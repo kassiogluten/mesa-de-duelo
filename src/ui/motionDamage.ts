@@ -2,6 +2,7 @@
 import type { PresentationEvent } from './presentationTimeline';
 import { damageLook, heldLook, type DamageLook } from './damageEffects';
 import { center, reduced, type MotionKit } from './motionKit';
+import { compactNumber } from './compactNumber';
 import { effectsTier } from './gpu/gpuSupport';
 import type { createSurviveMotion } from './motionSurvive';
 import { COMMANDER_GOLD, type createCommanderMotion } from './motionCommander';
@@ -211,7 +212,7 @@ export function createDamageMotion(kit: MotionKit, survive: ReturnType<typeof cr
     if (!avatar || !at || !event.delta || event.delta <= 0) return;
     avatar.classList.add('heal-flash');
     later(() => avatar.classList.remove('heal-flash'), 850);
-    floatNumber(at, `+${event.delta}`, 'heal');
+    floatNumber(at, `+${compactNumber(event.delta)}`, 'heal');
     if (!reduced()) gpu.play('heal', { at });
   }
   /** Limpa campo de dano: o dano chega a este alvo quando a onda passa por ele, sem o projétil. */

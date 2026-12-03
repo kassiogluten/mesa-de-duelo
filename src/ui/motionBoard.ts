@@ -1,11 +1,12 @@
 // Animações entre permanentes: ataque, bloqueio, anexar, controle, marcadores, mana, transformar e as estrelinhas do enjoo de invocação.
 import type { PresentationEvent } from './presentationTimeline';
 import { center, LANDING, reduced, SETTLE, sideOf, type MotionKit, type Point, type Snap } from './motionKit';
+import { compactNumber } from './compactNumber';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /** O que sobe de uma permanente que ganhou marcadores: o capítulo da saga, +N/+N, −N/−N, ou nada para os outros. */
 export function counterText(kind: string, n: number, lore: number) {
-  return lore ? `Capítulo ${ROMAN[lore] ?? lore}` : /^P\d+P\d+$/.test(kind) ? `+${n}/+${n}` : /^M\d+M\d+$/.test(kind) ? `−${n}/−${n}` : '';
+  return lore ? `Capítulo ${ROMAN[lore] ?? lore}` : /^P\d+P\d+$/.test(kind) ? `+${compactNumber(n)}/+${compactNumber(n)}` : /^M\d+M\d+$/.test(kind) ? `−${compactNumber(n)}/−${compactNumber(n)}` : '';
 }
 
 /** Quanto dura a virada da carta na camada GPU, e quantas viram lá na mesma jogada. */

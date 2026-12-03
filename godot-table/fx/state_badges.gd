@@ -123,12 +123,12 @@ static func tick(list: Array, from: int, to: int, step: float = 0.075) -> void:
 	if from == 0 and to > 0:
 		from = 1
 	if from == to:
-		label.text = str(to)
+		label.text = CompactNumber.compact(to)
 		pop(list, 1.0, 1.15, step * 2.0)
 		return
 	var steps: int = absi(to - from)
 	var jump: int = maxi(1, int(ceil(steps / 8.0)))
-	label.text = str(from)
+	label.text = CompactNumber.compact(from)
 	var tween := label.create_tween()
 	var value: int = from
 	while value != to:
@@ -136,7 +136,7 @@ static func tick(list: Array, from: int, to: int, step: float = 0.075) -> void:
 		var shown: int = value
 		tween.tween_interval(step)
 		tween.tween_callback(func() -> void:
-			label.text = str(shown)
+			label.text = CompactNumber.compact(shown)
 			pop(list, 1.0, 1.12, step * 1.6))
 
 
@@ -153,7 +153,7 @@ static func flip(list: Array, from: int, to: int, color: Color, step: float = 0.
 		var sy: float = maxf(s, 0.02)
 		label.scale = Vector3(1.0, sy, 1.0)
 		label.offset = Vector2(base_offset.x, base_offset.y / sy)
-	label.text = str(from)
+	label.text = CompactNumber.compact(from)
 	var tween := label.create_tween()
 	var value: int = from
 	while value != to:
@@ -161,7 +161,7 @@ static func flip(list: Array, from: int, to: int, color: Color, step: float = 0.
 		var shown: int = value
 		tween.tween_method(fold, 1.0, 0.0, step * 0.45).set_ease(Tween.EASE_IN)
 		tween.tween_callback(func() -> void:
-			label.text = str(shown)
+			label.text = CompactNumber.compact(shown)
 			label.modulate = color.lerp(Color.WHITE, 0.25))
 		tween.tween_method(fold, 0.0, 1.0, step * 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate", base_color, 0.3)
@@ -220,7 +220,7 @@ static func arrive(list: Array, color: Color) -> void:
 
 
 static func _signed(n: int) -> String:
-	return "+%d" % n if n >= 0 else "−%d" % absi(n)
+	return CompactNumber.signed(n)
 
 
 static func _label_of(list: Array) -> Label3D:

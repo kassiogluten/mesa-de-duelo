@@ -1,5 +1,6 @@
 // Desenho da carta na mesa (imagem, arte e texto ou Arena) e a cor da moldura pelo custo.
 import { esc, manaHTML, richText } from './cardtext';
+import { compactNumber } from './compactNumber';
 
 export interface FaceInfo {
   name: string;
@@ -49,7 +50,7 @@ export function faceHTML(f: FaceInfo) {
       <div class="fb-art"></div>
       <div class="fb-type">${esc(f.typeLine)}</div>
       <div class="fb-text">${f.text ? richText(f.text).replace(/\n/g, '<br>') : ''}</div>
-      ${f.creature ? `<div class="fb-pt">${f.power ?? 0}/${f.toughness ?? 0}</div>` : f.loyalty !== undefined ? `<div class="fb-pt fb-loyalty">${f.loyalty}</div>` : ''}
+      ${f.creature ? `<div class="fb-pt">${compactNumber(f.power ?? 0)}/${compactNumber(f.toughness ?? 0)}</div>` : f.loyalty !== undefined ? `<div class="fb-pt fb-loyalty">${compactNumber(f.loyalty)}</div>` : ''}
     </div>
     ${f.image ? `<img src="${f.image}" alt="${esc(f.name)}" draggable="false" loading="lazy" onerror="this.remove()">` : ''}
   </div>`;
@@ -63,8 +64,8 @@ export function faceHTML(f: FaceInfo) {
  */
 function artFaceHTML(f: FaceInfo) {
   const basic = /\b(basic|básico)\b/i.test(f.typeLine) && /\b(land|terreno)\b/i.test(f.typeLine);
-  const stat = f.loyalty !== undefined ? `<div class="af-stat af-loyalty">${f.loyalty}</div>`
-    : f.creature ? `<div class="af-stat">${f.power ?? 0}/${f.toughness ?? 0}</div>` : '';
+  const stat = f.loyalty !== undefined ? `<div class="af-stat af-loyalty">${compactNumber(f.loyalty)}</div>`
+    : f.creature ? `<div class="af-stat">${compactNumber(f.power ?? 0)}/${compactNumber(f.toughness ?? 0)}</div>` : '';
   return `<div class="face art-face col-${f.color}${basic ? ' basic' : ''}"${fullAttr(f)}>
     <div class="af-head"><span class="af-name">${esc(f.name)}</span><span class="af-cost">${manaHTML(f.manaCost)}</span></div>
     <div class="af-art">${f.back ? BACK_LAYER : ''}${f.art ? `<img src="${f.art}" alt="" draggable="false" loading="lazy" onerror="this.remove()">` : ''}</div>

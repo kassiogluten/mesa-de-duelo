@@ -113,7 +113,7 @@ static func seals(card: Dictionary, owner: Variant = null, on_field: bool = fals
 			continue
 		var n: int = shown(count)
 		var least: int = minimum(count)
-		out.append({"text": str(n) + ("/%d" % least if least >= 0 else ""), "met": least >= 0 and n >= least,
+		out.append({"text": CompactNumber.compact(n) + ("/%d" % least if least >= 0 else ""), "met": least >= 0 and n >= least,
 			"devotion": Txt.of(count.get("of")) == "devotion", "colors": count.get("colors", []) if count.get("colors") is Array else [],
 			"label": count_label(count, owner)})
 	return out

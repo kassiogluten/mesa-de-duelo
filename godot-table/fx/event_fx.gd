@@ -86,7 +86,7 @@ static func life(d: FxDirector, event: Dictionary) -> void:
 	if delta > 0:
 		Fx.burst(d, pos, Color(0.45, 1.0, 0.55), 30, 1.2, 0.8, 0.07)
 		MomentPieces.spiral(d, pos - Vector3(0, 0.3, 0), Color(0.5, 1.0, 0.6), 10, 0.9, 0.8 / d.speed)
-		DamageNumber.pop(d, pos, "+%d" % delta, DamageNumber.LIFE, delta, true)
+		DamageNumber.pop(d, pos, "+" + CompactNumber.compact(delta), DamageNumber.LIFE, delta, true)
 	if d.hud:
 		d.hud.pulse_life(actor, delta)
 

@@ -1,4 +1,5 @@
 import { esc } from './cardtext';
+import { compactNumber, fullNumber } from './compactNumber';
 
 /*
  * Marcadores que ficam no jogador (veneno, radiação, energia, experiência, tíquete, contrato): ícone, cor,
@@ -75,7 +76,7 @@ export function playerCountersHTML(playerId: number, counters: Record<string, nu
   return `<div class="player-counters" aria-hidden="true">${list.map(([k, n]) => {
     const c = kind(k), key = `p${playerId}:${k}`;
     const danger = k === 'POISON' && n >= 7;
-    const tip = `${c.name}: ${n}${c.limit ? ` de ${c.limit}` : ''}. ${c.hint(n)}`.trim();
-    return `<span class="player-counter ${c.tone}${danger ? ' danger' : ''}${changed.has(k) ? ' bump' : ''}${open === key ? ' open' : ''}" data-ctr="${key}" data-counter="${esc(k)}">${c.icon}<b>${n}</b>${c.limit ? `<small>/${c.limit}</small>` : ''}<span class="ctr-tip">${esc(tip)}</span></span>`;
+    const tip = `${c.name}: ${fullNumber(n)}${c.limit ? ` de ${c.limit}` : ''}. ${c.hint(n)}`.trim();
+    return `<span class="player-counter ${c.tone}${danger ? ' danger' : ''}${changed.has(k) ? ' bump' : ''}${open === key ? ' open' : ''}" data-ctr="${key}" data-counter="${esc(k)}">${c.icon}<b>${compactNumber(n)}</b>${c.limit ? `<small>/${c.limit}</small>` : ''}<span class="ctr-tip">${esc(tip)}</span></span>`;
   }).join('')}${ring}</div>`;
 }

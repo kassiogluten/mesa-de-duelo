@@ -1,4 +1,5 @@
 import type { PresentationEvent } from './presentationTimeline';
+import { compactNumber } from './compactNumber';
 
 /**
  * Como desenhar um dano, só a partir do que a ponte diz no evento (nunca do texto da carta):
@@ -21,10 +22,10 @@ export const HEAVY_DAMAGE = 5;
 export const heldLook = (look: Pick<DamageLook, 'tone'>) => look.tone === 'shield' || look.tone === 'protection';
 
 export function damageLook(event: PresentationEvent): DamageLook {
-  const n = Math.abs(event.delta ?? 0);
+  const n = Math.abs(event.delta ?? 0), shown = compactNumber(n);
   const toPlayer = !!event.targets?.players?.length;
   const tone = event.loss ? 'drain' : event.protection ? 'protection' : event.prevented ? 'shield' : event.infect && toPlayer ? 'poison' : event.wither ? 'wither' : event.loyalty ? 'loyalty' : 'damage';
-  const amount = tone === 'poison' ? `+${n} veneno` : tone === 'wither' ? `−${n}/−${n}` : `−${n}`;
+  const amount = tone === 'poison' ? `+${shown} veneno` : tone === 'wither' ? `−${shown}/−${shown}` : `−${shown}`;
   const badges: string[] = [];
   if (event.protection) badges.push('Proteção');
   else if (event.prevented) badges.push('Prevenido');

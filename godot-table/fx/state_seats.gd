@@ -113,7 +113,7 @@ static func fly(hud: Hud, player: int, key: String, from: Vector2, delta: int) -
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
 	var label := HudStyle.label(18, Color.WHITE)
-	label.text = ("+%d" % delta) if delta >= 0 else ("−%d" % absi(delta))
+	label.text = CompactNumber.signed(delta)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(label)
 	chip.z_index = 20

@@ -26,7 +26,9 @@ public class ForgeOverridesTest {
         for (var e : UPSTREAM.entrySet()) {
             Path file = Path.of(root, "forge-game/src/main/java/forge/game/staticability", e.getKey() + ".java");
             if (!Files.exists(file)) continue;
-            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+            // Sem o retorno de carro: o clone do Forge no Windows pode vir com fim de linha CRLF, e o arquivo é o mesmo.
+            byte[] text = Files.readString(file).replace("\r", "").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text));
             assertEquals(e.getKey() + " mudou no Forge: refaça a cópia em forge-bridge/src/main/java/forge/game/staticability", e.getValue(), hash);
         }
     }

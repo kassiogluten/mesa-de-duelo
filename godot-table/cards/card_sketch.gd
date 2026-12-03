@@ -57,9 +57,9 @@ static func key(data: Dictionary) -> String:
 ## P/R impressos (sem os bônus, que a mesa mostra à parte) nas criaturas, e a lealdade nos planeswalkers.
 static func _pt(card: Dictionary) -> String:
 	if bool(card.get("creature", false)) and card.has("power"):
-		return "%d/%d" % [int(card.get("basePower", card["power"])), int(card.get("baseToughness", card.get("toughness", 0)))]
+		return "%s/%s" % [CompactNumber.compact(int(card.get("basePower", card["power"]))), CompactNumber.compact(int(card.get("baseToughness", card.get("toughness", 0))))]
 	if bool(card.get("planeswalker", false)) and card.get("counters") is Dictionary and (card["counters"] as Dictionary).has("LOYALTY"):
-		return str(int((card["counters"] as Dictionary)["LOYALTY"]))
+		return CompactNumber.compact(int((card["counters"] as Dictionary)["LOYALTY"]))
 	return ""
 
 

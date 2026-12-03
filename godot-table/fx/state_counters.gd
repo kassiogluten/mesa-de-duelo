@@ -41,7 +41,7 @@ static func color_of(kind: String) -> Color:
 
 ## O texto da ficha: "+2", "−1".
 static func chip_text(delta: int) -> String:
-	return "+%d" % delta if delta >= 0 else "−%d" % absi(delta)
+	return CompactNumber.signed(delta)
 
 
 static func _now_value(node: CardNode, kind: String) -> int:
@@ -175,7 +175,7 @@ static func _fallback(d: FxDirector, key: Variant, kind: String, delta: int) -> 
 ## A ficha: o fundo escuro do selo com o ícone do marcador e o "+2" (do mesmo tamanho que o selo na carta), por cima de tudo.
 static func _piece(parent: Node3D, kind: String, delta: int, color: Color) -> Node3D:
 	var h: int = CardBadges.CHIP_H
-	var text: String = str(absi(delta)) if kind == "M1M1" else chip_text(delta)
+	var text: String = CompactNumber.compact(absi(delta)) if kind == "M1M1" else chip_text(delta)
 	var font_size: int = CardBadges._font_size(h)
 	var pad: float = h * 0.3
 	var icon_w: float = h * 0.62 + 3.0

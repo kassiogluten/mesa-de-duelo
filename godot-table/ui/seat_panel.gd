@@ -126,7 +126,7 @@ func apply(player: Dictionary, state: Dictionary, selectable: bool, active: bool
 	_selectable = selectable
 	_active = active
 	var eliminated: bool = bool(player.get("eliminated", false))
-	portrait.text = str(int(player.get("life", 0)))
+	portrait.text = CompactNumber.compact(int(player.get("life", 0)))
 	portrait.modulate = Color(1, 1, 1, 0.45) if eliminated else Color.WHITE
 	portrait.tooltip_text = _portrait_hint(player, state)
 	_style_portrait()

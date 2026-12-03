@@ -30,7 +30,7 @@ static func _entry(state: Dictionary, defender: Dictionary, flow: AttackFlow, na
 	if defender["kind"] == "player":
 		var player: Dictionary = _player(state, id)
 		var life: int = int(player.get("life", 0))
-		out.merge({"name": Txt.of(player.get("name", "Jogador")), "detail": "%d de vida" % life, "mark": str(life), "permanent": false})
+		out.merge({"name": Txt.of(player.get("name", "Jogador")), "detail": "%d de vida" % life, "mark": CompactNumber.compact(life), "permanent": false})
 		return out
 	var card: Dictionary = _card(state, id)
 	var counters: Dictionary = card.get("counters", {}) if card.get("counters") is Dictionary else {}
@@ -40,7 +40,7 @@ static func _entry(state: Dictionary, defender: Dictionary, flow: AttackFlow, na
 	var kind: String = "Planeswalker" if planeswalker else ("Batalha" if battle else "Permanente")
 	var mark: Variant = counters.get("LOYALTY", 0) if planeswalker else counters.get("DEFENSE", "")
 	out.merge({"name": _card_name(card, name_of), "detail": "%s de %s" % [kind, Txt.of(owner["name"])] if owner.has("name") else kind,
-		"mark": Txt.of(mark) if mark is String else str(int(mark)), "permanent": true})
+		"mark": Txt.of(mark) if mark is String else CompactNumber.compact(int(mark)), "permanent": true})
 	return out
 
 

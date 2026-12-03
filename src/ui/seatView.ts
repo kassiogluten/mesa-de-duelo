@@ -18,6 +18,7 @@ import { seatHandHTML } from './revealedHand';
 import { focusedByAttack, type SeatMemory } from './seatVisibility';
 import { sleeveClass } from './sleeves';
 import { turnHighlight } from './turnHighlight';
+import { compactNumber, fullNumber, isCompacted } from './compactNumber';
 import { bracketLabel, isBracket } from '../brackets';
 import { bracketTitle } from './deckStats';
 import { turnTimeText } from './clock';
@@ -64,7 +65,7 @@ export function avatar(v: SeatView, s: FState, p: FPlayer, idx: number) {
   const spend = p.id === s.you && !!s.input.paying;
   const colors = Object.values(p.pool).filter(n => n > 0).length;
   const pool = Object.entries(p.pool).filter(([, n]) => n > 0).map(([c, n]) => {
-    const html = `${pip(c)}${n > 1 ? `<b class="pool-n" aria-hidden="true">×${n}</b>` : ''}`;
+    const html = `${pip(c)}${n > 1 ? `<b class="pool-n" aria-hidden="true">×${compactNumber(n)}</b>` : ''}`;
     return spend ? `<button class="pool-mana" data-mana="${c}" aria-label="Usar mana ${c} da reserva (${n} disponíve${n > 1 ? 'is' : 'l'})">${html}</button>` : `<span class="pool-stack">${html}</span>`;
   }).join('');
   const art = v.portraits[idx];
@@ -87,10 +88,10 @@ export function avatar(v: SeatView, s: FState, p: FPlayer, idx: number) {
  * quando o retrato é um alvo possível, tocar nele escolhe o jogador, e o bracket fica só no mouse e no leitor de tela.
  */
 function lifeHTML(v: SeatView, p: FPlayer, cls: string[]) {
-  if (!isBracket(p.bracket)) return `<div class="life">${p.life}</div>`;
+  if (!isBracket(p.bracket)) return `<div class="life"${isCompacted(p.life) ? ` title="${fullNumber(p.life)} de vida"` : ''}>${compactNumber(p.life)}</div>`;
   const key = `bracket-${p.id}`, choosing = cls.includes('selectable-player') || cls.some(c => c.startsWith('prolif'));
   const open = v.openCounter === key;
-  return `<div class="life has-bracket${open ? ' open' : ''}"${choosing ? '' : ` data-ctr="${key}"`}>${p.life}</div><span class="life-tip" aria-hidden="true">${esc(bracketTitle(p.bracket))}</span>`;
+  return `<div class="life has-bracket${open ? ' open' : ''}"${choosing ? '' : ` data-ctr="${key}"`}>${compactNumber(p.life)}</div><span class="life-tip" aria-hidden="true">${esc(bracketTitle(p.bracket))}</span>`;
 }
 /**
  * A vida do oponente abre um cartão (ao passar o mouse ou ao tocar): nome inteiro, bracket, tempo do turno (correndo, no
@@ -100,10 +101,11 @@ function lifeHTML(v: SeatView, p: FPlayer, cls: string[]) {
 function opponentLifeHTML(v: SeatView, s: FState, p: FPlayer, cls: string[]) {
   const key = `life-${p.id}`, choosing = cls.includes('selectable-player') || cls.some(c => c.startsWith('prolif'));
   const open = v.openCounter === key;
-  return `<div class="life has-card${open ? ' open' : ''}"${choosing ? '' : ` data-ctr="${key}"`}>${p.life}</div><span class="life-tip life-card" aria-hidden="true">${lifeCardLines(v, s, p).map(line => `<span>${line}</span>`).join('')}</span>`;
+  return `<div class="life has-card${open ? ' open' : ''}"${choosing ? '' : ` data-ctr="${key}"`}>${compactNumber(p.life)}</div><span class="life-tip life-card" aria-hidden="true">${lifeCardLines(v, s, p).map(line => `<span>${line}</span>`).join('')}</span>`;
 }
 export function lifeCardLines(v: Pick<SeatView, 'cardName'>, s: Pick<FState, 'activePlayer' | 'gameOver' | 'turnElapsedMs' | 'players' | 'you'>, p: FPlayer) {
   const lines = [`<b>${esc(p.name)}</b>`];
+  if (isCompacted(p.life)) lines.push(`${fullNumber(p.life)} de vida`);
   // Quem já perdeu: o motivo logo abaixo do nome (vida a 0, dano de comandante, veneno...).
   if (p.eliminated && eliminatedWhy(v, s, p)) lines.push(`<b class="life-card-damage">Eliminado: ${eliminatedWhy(v, s, p)}</b>`);
   if (isBracket(p.bracket)) lines.push(esc(bracketTitle(p.bracket)));
@@ -115,7 +117,7 @@ export function lifeCardLines(v: Pick<SeatView, 'cardName'>, s: Pick<FState, 'ac
   for (const d of (p.commanderDamage ?? []).filter(d => d.damage > 0)) {
     const owner = s.players.find(o => o.commanders?.some(c => c.id === d.commanderId));
     const whose = owner ? ` (${owner.id === s.you ? 'seu' : `de ${esc(owner.name)}`})` : '';
-    lines.push(`Dano de ${esc(v.cardName(d.commanderId))}${whose}: <b class="life-card-damage">${d.damage}/21</b>`);
+    lines.push(`Dano de ${esc(v.cardName(d.commanderId))}${whose}: <b class="life-card-damage">${compactNumber(d.damage)}/21</b>`);
   }
   return lines;
 }
@@ -175,7 +177,7 @@ export function damageButton(p: FPlayer) {
   // (motionCommander.ts); de 15 em diante, o contador fica em alerta, menos no jogador já eliminado.
   const highest = Math.max(0, ...(p.commanderDamage ?? []).map(item => item.damage));
   if (highest <= 0) return '';
-  return `<button class="commander-damage${commanderThreat(highest, !!p.eliminated)}" data-gy="${p.id}" data-zone="damage" data-commander-damage="${countsAttr(p.commanderDamage ?? [])}" aria-label="Ver dano de comandante recebido por ${esc(p.name)}">Dano <b>${highest}/${COMMANDER_LIMIT}</b></button>`;
+  return `<button class="commander-damage${commanderThreat(highest, !!p.eliminated)}" data-gy="${p.id}" data-zone="damage" data-commander-damage="${countsAttr(p.commanderDamage ?? [])}" aria-label="Ver dano de comandante recebido por ${esc(p.name)}">Dano <b>${compactNumber(highest)}/${COMMANDER_LIMIT}</b></button>`;
 }
 export function seatRow(id: string, kind: 'lands' | 'creatures', name: string, content: string) {
   const zone = kind === 'lands' ? 'terrenos' : 'criaturas';
@@ -202,8 +204,8 @@ export function focusHTML(v: SeatView, s: FState, visual: FState, p: FPlayer, op
   const portrait = v.portraits[idx];
   return `${art ? `<div class="playmat" aria-hidden="true" style="${esc(matStyle(art))}"></div>` : ''}
     <header class="focus-head">
-      <div class="focus-who"><span class="focus-portrait"${portrait ? ` style="background-image:url('${esc(portrait)}')"` : ''} aria-hidden="true"></span><div><h2 id="fFocusTitle">${esc(p.name)}</h2><p class="focus-life"><b>${p.life}</b> de vida · ${p.handCount ?? p.hand.length} na mão</p></div>${playerCounters(v, s, p)}${damageButton(p)}</div>
-      ${others.length ? `<div class="focus-switch" role="group" aria-label="Trocar de oponente">${others.map(o => `<button type="button" class="focus-other" data-focus-seat="${o.id}" aria-label="Focar em ${esc(o.name)}, ${o.life} de vida"><span>${esc(o.name)}</span><b>${o.life}</b></button>`).join('')}</div>` : ''}
+      <div class="focus-who"><span class="focus-portrait"${portrait ? ` style="background-image:url('${esc(portrait)}')"` : ''} aria-hidden="true"></span><div><h2 id="fFocusTitle">${esc(p.name)}</h2><p class="focus-life"><b>${fullNumber(p.life)}</b> de vida · ${p.handCount ?? p.hand.length} na mão</p></div>${playerCounters(v, s, p)}${damageButton(p)}</div>
+      ${others.length ? `<div class="focus-switch" role="group" aria-label="Trocar de oponente">${others.map(o => `<button type="button" class="focus-other" data-focus-seat="${o.id}" aria-label="Focar em ${esc(o.name)}, ${o.life} de vida"><span>${esc(o.name)}</span><b>${compactNumber(o.life)}</b></button>`).join('')}</div>` : ''}
       <button type="button" class="arena-btn secondary focus-close" data-ui="focus-close">${ICON_CLOSE}Fechar</button>
     </header>
     ${decision ? `<p class="focus-decision" role="status"><span>${esc(decision)}</span><button type="button" class="arena-btn primary" data-ui="focus-close">Voltar à mesa</button></p>` : '<p class="focus-decision" role="status" hidden></p>'}

@@ -17,6 +17,7 @@ import { label } from './cardFaces';
 import { gameChangerBadge, gameChangerCard } from './gameChanger';
 import { COUNTER_DISC, COUNTER_ICON, ICON_CLIP, ICON_CROWN, ICON_DIZZY, ICON_LAYERS, ICON_SHIELD, ICON_SWORD, KEYWORD_ICON, inspectIcon } from './icons';
 import { counterKeyword, counterLabel, fieldKeywordsOf, keywordName, keywordRule } from './cardLabels';
+import { compactNumber, fullNumber, isCompacted } from './compactNumber';
 
 /** O que as peças do campo precisam da mesa. */
 export interface BoardView {
@@ -66,8 +67,15 @@ export function combatIndex(s: FState, id: number): { attack?: number; block?: n
 /** Selo com ícone (e número, se houver); o nome aparece no balão ao passar o mouse ou clicar. */
 /** Selo de marcador ou de palavra-chave; com `rule`, o balão explica a regra embaixo do nome. */
 export const chip = (v: BoardView, cls: string, key: string, icon: string, name: string, n?: number, rule?: string) =>
-  `<span class="${cls}${v.openCounter === key ? ' open' : ''}" data-ctr="${key}" role="button" tabindex="0" aria-label="${esc(rule ? `${name}: ${rule}` : name)}">${icon}${n !== undefined ? `<b>${n}</b>` : ''}<span class="ctr-tip${rule ? ' rule' : ''}">${rule ? `<b>${esc(name)}</b><small>${esc(rule)}</small>` : esc(name)}</span></span>`;
+  `<span class="${cls}${v.openCounter === key ? ' open' : ''}" data-ctr="${key}" role="button" tabindex="0" aria-label="${esc(rule ? `${name}: ${rule}` : name)}">${icon}${n !== undefined ? `<b>${compactNumber(n)}</b>` : ''}<span class="ctr-tip${rule ? ' rule' : ''}">${rule ? `<b>${esc(name)}</b><small>${esc(rule)}</small>` : esc(name)}</span></span>`;
 export const classLevelText = (c: FCard) => `Nível ${c.classLevel}${c.classMaxLevel ? ` de ${c.classMaxLevel}` : ''}${c.classMaxLevel && c.classLevel === c.classMaxLevel ? ' (máximo)' : ''}`;
+/** Selo de P/T (a resistência já sem o dano); abreviado quando grande, com o número inteiro no balão. */
+function ptHTML(c: FCard, dmg: number) {
+  const power = c.power ?? 0, toughness = (c.toughness ?? 0) - dmg;
+  const title = isCompacted(power) || isCompacted(toughness) ? ` title="${fullNumber(power)}/${fullNumber(toughness)}"` : '';
+  const p = compactNumber(power), t = compactNumber(toughness);
+  return `<span class="pt${p.length + t.length > 5 ? ' wide' : ''}"${title}><b class="${delta(power, c.basePower)}">${p}</b>/<b class="${dmg > 0 ? 'down' : delta(c.toughness ?? 0, c.baseToughness)}">${t}</b></span>`;
+}
 /** Classe do número de P/T: verde acima da base, vermelho abaixo. */
 export const delta = (v: number, base: number | undefined) => (base === undefined || v === base ? '' : v > base ? 'up' : 'down');
 /** Cartas do campo por id, para achar o alvo de um ataque ou a carta que uma aura encanta. */
@@ -133,7 +141,7 @@ export function bfCard(v: BoardView, s: FState, c: FCard, attached: FCard[] = []
   if (blockSelected) tag = `<span class="tag block-pending">${ICON_SHIELD}Selecionada</span>`;
   const loyalty = c.planeswalker ? c.counters?.LOYALTY ?? 0 : undefined;
   const pt = c.creature
-    ? `<span class="pt"><b class="${delta(c.power ?? 0, c.basePower)}">${c.power}</b>/<b class="${dmg > 0 ? 'down' : delta(c.toughness ?? 0, c.baseToughness)}">${(c.toughness ?? 0) - dmg}</b></span>`
+    ? ptHTML(c, dmg)
     : loyalty !== undefined ? loyaltyHTML(s, c.id, loyalty)
     : c.classLevel ? `<span class="pt class-level" title="${esc(classLevelText(c))}"><small>Nv</small><b>${c.classLevel}</b>${c.classMaxLevel ? `<small>/${c.classMaxLevel}</small>` : ''}</span>` : '';
   const shown = Object.entries(c.counters ?? {}).filter(([k]) => !(c.planeswalker && k === 'LOYALTY'));
@@ -262,6 +270,6 @@ export function backRow(v: BoardView, s: FState, p: FPlayer) {
 /** Lealdade do planeswalker; atacado, na declaração de bloqueadores, também a prevista depois do combate ("3 → 1"). */
 export function loyaltyHTML(s: FState, id: number, loyalty: number) {
   const w = walkerForecast(s.forecast, id);
-  if (!w || w.after >= w.loyalty) return `<span class="pt loyalty" title="Lealdade"><b>${loyalty}</b></span>`;
-  return `<span class="pt loyalty forecast${w.after <= 0 ? ' lethal' : ''}" title="Lealdade: ${w.loyalty} agora, ${w.after} depois do combate"><b>${w.loyalty}</b><span class="lf-arrow">→</span><b>${w.after}</b></span>`;
+  if (!w || w.after >= w.loyalty) return `<span class="pt loyalty" title="Lealdade${isCompacted(loyalty) ? `: ${fullNumber(loyalty)}` : ''}"><b>${compactNumber(loyalty)}</b></span>`;
+  return `<span class="pt loyalty forecast${w.after <= 0 ? ' lethal' : ''}" title="Lealdade: ${fullNumber(w.loyalty)} agora, ${fullNumber(w.after)} depois do combate"><b>${compactNumber(w.loyalty)}</b><span class="lf-arrow">→</span><b>${compactNumber(w.after)}</b></span>`;
 }

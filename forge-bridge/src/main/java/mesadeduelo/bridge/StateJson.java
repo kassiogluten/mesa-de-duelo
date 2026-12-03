@@ -151,12 +151,12 @@ final class StateJson {
         o.addProperty("id", p.getId());
         o.addProperty("name", p.getLobbyPlayerName());
         o.addProperty("ai", p.isAI());
-        o.addProperty("life", p.getLife());
+        o.addProperty("life", ShownNumber.cap(p.getLife()));
         if (p.getPreventNextDamage() > 0) o.addProperty("preventDamage", p.getPreventNextDamage());
         // Marcadores do jogador (veneno, energia, experiência...): só vai quando há algum.
         if (p.getCounters() != null) {
             JsonObject counters = new JsonObject();
-            for (var entry : p.getCounters().entrySet()) if (entry.getCount() > 0) counters.addProperty(entry.getElement().toString(), entry.getCount());
+            for (var entry : p.getCounters().entrySet()) if (entry.getCount() > 0) counters.addProperty(entry.getElement().toString(), ShownNumber.cap(entry.getCount()));
             if (counters.size() > 0) o.add("counters", counters);
         }
         Player engine = game == null ? null : game.getPlayer(p.getId());
@@ -202,7 +202,7 @@ final class StateJson {
         // Dano de comandante (21 elimina) só existe no Commander: no Oathbreaker o oathbreaker não conta.
         if (game != null && game.getRules().hasAppliedVariant(forge.game.GameType.Commander)) for (Player owner : game.getRegisteredPlayers()) for (Card commander : owner.getCommanders()) {
             JsonObject damage = new JsonObject(); damage.addProperty("commanderId", commander.getId());
-            damage.addProperty("damage", p.getCommanderDamage(commander.getView())); commanderDamage.add(damage);
+            damage.addProperty("damage", ShownNumber.cap(p.getCommanderDamage(commander.getView()))); commanderDamage.add(damage);
         }
         o.add("commandZone", commandZone); o.add("commanders", commanders); o.add("commanderDamage", commanderDamage);
         // Os efeitos temporários do Forge também moram na zona de comando; não são cartas jogáveis.
@@ -215,9 +215,9 @@ final class StateJson {
         } catch (RuntimeException concurrentRead) { /* leitura durante a jogada do motor: fica para o próximo estado */ }
         Dungeons.add(o, p, game);
         JsonObject pool = new JsonObject();
-        for (int i = 0; i < 5; i++) pool.addProperty(COLOR_KEYS[i], p.getMana(MagicColor.WUBRG[i]));
+        for (int i = 0; i < 5; i++) pool.addProperty(COLOR_KEYS[i], ShownNumber.cap(p.getMana(MagicColor.WUBRG[i])));
         // A reserva guarda o incolor como ManaAtom.COLORLESS (32); MagicColor.COLORLESS é 0 e nunca tem mana.
-        pool.addProperty("C", p.getMana((byte) ManaAtom.COLORLESS));
+        pool.addProperty("C", ShownNumber.cap(p.getMana((byte) ManaAtom.COLORLESS)));
         o.add("pool", pool);
         return o;
     }
@@ -286,7 +286,7 @@ final class StateJson {
             face.addProperty("text", s.getOracleText());
             face.addProperty("creature", s.isCreature());
             face.addProperty("land", s.isLand());
-            if (s.isCreature()) { face.addProperty("power", s.getPower()); face.addProperty("toughness", s.getToughness()); }
+            if (s.isCreature()) { face.addProperty("power", ShownNumber.cap(s.getPower())); face.addProperty("toughness", ShownNumber.cap(s.getToughness())); }
             o.add("hiddenFace", face);
         }
     }
@@ -424,15 +424,15 @@ final class StateJson {
             ExiledUnder.add(o, onField, game);
         }
         if (s.isCreature()) {
-            o.addProperty("power", s.getPower());
-            o.addProperty("toughness", s.getToughness());
+            o.addProperty("power", ShownNumber.cap(s.getPower()));
+            o.addProperty("toughness", ShownNumber.cap(s.getToughness()));
             // Base sem bônus, marcadores nem efeitos: o frontend pinta o P/T de verde ou vermelho quando difere.
             Card gc = game == null ? null : game.findByView(c);
             if (gc != null) {
-                o.addProperty("basePower", gc.getBasePower());
-                o.addProperty("baseToughness", gc.getBaseToughness());
+                o.addProperty("basePower", ShownNumber.cap(gc.getBasePower()));
+                o.addProperty("baseToughness", ShownNumber.cap(gc.getBaseToughness()));
             }
-            o.addProperty("damage", c.getDamage());
+            o.addProperty("damage", ShownNumber.cap(c.getDamage()));
             o.addProperty("sick", c.isSick());
             o.addProperty("attacking", c.isAttacking());
             o.addProperty("blocking", c.isBlocking());
@@ -451,7 +451,7 @@ final class StateJson {
         Map<CounterType, Integer> counters = c.getCounters() == null ? null : toMap(c);
         if (counters != null && !counters.isEmpty()) {
             JsonObject co = new JsonObject();
-            counters.forEach((k, v) -> co.addProperty(k.toString(), v));
+            counters.forEach((k, v) -> co.addProperty(k.toString(), ShownNumber.cap(v)));
             o.add("counters", co);
         }
         return o;

@@ -267,16 +267,16 @@ func _pt(region: Node3D, pt: Dictionary) -> float:
 	var border: Color = Color(0, 0, 0, 0.55)
 	match Txt.of(pt.get("kind", "")):
 		"pt":
-			parts = [[str(pt["power"]), pt["pcolor"], 1.0], ["/", BadgeSpec.PAPER_INK, 1.0], [str(pt["toughness"]), pt["tcolor"], 1.0]]
+			parts = [[CompactNumber.compact(int(pt["power"])), pt["pcolor"], 1.0], ["/", BadgeSpec.PAPER_INK, 1.0], [CompactNumber.compact(int(pt["toughness"])), pt["tcolor"], 1.0]]
 		"loyalty":
-			parts = [[str(pt["value"]), BadgeSpec.PAPER, 1.0]]
+			parts = [[CompactNumber.compact(int(pt["value"])), BadgeSpec.PAPER, 1.0]]
 			bg = BadgeSpec.PAPER_INK
 			border = BadgeSpec.PAPER
 			if pt.has("after"):
 				# A de agora menor e apagada, a seta e a prevista; letal, a borda e o número em vermelho.
 				var lethal: bool = bool(pt.get("lethal", false))
-				parts = [[str(pt["value"]), Color(BadgeSpec.PAPER, 0.65), 0.85], [" → ", BadgeSpec.PAPER, 0.8],
-					[str(pt["after"]), Color("#ffb3a4") if lethal else BadgeSpec.PAPER, 1.0]]
+				parts = [[CompactNumber.compact(int(pt["value"])), Color(BadgeSpec.PAPER, 0.65), 0.85], [" → ", BadgeSpec.PAPER, 0.8],
+					[CompactNumber.compact(int(pt["after"])), Color("#ffb3a4") if lethal else BadgeSpec.PAPER, 1.0]]
 				border = BadgeSpec.RED if lethal else BadgeSpec.PAPER
 		"level":
 			parts = [["Nv " + str(pt["value"]) + ("/%d" % int(pt["max"]) if int(pt.get("max", 0)) > 0 else ""), BadgeSpec.PAPER, 1.0]]

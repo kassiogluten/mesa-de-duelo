@@ -114,7 +114,7 @@ static func badges(p: Dictionary, state: Dictionary, elapsed_ms: float = -1.0) -
 		var known: Dictionary = COUNTERS.get(key, {})
 		var limit: String = "/10" if key == "POISON" else ""
 		var hint: String = ("%s: %d%s. %s" % [counter_name(key), n, " de 10" if key == "POISON" else "", _counter_hint(key, n)]).strip_edges()
-		out.append(_badge(key, Txt.of(known.get("icon", "disc")), str(n), limit, Txt.of(known.get("tone", "#c9c3b5")), hint, key == "POISON" and n >= POISON_DANGER))
+		out.append(_badge(key, Txt.of(known.get("icon", "disc")), CompactNumber.compact(n), limit, Txt.of(known.get("tone", "#c9c3b5")), hint, key == "POISON" and n >= POISON_DANGER))
 	var ring: int = int(p.get("ringTempted", 0))
 	if ring > 0:
 		out.append(_badge("RING", "ring", str(ring), "", "#f0c75e", ring_text(ring)))
@@ -170,7 +170,7 @@ static func commander_damage(p: Dictionary) -> Dictionary:
 		highest = maxi(highest, int((raw as Dictionary).get("damage", 0)))
 	# Quem já saiu da partida não corre mais perigo: o contador fica parado, só com o valor.
 	var level: int = 0 if bool(p.get("eliminated", false)) else (2 if highest >= COMMANDER_CRITICAL else (1 if highest >= COMMANDER_NEAR else 0))
-	return {"highest": highest, "text": "Dano %d/%d" % [highest, COMMANDER_LIMIT] if highest > 0 else "", "level": level}
+	return {"highest": highest, "text": "Dano %s/%d" % [CompactNumber.compact(highest), COMMANDER_LIMIT] if highest > 0 else "", "level": level}
 
 
 ## Uma linha por comandante que causou dano: {name, owner, damage, text}, o nome pelo `name_of` (já em português).
@@ -209,7 +209,7 @@ static func pool_pips(p: Dictionary, state: Dictionary) -> Array:
 		if n <= 0:
 			continue
 		var name: String = Txt.of(MANA_NAMES.get(color, color))
-		var pip: Dictionary = {"color": Txt.of(color), "count": n, "label": "×%d" % n if n > 1 else "", "message": {},
+		var pip: Dictionary = {"color": Txt.of(color), "count": n, "label": "×" + CompactNumber.compact(n) if n > 1 else "", "message": {},
 			"hint": "Mana %s na reserva: %d." % [name, n]}
 		if spend:
 			pip["message"] = {"type": "mana", "color": Txt.of(color), "gen": int(input.get("gen", 0))}
@@ -255,14 +255,14 @@ static func forecast_badge(f: Dictionary, compact: bool = false) -> Dictionary:
 		level = "low" if low else ""
 	var parts: PackedStringArray = []
 	if life_loss and (not compact or reason == "life"):
-		parts.append("→ %d" % int(f["lifeAfter"]))
+		parts.append("→ " + CompactNumber.compact(int(f["lifeAfter"])))
 	if poison_gain and (not compact or reason == "poison"):
-		parts.append("Veneno %d/%d" % [int(f["poisonAfter"]), POISON_LIMIT])
+		parts.append("Veneno %s/%d" % [CompactNumber.compact(int(f["poisonAfter"])), POISON_LIMIT])
 	if not hits.is_empty() and (not compact or reason == "commander"):
 		var worst: int = 0
 		for c: Variant in hits:
 			worst = maxi(worst, int((c as Dictionary)["after"]))
-		parts.append("Comandante %d/%d" % [worst, COMMANDER_LIMIT])
+		parts.append("Comandante %s/%d" % [CompactNumber.compact(worst), COMMANDER_LIMIT])
 	if level == "lethal":
 		parts.append("Letal!")
 	return {"text": "  ".join(parts), "level": level}

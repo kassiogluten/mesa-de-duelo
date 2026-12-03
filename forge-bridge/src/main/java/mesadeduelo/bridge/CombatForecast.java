@@ -49,8 +49,8 @@ final class CombatForecast {
                 int damage = 0;
                 for (Card attacker : combat.getAttackersOf(walker)) damage += hit(combat, attacker, walker)[0];
                 JsonObject w = new JsonObject(); w.addProperty("id", walker.getId());
-                w.addProperty("loyalty", walker.getCurrentLoyalty());
-                w.addProperty("after", Math.max(0, walker.getCurrentLoyalty() - damage)); walkers.add(w);
+                w.addProperty("loyalty", ShownNumber.cap(walker.getCurrentLoyalty()));
+                w.addProperty("after", ShownNumber.cap(Math.max(0, walker.getCurrentLoyalty() - damage))); walkers.add(w);
             }
             if (attackers.isEmpty() && walkers.isEmpty()) continue;
 
@@ -64,7 +64,7 @@ final class CombatForecast {
             JsonObject row = new JsonObject();
             row.addProperty("player", defender.getId());
             int life = defender.getLife(), lifeAfter = life - damage;
-            row.addProperty("life", life); row.addProperty("lifeAfter", lifeAfter);
+            row.addProperty("life", ShownNumber.cap(life)); row.addProperty("lifeAfter", ShownNumber.cap(lifeAfter));
             int poisonNow = defender.getPoisonCounters();
             if (poison > 0 || poisonNow > 0) { row.addProperty("poison", poisonNow); row.addProperty("poisonAfter", poisonNow + poison); }
             JsonArray commanderRows = new JsonArray();
@@ -72,7 +72,7 @@ final class CombatForecast {
             if (commanderRule) for (var entry : commanders.entrySet()) {
                 int now = defender.getCommanderDamage(entry.getKey()), after = now + entry.getValue();
                 JsonObject c = new JsonObject(); c.addProperty("commanderId", entry.getKey().getId());
-                c.addProperty("damage", now); c.addProperty("after", after); commanderRows.add(c);
+                c.addProperty("damage", ShownNumber.cap(now)); c.addProperty("after", ShownNumber.cap(after)); commanderRows.add(c);
                 worstCommander = Math.max(worstCommander, after);
             }
             if (!commanderRows.isEmpty()) row.add("commander", commanderRows);

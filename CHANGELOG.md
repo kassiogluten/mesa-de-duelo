@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.267.1] - 2026-12-03
+
+### Corrigido
+
+- **Números grandes abreviados na mesa.** Poder e resistência, lealdade, marcadores, vida, mana na reserva, dano de comandante e os números que sobem dos golpes agora aparecem abreviados quando passam de mil (1,5k, 196k, 1,9M), em vez de esticar o selo para fora da carta. O número inteiro aparece ao passar o mouse e no inspetor. Acima de 999 milhões, a mesa mostra "999M+", e o jogo continua contando o valor de verdade.
+
 ## [0.267.0] - 2026-12-02
 
 ### Novo
