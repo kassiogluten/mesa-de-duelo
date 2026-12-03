@@ -237,7 +237,7 @@ Alternativas (recomendado: A, B e C primeiro; D e E em seguida):
 - [x] **A. Convite fácil** (0.51.0): botão de copiar o código e de compartilhar um link (`/?sala=CÓDIGO`, com o compartilhamento do celular quando houver) que abre a tela inicial já na sala, pronta para escolher o deck e entrar (o item 3 já entra direto pelo código).
 - [x] **Código escolhido por quem cria a sala** (0.51.0): campo opcional de 4 letras ou números (vazio, sorteia), com aviso na sala privada de que códigos fáceis podem ser adivinhados. Código ocupado conta como tentativa errada, como na busca, para ninguém achar salas alheias por aí.
 - [ ] **B. Avisos com a aba escondida**: som curto, título piscando e notificação quando alguém entra, sai ou a partida começa, reaproveitando a permissão já pedida para o aviso de turno.
-- [ ] **C. Completar com o computador**: o anfitrião troca um lugar vazio por um computador (deck aleatório ou escolhido, como no Commander contra a IA) e pode desfazer enquanto a partida não começa. Precisa da ponte aceitar assentos de IA numa sala.
+- [ ] **C. Completar com o computador**: o anfitrião troca um lugar vazio por um computador (deck aleatório ou escolhido, como no Commander contra a IA) e pode desfazer enquanto a partida não começa. Precisa da ponte aceitar assentos de IA numa sala. Vai junto da mesa mista do item 158.
 - [ ] **D. Pronto e começar**: cada jogador marca "Pronto" (e pode trocar o deck antes), e o anfitrião começa quando todos estiverem prontos, inclusive com lugares vazios virando computador. Muda o começo automático de hoje.
 - [x] **E. Ver quem está na mesa** (0.51.0: lobby em tela própria com nome, arte e comandante; o nome do deck continua escondido): deck, cores e comandante de cada lugar (o comandante já é público), com o mesmo selo de deck verificado da escolha de deck.
 - [ ] **F. Anfitrião tira da sala**: remover quem está "Reconectando…" há muito tempo, para o lugar voltar a ficar livre.
@@ -696,3 +696,41 @@ Pedido em 30/11/2026. A mesa do navegador ganhou o chat da partida (texto filtra
 - [ ] Balão junto do retrato de quem mandou, na cor do jogador.
 - [ ] Silenciar cada jogador e Silenciar todos (a preferência `mesa:chatMuteAll`, que acompanha a conta).
 
+
+## 158. Configurar a partida em passos, com mesa mista
+
+Pedido em 02/12/2026: com a plataforma ficando popular, a configuração da partida numa coluna estreita (280 a 300 px à direita da estante de decks) ficou confusa. Os problemas vistos na tela:
+
+- Tudo no mesmo nível: formato, oponente, nome, estilo da IA, bracket dos bots e conexão aparecem com o mesmo peso, e o essencial (como e contra quem jogar) se perde.
+- No Commander de 4 a coluna tem nove blocos e rola por dentro: os decks dos computadores 3 e 4 ficam escondidos, com uma segunda barra de rolagem ao lado da página.
+- O deck é escolhido na grade da esquerda, mas só aparece confirmado no canto de baixo à direita, e o deck escolhido nem sempre está à vista.
+- Jogar contra a IA e achar uma sala online dividem a mesma coluna, com a lista de salas públicas espremida num canto.
+- No celular a configuração fica atrás de "Partida · Escolha o formato · Mudar", sem mostrar o que vai acontecer ao tocar em Jogar.
+
+Foram desenhados três caminhos (passo a passo; modo no topo com barra de partida embaixo; mesa de preparação com um lugar por jogador). **Escolhido: o passo a passo.** Desenhos de cada passo, no computador e no celular, em `docs/configurar-partida.html`.
+
+Decidido em 02/12/2026:
+
+- Três passos em tela cheia: **1. Como jogar** → **2. A mesa** → **3. Seu deck**. Os passos feitos ficam no topo com a escolha ao lado, e clicar num deles volta para ele. Embaixo, a barra com o resumo do que já foi escolhido, Voltar e o botão de avançar.
+- Passo 1: dois cartões grandes, **Contra o computador** (arte de um androide ou robô) e **Com outras pessoas** (arte com quatro pessoas, como numa mesa). A **mesa livre** fica pequena, numa linha discreta embaixo, porque quase ninguém a escolhe. **Jogar de novo**, com a última partida, fica na barra de baixo para quem joga sempre.
+- A lista de salas públicas fica **só na página Salas**; o passo 2 de "Com outras pessoas" tem só um link para ela.
+- **Mesa mista** (pessoas e bots na mesma sala) entra **já na primeira entrega**.
+
+Itens:
+
+- [ ] Passo 1: os dois cartões, a linha da mesa livre e o Jogar de novo. Um clique no cartão já avança.
+- [ ] Passo 2, contra o computador: formato (com a explicação de cada um), os lugares como assentos (o seu destacado, + e − para mudar o número), o jeito de jogar e a força dos decks dos bots à vista; deck de cada bot, "só da série do seu deck" e partida única ou melhor de três em "Ajustes dos bots", recolhido.
+- [ ] Passo 2, com outras pessoas: Criar uma sala ou Entrar com código, formato, seu nome, os lugares com **Pessoa** ou **Bot** em cada um, tipo de sala (pública ou privada) e partida; código escolhido e endereço do servidor em "Mais ajustes".
+- [ ] Passo 3: a estante na largura toda, só com os decks que servem no formato (os seus primeiro, depois os prontos), com busca e cores; embaixo, seu deck contra os oponentes e o botão final (Jogar, ou Criar sala, que também deixa seguir sem deck e escolher dentro da sala).
+- [ ] Servidor: sala com lugares de bot (deck aleatório ou escolhido, jeito de jogar e força), ocupados desde a criação, e a partida começando quando os lugares de pessoa se completam. O motor já aceita computadores junto de pessoas (`Session` monta os jogadores além dos assentos com `aiDecks`); falta a sala (`Rooms.java`) e o protocolo. É o C do item 33.
+- [ ] Sala de espera mostrando os lugares de bot e deixando o anfitrião trocar um lugar vazio por um bot (e desfazer) enquanto a partida não começa.
+- [ ] Celular: um passo por tela, pontinhos no topo no lugar da barra de passos, os lugares em lista e o botão de avançar fixo embaixo.
+- [ ] Link de convite (`?sala=`), "Criar sala" vindo da página Salas, o tour da primeira visita e o "Jogar de novo" abrindo no passo certo.
+- [ ] Novidades com prints de cada passo, e cenário de conferência no Laboratório para a mesa mista.
+
+A decidir antes de começar:
+
+- As artes dos dois cartões (sugeridas: Cyberdrive Awakener para o computador, ou Liberty Prime, Recharged; You Meet in a Tavern para as pessoas).
+- Se cada lugar escolhe Pessoa ou Bot já ao criar a sala (desenho 2b, recomendado) ou se os bots só entram pela sala de espera.
+- Se a tela inicial abre direto no passo 1, com a estante "Meus decks / Decks prontos" só no passo 3 e na página Decks (recomendado), ou se a estante continua embaixo dos dois cartões.
+- Se o bot pode ocupar lugar em sala pública ou só em privada (pergunta que já estava no item 33).

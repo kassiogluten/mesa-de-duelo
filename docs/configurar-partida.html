@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurar a partida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#060912; --mat-center:#284470; --mat-mid:#13203a; --surface:#131d30; --line:rgba(255,255,255,.12);
+  --ink:#eef1f8; --muted:#9aa5bb; --gold:#f2b54c; --gold-deep:#cf7d1c; --gold-light:#ffe2a0; --glow:#59b5ff; --red:#ec5a3f; --heal:#63d68f;
+  --display:'Outfit','Segoe UI',system-ui,sans-serif; --body:'Inter','Segoe UI',system-ui,sans-serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg-deep); color:var(--ink); font-family:var(--body); }
+.page { max-width:1360px; margin:0 auto; padding:32px 16px 80px; }
+h1 { font-family:var(--display); font-size:34px; margin:0 0 6px; }
+.lead { color:var(--muted); max-width:880px; line-height:1.55; margin:0 0 30px; }
+.lead b { color:var(--ink); }
+.round { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold-light); border:1px solid #f2b54c55; border-radius:99px; padding:4px 10px; margin-bottom:12px; }
+.opt { margin-bottom:60px; }
+.opt-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+.opt-head h2 { font-family:var(--display); font-size:24px; margin:0; }
+.letter { display:inline-grid; place-items:center; min-width:38px; height:38px; padding:0 8px; border-radius:10px; background:#ffffff10; border:1px solid var(--line); font-family:var(--display); font-weight:800; font-size:18px; }
+.opt p.desc { color:var(--muted); line-height:1.55; margin:6px 0 14px; max-width:960px; }
+.opt p.desc b { color:var(--ink); }
+.ask { margin-top:12px; background:#f2b54c10; border:1px solid #f2b54c40; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.5; color:var(--muted); max-width:960px; }
+.ask b { color:var(--gold-light); }
+
+.frame-wrap { width:100%; overflow:hidden; border-radius:14px; border:1px solid var(--line); box-shadow:0 30px 60px -20px #000c; }
+.frame { width:1280px; height:760px; transform-origin:0 0; position:relative; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%, var(--mat-center), var(--mat-mid) 55%, var(--bg-deep)); font-size:14px; }
+.topbar { height:52px; display:flex; align-items:center; gap:18px; padding:0 28px; border-bottom:1px solid #ffffff10; }
+.brand { font-family:var(--display); font-weight:800; font-size:18px; color:var(--gold-light); }
+.nav { display:flex; gap:18px; color:var(--muted); font-size:13px; }
+.nav b { color:var(--ink); font-weight:600; }
+.art { background-size:cover; background-position:center 30%; background-color:#1b2a44; }
+.btn-gold { border:0; border-radius:99px; background:linear-gradient(#ffd27a,var(--gold) 55%,var(--gold-deep)); color:#2a1800; font-family:var(--display); font-weight:800; letter-spacing:.06em; box-shadow:0 8px 24px -8px #f2b54c99, inset 0 1px 0 #fff8; }
+.btn-ghost { border:1px solid #ffffff26; background:#ffffff08; color:var(--ink); border-radius:99px; font-weight:600; font-family:var(--body); }
+.seg { display:inline-flex; background:#00000040; border:1px solid #ffffff14; border-radius:10px; padding:3px; gap:2px; }
+.seg span { padding:8px 16px; border-radius:7px; color:var(--muted); font-weight:600; font-size:14px; white-space:nowrap; }
+.seg span.on { background:#f2b54c22; color:var(--gold-light); box-shadow:inset 0 0 0 1px #f2b54c80; }
+.lbl { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:8px; }
+.help { color:var(--muted); font-size:12.5px; margin-top:7px; line-height:1.4; }
+.pips { display:flex; gap:3px; }
+.pips i { width:14px; height:14px; border-radius:50%; display:block; border:1px solid #0006; }
+.W{background:#f6efd2}.U{background:#3d8fd8}.B{background:#5b5060}.R{background:#e0603c}.G{background:#3f9d5a}
+.badge { border:1px solid #ffffff30; border-radius:6px; padding:1px 6px; font-size:10px; font-weight:700; color:var(--ink); }
+.sel { display:inline-flex; justify-content:space-between; gap:10px; background:#00000050; border:1px solid #ffffff1c; border-radius:8px; padding:8px 12px; color:var(--ink); font-size:13px; }
+.sel::after { content:'▾'; color:var(--muted); }
+
+/* passos */
+.stepper { display:flex; justify-content:center; align-items:center; margin:20px 0 0; }
+.step { display:flex; align-items:center; gap:10px; color:var(--muted); font-weight:600; }
+.step i { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1px solid #ffffff30; font-style:normal; font-size:13px; }
+.step.done { color:var(--ink); } .step.done i { background:#63d68f22; border-color:var(--heal); color:var(--heal); }
+.step.done small { color:var(--muted); font-weight:500; margin-left:2px; }
+.step.cur { color:var(--ink); } .step.cur i { background:var(--gold); border-color:var(--gold); color:#2a1800; }
+.sbar { width:60px; height:1px; background:#ffffff26; margin:0 14px; }
+h3.q { text-align:center; font-family:var(--display); font-size:30px; margin:22px 0 4px; }
+.sub { text-align:center; color:var(--muted); margin-bottom:24px; }
+.foot { position:absolute; bottom:0; left:0; right:0; height:84px; display:flex; align-items:center; gap:18px; padding:0 40px; border-top:1px solid #ffffff12; background:#060912cc; }
+.foot .summary { color:var(--muted); font-size:13px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.foot .summary b { color:var(--ink); font-weight:600; }
+.chipx { border:1px solid #ffffff1f; background:#ffffff08; border-radius:99px; padding:5px 11px; color:var(--ink); font-weight:600; font-size:12.5px; }
+.foot .right { margin-left:auto; display:flex; gap:12px; align-items:center; }
+
+/* passo 1 */
+.modes { display:grid; grid-template-columns:repeat(2,420px); gap:26px; justify-content:center; }
+.mode { border-radius:20px; overflow:hidden; border:1px solid #ffffff18; background:#0b1322; position:relative; }
+.mode .art { height:250px; position:relative; }
+.mode .art::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 45%, #0b1322); }
+.mode .t { padding:0 24px 22px; margin-top:-40px; position:relative; z-index:1; }
+.mode h4 { font-family:var(--display); font-size:26px; margin:0 0 6px; }
+.mode p { color:var(--muted); margin:0; line-height:1.45; font-size:14px; }
+.mode.on { border-color:var(--gold); box-shadow:0 0 0 2px #f2b54c66, 0 20px 40px -14px #f2b54c55; }
+.mode .tag { position:absolute; top:14px; left:14px; z-index:2; background:#000a; color:var(--ink); font-size:11px; font-weight:700; padding:4px 9px; border-radius:99px; }
+.mode .tag.live { color:var(--heal); }
+.free-line { display:flex; justify-content:center; margin-top:20px; }
+.free-line span { display:flex; align-items:center; gap:10px; padding:10px 18px; border-radius:99px; border:1px solid #ffffff1a; background:#ffffff06; color:var(--muted); font-size:13.5px; }
+.free-line b { color:var(--ink); font-weight:600; }
+.free-line u { color:var(--gold-light); text-decoration:none; font-weight:600; }
+
+/* passo 2 */
+.panel2 { width:900px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; }
+.field { background:#0b1322b0; border:1px solid #ffffff12; border-radius:14px; padding:16px 18px; }
+.field.wide { grid-column:1/-1; }
+.seats { display:flex; gap:12px; margin-top:4px; }
+.seatc { flex:1; border-radius:12px; border:1px solid #ffffff1a; background:#ffffff06; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.seatc .h { display:flex; align-items:center; gap:8px; font-weight:700; font-family:var(--display); font-size:15px; }
+.seatc .n { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#ffffff14; font-size:12px; }
+.seatc.me { border-color:#f2b54c88; background:#f2b54c10; }
+.seatc.me .n { background:var(--gold); color:#2a1800; }
+.seatc .mini { display:inline-flex; background:#00000040; border-radius:8px; padding:2px; gap:2px; }
+.seatc .mini span { padding:5px 10px; font-size:12px; font-weight:600; color:var(--muted); border-radius:6px; }
+.seatc .mini span.on { background:#f2b54c22; color:var(--gold-light); box-shadow:inset 0 0 0 1px #f2b54c80; }
+.seatc small { color:var(--muted); font-size:12px; }
+.adv { grid-column:1/-1; color:var(--gold-light); font-weight:600; font-size:13px; text-align:center; }
+
+/* passo 3 */
+.deckbar { display:flex; align-items:center; gap:14px; padding:14px 40px 10px; }
+.search { display:flex; align-items:center; gap:8px; width:260px; padding:9px 14px; border-radius:99px; background:#00000040; border:1px solid #ffffff14; color:var(--muted); font-size:13px; }
+.cfilter { display:flex; gap:6px; }
+.cfilter i { width:26px; height:26px; border-radius:50%; border:2px solid #ffffff22; display:block; }
+.shelf-t { padding:6px 40px 8px; font-family:var(--display); font-weight:700; font-size:17px; }
+.shelf-t small { font-family:var(--body); font-weight:400; color:var(--muted); font-size:13px; margin-left:6px; }
+.grid { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; padding:0 40px; }
+.tile { border-radius:12px; overflow:hidden; background:#0b1322; border:1px solid #ffffff14; position:relative; }
+.tile .art { height:96px; }
+.tile .info { padding:8px 10px 10px; }
+.tile .nm { font-family:var(--display); font-weight:700; font-size:14px; line-height:1.2; }
+.tile .cmd { color:var(--gold); font-size:11px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile .meta { color:var(--muted); font-size:11px; margin-top:6px; display:flex; gap:6px; align-items:center; }
+.tile.on { border-color:var(--gold); box-shadow:0 0 0 2px #f2b54c66, 0 10px 30px -10px #f2b54c66; }
+.tile .chk { position:absolute; top:8px; right:8px; width:22px; height:22px; border-radius:50%; border:2px solid #fff9; background:#0006; }
+.tile.on .chk { background:var(--gold); border-color:var(--gold); }
+.tile.on .chk::after { content:'✓'; color:#2a1800; font-weight:800; font-size:13px; display:grid; place-items:center; height:100%; }
+.tile.new { display:grid; place-items:center; color:var(--gold-light); font-weight:600; border-style:dashed; min-height:168px; }
+.vsrow { display:flex; align-items:center; gap:10px; }
+.vsrow .me { width:44px; height:44px; border-radius:10px; }
+.vsrow .opp { width:36px; height:36px; border-radius:50%; border:2px solid #ffffff30; display:grid; place-items:center; color:var(--muted); font-weight:700; background-color:#ffffff0a; }
+.vsrow .opp.human { border-color:#59b5ff88; color:var(--glow); }
+.vs { font-family:var(--display); font-weight:800; color:var(--muted); font-size:12px; }
+
+/* celular */
+.phones { display:flex; gap:28px; flex-wrap:wrap; }
+.phone { width:300px; height:620px; border-radius:30px; border:1px solid #ffffff22; overflow:hidden; position:relative;
+  background:radial-gradient(ellipse at 50% 20%, var(--mat-center), var(--mat-mid) 60%, var(--bg-deep)); box-shadow:0 30px 60px -20px #000c; font-size:13px; }
+.phone .pt { padding:16px 16px 0; display:flex; justify-content:space-between; align-items:center; }
+.phone .dots { display:flex; gap:6px; } .phone .dots i { width:22px; height:4px; border-radius:2px; background:#ffffff26; display:block; } .phone .dots i.on { background:var(--gold); }
+.phone h5 { font-family:var(--display); font-size:22px; margin:16px 16px 12px; }
+.phone .pm { margin:0 16px 12px; border-radius:16px; overflow:hidden; border:1px solid #ffffff18; background:#0b1322; }
+.phone .pm .art { height:120px; }
+.phone .pm .t { padding:10px 14px 12px; } .phone .pm b { font-family:var(--display); font-size:18px; display:block; } .phone .pm small { color:var(--muted); }
+.phone .pm.on { border-color:var(--gold); box-shadow:0 0 0 2px #f2b54c55; }
+.phone .pf { position:absolute; left:0; right:0; bottom:0; padding:12px 16px 18px; background:#060912ee; border-top:1px solid #ffffff14; }
+.phone .pf .btn-gold { width:100%; height:48px; font-size:15px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="round">Rodada 2 · caminho A · item 158 do ROADMAP</span>
+  <h1>Configurar a partida, passo a passo</h1>
+  <p class="lead">Três passos: <b>1. Como jogar</b> → <b>2. A mesa</b> → <b>3. Seu deck</b>. A mesa livre vira um atalho pequeno embaixo do passo 1. A lista de salas públicas fica só na página Salas. A <b>mesa mista</b> (pessoas e bots na mesma sala) entra já agora, no passo 2 de “Com outras pessoas”. Os passos que já foram feitos ficam no topo, com a escolha ao lado, e dá para voltar a qualquer um clicando nele. Para quem joga sempre, a barra de baixo traz <b>Jogar de novo</b> com a última partida.</p>
+
+  <!-- ================= 1 ================= -->
+  <section class="opt">
+    <div class="opt-head"><span class="letter">1</span><h2>Como jogar</h2></div>
+    <p class="desc">Dois cartões grandes: um androide para <b>contra o computador</b> e quatro aventureiros numa mesa de taverna para <b>com outras pessoas</b>. A mesa livre fica numa linha discreta embaixo. Um clique no cartão já avança (o Continuar some).</p>
+    <div class="frame-wrap"><div class="frame">
+      <div class="topbar"><span class="brand">Mesa de Duelo</span><div class="nav"><b>Jogar</b><span>Decks</span><span>Salas</span><span>Novidades</span></div></div>
+      <div class="stepper"><div class="step cur"><i>1</i>Como jogar</div><div class="sbar"></div><div class="step"><i>2</i>A mesa</div><div class="sbar"></div><div class="step"><i>3</i>Seu deck</div></div>
+      <h3 class="q">Como você quer jogar?</h3>
+      <div class="sub">Dá para mudar depois, antes de começar.</div>
+      <div class="modes">
+        <div class="mode"><div class="art" data-art="Cyberdrive Awakener" style="background-position:center 20%"><span class="tag">🤖 Começa na hora</span></div><div class="t"><h4>Contra o computador</h4><p>De 1 a 3 oponentes controlados pela IA, com o deck e o jeito de jogar que você quiser.</p></div></div>
+        <div class="mode"><div class="art" data-art="You Meet in a Tavern" style="background-position:center 40%"><span class="tag live">● 38 pessoas jogando</span></div><div class="t"><h4>Com outras pessoas</h4><p>Crie uma sala para os amigos (e complete com bots, se quiser) ou entre com um código.</p></div></div>
+      </div>
+      <div class="free-line"><span>Só quer testar o deck? Abra uma <b>mesa livre</b>, sem regras automáticas. <u>Abrir →</u></span></div>
+      <div class="foot"><span class="summary">Última partida: <span class="chipx">Commander · 4 lugares · Horda Goblin</span></span><div class="right"><button class="btn-ghost" style="height:46px;padding:0 22px">↻ Jogar de novo</button></div></div>
+    </div></div>
+  </section>
+
+  <!-- ================= 2a ================= -->
+  <section class="opt">
+    <div class="opt-head"><span class="letter">2a</span><h2>A mesa: contra o computador</h2></div>
+    <p class="desc">Só o essencial à vista: <b>formato</b>, <b>lugares</b> (cada lugar aparece como um assento, com o seu destacado) e o <b>estilo dos bots</b>. Bracket máximo, deck de cada bot e “partida única ou melhor de três” ficam em “Ajustes dos bots”. Nada rola por dentro: Commander de 4 cabe inteiro.</p>
+    <div class="frame-wrap"><div class="frame">
+      <div class="topbar"><span class="brand">Mesa de Duelo</span><div class="nav"><b>Jogar</b><span>Decks</span><span>Salas</span><span>Novidades</span></div></div>
+      <div class="stepper"><div class="step done"><i>✓</i>Como jogar <small>· Computador</small></div><div class="sbar"></div><div class="step cur"><i>2</i>A mesa</div><div class="sbar"></div><div class="step"><i>3</i>Seu deck</div></div>
+      <h3 class="q">Monte a mesa</h3>
+      <div class="sub">O formato decide quais decks aparecem no próximo passo.</div>
+      <div class="panel2">
+        <div class="field wide"><div class="lbl">Formato</div><div class="seg"><span class="on">Commander</span><span>Commander Precon</span><span>Standard</span><span>Pauper</span><span>Sacola 50</span><span>Oathbreaker</span><span>Livre</span></div><div class="help">Commander: 100 cartas, um comandante, 40 de vida. O mais jogado na mesa.</div></div>
+        <div class="field wide"><div class="lbl">Lugares na mesa</div>
+          <div class="seats">
+            <div class="seatc me"><div class="h"><span class="n">1</span>Você</div><small>Seu deck, no próximo passo</small></div>
+            <div class="seatc"><div class="h"><span class="n">2</span>🤖 Bot</div><small>Deck aleatório</small></div>
+            <div class="seatc"><div class="h"><span class="n">3</span>🤖 Bot</div><small>Deck aleatório</small></div>
+            <div class="seatc"><div class="h"><span class="n">4</span>🤖 Bot</div><small>Gosmas de Uugguu</small></div>
+            <div style="display:flex;flex-direction:column;gap:6px;justify-content:center"><div class="seg" style="flex-direction:column"><span>－</span><span>＋</span></div></div>
+          </div></div>
+        <div class="field"><div class="lbl">Jeito de jogar dos bots</div><div class="seg"><span class="on">Equilibrado</span><span>Agressivo</span><span>Cauteloso</span></div><div class="help">Ataca quando vale a pena e segura o que precisa para se defender.</div></div>
+        <div class="field"><div class="lbl">Força dos decks dos bots</div><div class="seg"><span>Qualquer</span><span class="on">Até B2</span><span>B3</span><span>B4</span></div><div class="help">Igual ao seu deck (Bracket 2). Muda sozinho quando você troca de deck.</div></div>
+        <div class="adv">Ajustes dos bots: deck de cada um, só da série do seu deck, partida única ou melhor de três ▾</div>
+      </div>
+      <div class="foot"><span class="summary"><span class="chipx">Commander</span><span class="chipx">Você + 3 bots</span><span class="chipx">Equilibrados · até B2</span></span><div class="right"><button class="btn-ghost" style="height:46px;padding:0 20px">← Voltar</button><button class="btn-gold" style="height:52px;width:220px;font-size:16px">ESCOLHER DECK →</button></div></div>
+    </div></div>
+  </section>
+
+  <!-- ================= 2b ================= -->
+  <section class="opt">
+    <div class="opt-head"><span class="letter">2b</span><h2>A mesa: com outras pessoas (mesa mista)</h2></div>
+    <p class="desc">Em cima, <b>Criar uma sala</b> ou <b>Entrar com código</b> (o link “Ver salas públicas” leva para a página Salas). Ao criar, cada lugar escolhe <b>Pessoa</b> ou <b>Bot</b>: dá para jogar em 2 amigos contra 2 bots. Lugar de pessoa fica esperando na sala; lugar de bot já começa ocupado. Seu nome e o tipo de sala (pública ou privada) também ficam aqui.</p>
+    <div class="frame-wrap"><div class="frame">
+      <div class="topbar"><span class="brand">Mesa de Duelo</span><div class="nav"><b>Jogar</b><span>Decks</span><span>Salas</span><span>Novidades</span></div></div>
+      <div class="stepper"><div class="step done"><i>✓</i>Como jogar <small>· Com pessoas</small></div><div class="sbar"></div><div class="step cur"><i>2</i>A mesa</div><div class="sbar"></div><div class="step"><i>3</i>Seu deck</div></div>
+      <div style="display:flex;justify-content:center;gap:14px;margin-top:20px"><div class="seg"><span class="on">Criar uma sala</span><span>Entrar com código</span></div><span style="align-self:center;color:var(--gold-light);font-weight:600;font-size:13px">Ver salas públicas →</span></div>
+      <div class="panel2" style="margin-top:18px">
+        <div class="field"><div class="lbl">Formato</div><div class="seg"><span class="on">Commander</span><span>Standard</span><span>Pauper</span><span>Mais ▾</span></div></div>
+        <div class="field"><div class="lbl">Seu nome</div><div class="sel" style="width:100%;justify-content:flex-start;--x:0">Jogador</div><style>.field .sel[style*="--x"]::after{content:none}</style></div>
+        <div class="field wide"><div class="lbl">Lugares na mesa</div>
+          <div class="seats">
+            <div class="seatc me"><div class="h"><span class="n">1</span>Você</div><small>Anfitrião</small></div>
+            <div class="seatc"><div class="h"><span class="n">2</span>Pessoa</div><div class="mini"><span class="on">👤 Pessoa</span><span>🤖 Bot</span></div><small>Espera alguém entrar</small></div>
+            <div class="seatc"><div class="h"><span class="n">3</span>Bot</div><div class="mini"><span>👤 Pessoa</span><span class="on">🤖 Bot</span></div><small>Deck aleatório · Equilibrado</small></div>
+            <div class="seatc"><div class="h"><span class="n">4</span>Bot</div><div class="mini"><span>👤 Pessoa</span><span class="on">🤖 Bot</span></div><small>Deck aleatório · Equilibrado</small></div>
+            <div style="display:flex;flex-direction:column;gap:6px;justify-content:center"><div class="seg" style="flex-direction:column"><span>－</span><span>＋</span></div></div>
+          </div><div class="help">2 pessoas e 2 bots. A partida começa quando a outra pessoa entrar e todos tiverem deck.</div></div>
+        <div class="field"><div class="lbl">Tipo de sala</div><div class="seg"><span>Pública</span><span class="on">Privada</span></div><div class="help">Só entra quem tiver o link ou o código.</div></div>
+        <div class="field"><div class="lbl">Partida</div><div class="seg"><span class="on">Única</span><span>Melhor de três</span></div><div class="help">Código da sala e servidor: em “Mais ajustes”.</div></div>
+      </div>
+      <div class="foot"><span class="summary"><span class="chipx">Commander</span><span class="chipx">Você + 1 pessoa + 2 bots</span><span class="chipx">Privada</span></span><div class="right"><button class="btn-ghost" style="height:46px;padding:0 20px">← Voltar</button><button class="btn-gold" style="height:52px;width:220px;font-size:16px">ESCOLHER DECK →</button></div></div>
+    </div></div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="opt">
+    <div class="opt-head"><span class="letter">3</span><h2>Seu deck</h2></div>
+    <p class="desc">A estante na largura toda, só com os decks que servem no formato escolhido (seus primeiro, depois os prontos), com busca e cores. Embaixo, a partida como ela vai ser: <b>seu deck × os oponentes</b>, e o botão final (<b>Jogar</b> contra o computador, <b>Criar sala</b> com pessoas; nesse caso dá para seguir sem deck e escolher dentro da sala).</p>
+    <div class="frame-wrap"><div class="frame">
+      <div class="topbar"><span class="brand">Mesa de Duelo</span><div class="nav"><b>Jogar</b><span>Decks</span><span>Salas</span><span>Novidades</span></div></div>
+      <div class="stepper"><div class="step done"><i>✓</i>Como jogar <small>· Computador</small></div><div class="sbar"></div><div class="step done"><i>✓</i>A mesa <small>· Commander, 4 lugares</small></div><div class="sbar"></div><div class="step cur"><i>3</i>Seu deck</div></div>
+      <div class="deckbar"><span class="search">🔍 Buscar um deck</span><div class="cfilter"><i class="W"></i><i class="U"></i><i class="B"></i><i class="R"></i><i class="G"></i></div><span style="margin-left:auto;color:var(--gold-light);font-weight:600;font-size:13px">Gerenciar meus decks</span></div>
+      <div class="shelf-t">Meus decks <small>2 servem para Commander</small></div>
+      <div class="grid">
+        <div class="tile on"><div class="art" data-art="Krenko, Mob Boss"></div><span class="chk"></span><div class="info"><div class="nm">Horda Goblin</div><div class="cmd">♛ Krenko, Mob Boss</div><div class="meta"><div class="pips"><i class="R"></i></div><span class="badge">B2</span><span>R$ 310</span></div></div></div>
+        <div class="tile"><div class="art" data-art="Y'shtola, Night's Blessed"></div><span class="chk"></span><div class="info"><div class="nm">Bênção de Y'shtola</div><div class="cmd">♛ Y'shtola, Night's Blessed</div><div class="meta"><div class="pips"><i class="W"></i><i class="U"></i><i class="B"></i></div><span class="badge">B3</span><span>R$ 820</span></div></div></div>
+        <div class="tile new">＋ Criar ou importar</div>
+      </div>
+      <div class="shelf-t" style="margin-top:12px">Decks prontos <small>Commander · escolha um ou faça a sua versão</small></div>
+      <div class="grid">
+        <div class="tile"><div class="art" data-art="Locutus of Borg"></div><span class="chk"></span><div class="info"><div class="nm">Assimilação de Locutus</div><div class="cmd">♛ Locutus of Borg</div></div></div>
+        <div class="tile"><div class="art" data-art="Edgar Markov"></div><span class="chk"></span><div class="info"><div class="nm">Sangue de Edgar</div><div class="cmd">♛ Edgar Markov</div></div></div>
+        <div class="tile"><div class="art" data-art="Uugguu, the Omniplasm"></div><span class="chk"></span><div class="info"><div class="nm">Gosmas de Uugguu</div><div class="cmd">♛ Uugguu, the Omniplasm</div></div></div>
+        <div class="tile"><div class="art" data-art="Atraxa, Praetors' Voice"></div><span class="chk"></span><div class="info"><div class="nm">Vozes de Atraxa</div><div class="cmd">♛ Atraxa, Praetors' Voice</div></div></div>
+        <div class="tile"><div class="art" data-art="Jean-Luc Picard, Luminary"></div><span class="chk"></span><div class="info"><div class="nm">Diplomacia de Picard</div><div class="cmd">♛ Jean-Luc Picard</div></div></div>
+        <div class="tile"><div class="art" data-art="Commander Spock"></div><span class="chk"></span><div class="info"><div class="nm">Lógica de Spock</div><div class="cmd">♛ Commander Spock</div></div></div>
+      </div>
+      <div class="foot"><div class="vsrow"><div class="me art" data-art="Krenko, Mob Boss"></div><div><b style="font-family:var(--display)">Horda Goblin</b><div style="color:var(--muted);font-size:12px">Bracket 2 · válido para Commander</div></div><span class="vs" style="margin:0 6px">VS</span><span class="opp">?</span><span class="opp">?</span><span class="opp art" data-art="Uugguu, the Omniplasm"></span></div><div class="right"><button class="btn-ghost" style="height:46px;padding:0 20px">← Voltar</button><button class="btn-gold" style="height:56px;width:230px;font-size:18px">▶ JOGAR</button></div></div>
+    </div></div>
+  </section>
+
+  <!-- ================= celular ================= -->
+  <section class="opt">
+    <div class="opt-head"><span class="letter">📱</span><h2>No celular</h2></div>
+    <p class="desc">Os mesmos passos, um por tela, com o botão de avançar fixo embaixo e os pontinhos no topo no lugar da barra de passos. Os lugares da mesa viram uma lista.</p>
+    <div class="phones">
+      <div class="phone"><div class="pt"><span class="brand" style="font-size:15px">Mesa de Duelo</span><div class="dots"><i class="on"></i><i></i><i></i></div></div><h5>Como você quer jogar?</h5>
+        <div class="pm"><div class="art" data-art="Cyberdrive Awakener" style="background-position:center 20%"></div><div class="t"><b>Contra o computador</b><small>Começa na hora</small></div></div>
+        <div class="pm"><div class="art" data-art="You Meet in a Tavern" style="background-position:center 40%"></div><div class="t"><b>Com outras pessoas</b><small><span style="color:var(--heal)">●</span> 38 jogando</small></div></div>
+        <div style="text-align:center;color:var(--muted);font-size:12px">Testar o deck? <span style="color:var(--gold-light);font-weight:600">Mesa livre →</span></div>
+        <div class="pf"><button class="btn-ghost" style="width:100%;height:44px">↻ Jogar de novo · Horda Goblin</button></div></div>
+      <div class="phone"><div class="pt"><span style="color:var(--muted)">← Voltar</span><div class="dots"><i class="on"></i><i class="on"></i><i></i></div></div><h5>Monte a mesa</h5>
+        <div style="padding:0 16px"><div class="lbl">Formato</div><div class="sel" style="width:100%">Commander</div>
+        <div class="lbl" style="margin-top:16px">Lugares</div>
+        <div class="seatc me" style="margin-bottom:8px"><div class="h"><span class="n">1</span>Você</div></div>
+        <div class="seatc" style="margin-bottom:8px;flex-direction:row;justify-content:space-between;align-items:center"><div class="h"><span class="n">2</span>Pessoa</div><div class="mini"><span class="on">👤</span><span>🤖</span></div></div>
+        <div class="seatc" style="margin-bottom:8px;flex-direction:row;justify-content:space-between;align-items:center"><div class="h"><span class="n">3</span>Bot</div><div class="mini"><span>👤</span><span class="on">🤖</span></div></div>
+        <div class="seatc" style="flex-direction:row;justify-content:space-between;align-items:center"><div class="h"><span class="n">4</span>Bot</div><div class="mini"><span>👤</span><span class="on">🤖</span></div></div>
+        <div class="lbl" style="margin-top:16px">Tipo de sala</div><div class="seg"><span>Pública</span><span class="on">Privada</span></div></div>
+        <div class="pf"><button class="btn-gold">ESCOLHER DECK →</button></div></div>
+      <div class="phone"><div class="pt"><span style="color:var(--muted)">← Voltar</span><div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></div></div><h5>Seu deck</h5>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px">
+          <div class="tile on"><div class="art" data-art="Krenko, Mob Boss" style="height:80px"></div><span class="chk"></span><div class="info"><div class="nm">Horda Goblin</div></div></div>
+          <div class="tile"><div class="art" data-art="Y'shtola, Night's Blessed" style="height:80px"></div><span class="chk"></span><div class="info"><div class="nm">Bênção de Y'shtola</div></div></div>
+          <div class="tile"><div class="art" data-art="Locutus of Borg" style="height:80px"></div><span class="chk"></span><div class="info"><div class="nm">Locutus</div></div></div>
+          <div class="tile"><div class="art" data-art="Edgar Markov" style="height:80px"></div><span class="chk"></span><div class="info"><div class="nm">Sangue de Edgar</div></div></div>
+        </div>
+        <div class="pf"><div class="vsrow" style="margin-bottom:10px;justify-content:center"><div class="me art" data-art="Krenko, Mob Boss" style="width:34px;height:34px"></div><span class="vs">VS</span><span class="opp human" style="width:30px;height:30px">👤</span><span class="opp" style="width:30px;height:30px">🤖</span><span class="opp" style="width:30px;height:30px">🤖</span></div><button class="btn-gold">CRIAR SALA</button></div></div>
+    </div>
+  </section>
+
+  <div class="ask"><b>Decidido em 02/12/2026:</b> caminho A (passo a passo), com a mesa livre pequena, androide no cartão do computador e mesa com quatro pessoas no de pessoas; salas públicas só na página Salas; mesa mista já na primeira entrega. <b>Em aberto</b> (item 158 do ROADMAP): as artes dos dois cartões, como a mesa mista aparece (2b ou só na sala de espera) e se a tela inicial abre direto no passo 1.</div>
+</div>
+<script>
+document.querySelectorAll('[data-art]').forEach(el => {
+  el.style.backgroundImage = `url("https://api.scryfall.com/cards/named?exact=${encodeURIComponent(el.dataset.art)}&format=image&version=art_crop")`;
+});
+const fit = () => document.querySelectorAll('.frame-wrap').forEach(w => {
+  const f = w.firstElementChild, s = w.clientWidth / 1280;
+  f.style.transform = `scale(${s})`; w.style.height = `${760 * s}px`;
+});
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
