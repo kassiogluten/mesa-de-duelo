@@ -827,6 +827,20 @@ Partidas e salas que ninguém está usando seguram memória e, com a fila, tamb�
 - [ ] Mais de um servidor: só se uma máquina não bastar; alternativas no item 160 (seletor, distribuição automática, separar por tipo de partida).
 - [ ] Processar no aparelho do jogador: item 161 (partida contra o computador no PC do jogador, estado só com o que mudou).
 
+**Ideia alternativa: desativar os bots enquanto o servidor estiver cheio (03/12/2026, a discutir).**
+
+Pela medição em produção, a partida de Commander contra o computador custa ~0,15 núcleo e a de 4 pessoas ~0,06, e no pico há de 10 a 18 partidas contra o computador para 1 a 6 em rede. Desligar os bots quando o servidor está cheio atacaria direto o que pesa. Variações, da mais dura à mais leve:
+
+- **(a) Sem partida nova contra o computador** com o estado Cheio (item 159): o botão "Computador" fica indisponível, com a explicação e um atalho para as salas públicas (`/salas`) e para criar sala. Quem já está jogando continua.
+- **(b) Só o Commander com 3 bots fica indisponível**; duelo contra 1 bot e Commander com 1 ou 2 bots continuam (o duelo contra o computador custa bem menos, ~0,06 núcleo, pela mesma medição).
+- **(c) Menos bots por mesa**: no Cheio, o Commander contra o computador sai com no máximo 2 bots.
+- **(d) Bots mais leves em vez de desligados**: no Cheio, as partidas novas contra o computador usam a IA sem Monte Carlo (item 124, decisão B), mais fraca e bem mais barata; mais simples para o jogador do que proibir.
+- **(e) "Completar com o computador" nas salas** (`fill-computers`) indisponível no Cheio.
+
+Pontos a pesar: a maior parte de quem joga hoje joga contra o computador, então (a) recusa a maioria das pessoas justamente no pico, e partida em rede depende de achar gente; com a fila (parte 2), (a) vira "fila só para partidas contra o computador", que pode ser a forma mais justa. A explicação no momento da escolha usa o estado do servidor e os textos do item 159. Pode ser alternativa à fila ou complemento (a fila para quem está sem conta, e (b), (c) ou (d) para todos).
+
+A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela.
+
 **Sugestões: o que medir, o que limitar e como aliviar (03/12/2026, a escolher depois da medição).**
 
 Cada sugestão vira tarefa da parte 3, ou decisão, quando for escolhida. Os pontos marcados com "hoje" foram conferidos no código nesse dia.
