@@ -1,4 +1,35 @@
 {
+  "0.275.0": {
+    "Bots nos lugares da sala": [
+      { "img": "0.275.0/sala-lugares.webp", "legenda": "A sala de espera com você, um lugar vago para uma pessoa e dois bots: um com deck escolhido e outro com deck aleatório." },
+      { "img": "0.275.0/sala-ajustes-bots.webp", "legenda": "Ajustes dos bots: o deck, o jeito de jogar e a força de cada um." },
+      { "img": "0.275.0/sala-comecar.webp", "legenda": "Embaixo, quem está na mesa, Completar com bots e Começar." }
+    ],
+    "Ajustar a mesa sem sair da sala": [
+      { "img": "0.275.0/sala-lugares.webp", "legenda": "No alto, o formato, pública ou privada e a duração; ao lado dos lugares, − e + para mudar quantos jogam." }
+    ],
+    "Sala de espera de cara nova": [
+      { "img": "0.275.0/sala-celular.webp", "legenda": "A sala no celular: um lugar por linha, com Completar com bots, Sair e Começar presos embaixo." }
+    ],
+    "Bots na lista de Salas": [
+      { "img": "0.275.0/salas-bots.webp", "legenda": "Na lista de Salas, os lugares da mesa: Ana, um lugar vago e dois bots, um com a arte do deck escolhido e outro com o robô." }
+    ],
+    "Tela inicial nova": [
+      { "img": "0.275.0/saguao.webp", "legenda": "Monte sua mesa, com Nova mesa e Entrar com código, e ao lado a última partida com Jogar de novo." },
+      { "img": "0.275.0/saguao-boas-vindas.webp", "legenda": "Na primeira visita, os quatro decks para começar e o Jogar com bots." },
+      { "img": "0.275.0/saguao-codigo.webp", "legenda": "Entrar com código: o seu nome e o código da sala de quem convidou." },
+      { "img": "0.275.0/saguao-celular.webp", "legenda": "No celular, a mesa ilustrada no alto do cartão e os botões embaixo." }
+    ],
+    "Contra o computador agora é uma mesa com bots": [
+      { "img": "0.275.0/sala-lugares.webp", "legenda": "A Nova mesa abre a sala com bots nos lugares; cada um com o seu deck e o seu jeito de jogar." }
+    ],
+    "Estado do servidor no topo": [
+      { "img": "0.275.0/saguao-estado.webp", "legenda": "O selo Tranquilo no alto da tela inicial, ao lado dos avisos." }
+    ],
+    "Rodapé novo": [
+      { "img": "0.275.0/rodape.webp", "legenda": "O rodapé da tela inicial: a marca, as cores de mana, os caminhos da mesa, o contato e o aviso da Wizards." }
+    ]
+  },
   "0.273.0": {
     "Dicas da mesa na tela inicial": [
       { "img": "0.273.0/dicas-coluna.webp", "legenda": "As dicas embaixo de Avisos e Novidades, aqui a de escolher a arte de cada carta, com cinco artes do Anel Solar, e as setas e as bolinhas para passar." },

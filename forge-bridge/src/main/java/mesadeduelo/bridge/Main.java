@@ -78,6 +78,7 @@ public final class Main {
         if (!"watch".equals(mode)) {
             Rooms rooms = new Rooms();
             if (!"replay".equals(mode)) MatchCpu.SHARED.start();
+            BotThinking.SHARED.register();
             if ("replay".equals(mode)) {
                 if (!opt.containsKey("relato")) throw new IllegalArgumentException("Informe o relato: --relato=/caminho/R-XXXX.json.gz");
                 JsonObject journal = Replay.journalOf(Path.of(opt.get("relato")));

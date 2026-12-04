@@ -1018,6 +1018,7 @@ A pergunta: uma partida de Commander com 1 pessoa e 3 bots usa mais o servidor q
 
 Quando houver X partidas em jogo (mais as salas aguardando), quem não está com a conta conectada espera numa fila em vez de abrir mais uma partida; quem está com a conta passa direto (o que também incentiva criar conta). Quem já está numa partida nunca é afetado.
 
+- **Reavaliada em 04/12/2026, antes de implementar**: a saturação em ~12 partidas e os ~0,15 núcleo do Commander contra o computador foram medidos com os jogos fantasmas rodando (parte 1), que gastavam CPU sem aparecer na contagem; às 6h de 04/12, com 1 partida, a CPU estava em 89%. A fila espera alguns dias de medição em produção depois do deploy das correções (CPU por partida, peso e vez de pensar dos bots). Também a decidir com esses números: se a fila conta partidas ou bots (a sala só com pessoas quase não pesa), e se o Médio fica mais leve.
 - [ ] Dois limites configuráveis sem reiniciar (propriedade do servidor e campos na área de admin): X para quem está sem conta e o teto maior para todos. Começam em 10 e 12 (abaixo da saturação medida, ~12 partidas, ver "Medição em produção"); sobem quando o Monte Carlo mais leve ou uma máquina maior abrirem folga.
 - [ ] Fila no servidor, em memória, por ordem de chegada (quem tem conta na frente, quando passar do teto maior): o pedido de começar partida contra o computador ou de criar sala entra nela; sai da fila quem desconectar ou cancelar; quando vaga um lugar, o primeiro é chamado e tem alguns segundos para começar antes de passar a vez.
 - [ ] Nunca barrados: entrar numa sala já criada, voltar à partida (`rejoin`, inclusive depois de recarregar), revanche, próximo jogo da série na mesma sala e assistir. As salas de teste do Laboratório (abertas a todos) estão em aberto na spec.
@@ -1085,6 +1086,14 @@ Tarefas:
   >
   > Quando o servidor está cheio, o computador pensa menos em cada jogada: as partidas ficam rápidas para todos, e ele fica um pouco mais fraco até o movimento baixar. Quem tem conta mantém um oponente mais forte.
 - [x] Teste do servidor: peso por estado e por nível, troca no meio da partida valendo na decisão seguinte, piso pelo maior nível da mesa. Feito em 03/12/2026 (`BotWeightTest`).
+
+**Vez de pensar dos bots (decidido em 04/12/2026).**
+
+No máximo uma decisão de computador por núcleo ao mesmo tempo, no servidor inteiro, e as outras esperam na ordem de chegada. Com o servidor cheio, só os computadores ficam mais lentos; as partidas entre pessoas e a publicação do estado deixam de disputar a CPU com todos os bots pensando juntos. Não muda a partida que a pessoa escolheu (ao contrário das ideias de menos bots abaixo) nem depende dos limites da fila, que esperam a medição em produção.
+
+- [x] Servidor: `BotThinking` (a vez, por jogo, com `mesa.bots.simultaneos`, padrão um por núcleo) e `BotPlayer` (o jogador de IA do Forge que pede a vez na jogada com prioridade, no ataque e no bloqueio). A vez é pega antes de o Forge abrir o prazo de pensamento, então esperar não tira tempo do bot; não conta no teto de 5 s do turno; as cópias que a IA simula nunca pedem a vez; o jogo que passa a esperar uma pessoa devolve a vez; espera acima de `mesa.bots.esperaMaxMs` (30 s) pensa sem a vez. Métricas `mesa.bots.turn.permits`, `.thinking`, `.queued`, `.wait` (p50 e p95) e `.overflow`. Feito em 04/12/2026 (`BotThinkingTest`).
+- [x] Medido em 04/12/2026 (local, o servidor preso a 2 núcleos como a produção, 6 Commanders contra 3 bots no Pesado ao mesmo tempo por 150 s, uma rodada de cada): **com a vez (2 ao mesmo tempo)**, o `tick` médio foi 14 ms e o eco de um ping p95 11 ms; **sem limite**, 28 ms e 45 ms. Os bots esperaram em média 137 ms por decisão (p95 0,7 s) e jogaram 135 turnos contra 167 sem limite, mas sem limite o teto de 5 s entrou 84 vezes (bots caindo para o Leve porque a CPU disputada esticava o pensamento) contra 6 com a vez: com a vez, eles pensam menos turnos, mas na força escolhida. A CPU das partidas foi a mesma (129 s e 123 s).
+- [ ] Depois do deploy, conferir no painel a espera da vez (p95) e o tempo do `tick` com o servidor cheio, e ajustar `mesa.bots.simultaneos` (1 deixa um núcleo inteiro para o resto; 2 é o padrão).
 
 **Ideia alternativa: desativar os bots enquanto o servidor estiver cheio (03/12/2026, a discutir).**
 

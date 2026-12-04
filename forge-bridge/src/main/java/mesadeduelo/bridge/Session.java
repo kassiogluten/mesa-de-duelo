@@ -21,7 +21,6 @@ import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.FThreads;
 import forge.gui.interfaces.IGuiGame;
-import forge.player.GamePlayerUtil;
 import io.netty.channel.Channel;
 
 /**
@@ -306,7 +305,7 @@ final class Session {
             String name = aiNames != null ? aiNames.get(i) : aiDecks.size() == 1 ? "Oponente" : "Oponente " + (i + 1);
             List<String> styles = aiStyles;
             String style = styles != null && i < styles.size() ? styles.get(i) : aiStyle;
-            players.add(registered(aiDecks.get(i)).setPlayer(GamePlayerUtil.createAiPlayer(name, AiStyle.profile(style))));
+            players.add(registered(aiDecks.get(i)).setPlayer(BotPlayer.of(name, AiStyle.profile(style))));
         }
         // A cor do verso das cartas de cada jogador, sorteada na primeira partida e mantida nas revanches e entre os jogos.
         if (sleeves == null || sleeves.length != players.size()) sleeves = drawSleeves(players.size());
@@ -410,7 +409,10 @@ final class Session {
 
     JsonObject matchJson() {
         JsonObject o = new JsonObject();
-        o.addProperty("gameNumber", gameNumber); o.addProperty("over", matchOver()); o.addProperty("phase", matchPhase);
+        // O Forge marca a série como acabada um pouco antes de o ended() trocar a fase: o estado não diz "acabou" e
+        // "jogando" juntos.
+        boolean over = matchOver();
+        o.addProperty("gameNumber", gameNumber); o.addProperty("over", over); o.addProperty("phase", over ? "complete" : matchPhase);
         o.addProperty("abandoned", abandoned);
         Seat quitter = seriesQuitter;
         if (abandoned && quitter != null) o.addProperty("concededBy", quitter.name);
@@ -543,6 +545,8 @@ final class Session {
         }
         boolean waiting = false;
         for (Seat seat : seats) if (seat.taken && seat.pending() != null) { waiting = true; break; }
+        // O bot esperando a vez de pensar (BotThinking) também não está pensando: não conta no teto do turno.
+        if (BotThinking.SHARED.waiting(game)) waiting = true;
         pace.tick(game, game.getPhaseHandler().getTurn(), waiting, BotWeight.floor(server, BotWeight.tier(seats)), now);
     }
 
