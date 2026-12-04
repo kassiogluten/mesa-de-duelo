@@ -1198,3 +1198,17 @@ Como aliviar sem limitar quem joga:
 
 - [x] O `JAVA_OPTS` (`-Xmx4g`) controla a memória da ponte; existe limite parecido para CPU? Respondido em 03/12/2026: o `-Xmx4g` limita só o heap da JVM (o processo usa mais: threads, metaspace, buffers da rede), e **nada limita a CPU hoje**: o `docker-compose.yml` não tem `cpus` nem `mem_limit` em nenhum serviço, e a JVM enxerga e usa todos os núcleos da máquina. Dá para limitar em dois níveis: no container (`cpus`, `cpu_shares` e `mem_limit` no `docker-compose.yml`, ou nos limites de recurso do serviço no Coolify) e na JVM (`-XX:ActiveProcessorCount` faz a JVM se dimensionar para menos núcleos, mas não impede o uso; `-XX:ParallelGCThreads`/`ConcGCThreads` para o coletor). Um teto de CPU não recusa partidas, só deixa todas mais lentas quando a máquina enche: protege o resto (nginx, que serve o site e as imagens; Prometheus; Grafana), mas não substitui a fila da parte 2.
 - [ ] Decidir com os números da parte 1: `cpu_shares` mais alto para o `web` (nginx) do que para a ponte, para o site nunca ficar sem CPU; `mem_limit` na ponte um pouco acima do `-Xmx` (para o container cair e reiniciar em vez de levar a máquina junto); e se vale um teto de `cpus` na ponte ou só a fila.
+
+## 166. Redeploy agendado no Coolify, com o repositório atualizado
+
+Pedido em 03/12/2026. Hoje cada deploy no Coolify é feito à mão. A ideia é publicar sozinho o que entrou na `main`, num horário fixo e vazio, em vez de reiniciar a mesa no meio do movimento. O Coolify não tem um "redeploy agendado": as **Scheduled Tasks** dele só rodam um comando dentro de um container já no ar, sem rebuild. O caminho é chamar no horário a URL de deploy do recurso (`/api/v1/deploy?uuid=<uuid>&force=false`, com um token de API com permissão **deploy**). Cada deploy já baixa o último commit da branch configurada, desde que o campo **Git Commit SHA** do recurso fique vazio ou em `HEAD`.
+
+Todo deploy reconstrói e reinicia o servidor, o que derruba as partidas e salas abertas mesmo sem commit novo. Por isso o agendamento só faz o deploy quando a `main` mudou desde o último. Ligado ao item 165 ("deploy fora do horário de pico, com aviso antes" e reconexão espalhada) e ao item 159 (aviso aos jogadores).
+
+- [ ] No Coolify: ligar a API (**Settings → API Access**), criar o token em **Keys & Tokens → API tokens** e copiar a **Deploy Webhook** da aba **Webhooks** do recurso; testar à mão com `curl -H "Authorization: Bearer <token>" "<url>"`.
+- [ ] Workflow do GitHub Actions com `schedule` (e `workflow_dispatch` para rodar à mão), com o token e a URL nos segredos do repositório (`COOLIFY_TOKEN`, `COOLIFY_DEPLOY_URL`), fora do servidor.
+- [ ] Só fazer o deploy se a `main` mudou desde o último deploy publicado (comparar o commit da `main` com o da versão no ar, por exemplo pela versão que o site mostra, ou guardar o último commit publicado).
+- [ ] Só fazer o deploy com os testes da `main` passando (o workflow `Mesa` verde no último commit).
+- [ ] Horário: o mais vazio do painel de melhores horários (item 159), em UTC no `cron` do workflow.
+- [ ] Aviso antes: publicar um aviso do servidor alguns minutos antes do deploy ("A mesa vai reiniciar às 5h para atualizar"), pela área de admin, e esperar as partidas abertas acabarem ou um tempo máximo.
+- [ ] Decidir: deploy agendado (uma vez por dia, no horário vazio) ou **Automatic Deployment** do Coolify a cada push na `main` (mais simples, mas reinicia a qualquer hora). Recomendado o agendado, pelo motivo acima.
