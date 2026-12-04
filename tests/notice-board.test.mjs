@@ -77,12 +77,12 @@ test('the best hours bar marks the current hour and says the quiet stretch', () 
   assert.equal(brasiliaHour(Date.UTC(2026, 11, 3, 15, 30)), 12);
 });
 
-test('a lighter computer gets a sentence in the strip and in the panel; the normal weight says nothing', () => {
-  assert.match(stripHTML({ level: 'cheio', since: 0, bots: 'leve' }), /O computador está mais rápido e um pouco mais fraco/);
-  assert.match(stripHTML({ level: 'movimentado', since: 0, bots: 'medio' }), /um pouco mais rápido e mais fraco/);
-  assert.doesNotMatch(stripHTML({ level: 'tranquilo', since: 0, bots: 'pesado' }), /computador/);
+test('lighter bots get a sentence in the strip and in the panel; the normal weight says nothing', () => {
+  assert.match(stripHTML({ level: 'cheio', since: 0, bots: 'leve' }), /Os bots estão mais rápidos e um pouco mais fracos/);
+  assert.match(stripHTML({ level: 'movimentado', since: 0, bots: 'medio' }), /um pouco mais rápidos e mais fracos/);
+  assert.doesNotMatch(stripHTML({ level: 'tranquilo', since: 0, bots: 'pesado' }), /bots (estão|pensam)/);
   const panel = panelHTML({ status: { level: 'cheio', since: 0, bots: 'leve' }, notice: null, posts: [], hours: null }, [], 0);
-  assert.match(panel, /Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar\./);
+  assert.match(panel, /Servidor cheio: os bots pensam mais rápido, e ficam um pouco mais fracos, até o movimento baixar\./);
   assert.doesNotMatch(panelHTML({ status: { level: 'cheio', since: 0 }, notice: null, posts: [], hours: null }, [], 0), /avisos-bots/);
 });
 

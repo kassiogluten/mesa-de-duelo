@@ -30,7 +30,7 @@ app.innerHTML = `
   </header>
   <main class="vis pt-pagina">
     <h1>Minhas partidas</h1>
-    <p class="vis-lead">As partidas que você jogou com a conta conectada, contra o computador ou em salas, e as últimas gravadas neste aparelho, para rever. Só você vê esta página.</p>
+    <p class="vis-lead">As partidas que você jogou com a conta conectada, contra bots ou em salas, e as últimas gravadas neste aparelho, para rever. Só você vê esta página.</p>
     <div data-conteudo></div>
     <section class="pt-gravadas" data-gravadas aria-label="Partidas gravadas neste aparelho"></section>
   </main>`;

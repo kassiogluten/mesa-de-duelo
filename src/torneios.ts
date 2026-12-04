@@ -74,7 +74,8 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 async function carregarLista() {
   const meu = ++pedido;
   if (!contasLigadas()) { aviso('<p>As contas não estão ligadas neste servidor.</p>'); return; }
-  if (!contaSessao()) { conteudo.innerHTML = vazioHTML(ILL_TROFEU, 'Entre com a conta para criar torneios.', 'Use o botão <strong>Fazer login com o Google</strong>, no alto da página. Para acompanhar um torneio, basta o link que o organizador compartilhou.'); return; }
+  // Sem a conta: o Novo torneio aparece trancado, e tocar nele pede o login.
+  if (!contaSessao()) { conteudo.innerHTML = `${criarHTML(true)}${vazioHTML(ILL_TROFEU, 'Entre com a conta para criar torneios.', 'Para acompanhar um torneio, basta o link que o organizador compartilhou.')}`; return; }
   aviso('<p>Carregando…</p>');
   try {
     const r = await api<{ torneios: Resumo[] }>('');

@@ -180,7 +180,7 @@ final class Session {
      * a partida em seguida. Devolve quantos computadores entraram.
      */
     synchronized int fillWithComputers() {
-        if (!room || lab != null || started()) throw new IllegalArgumentException("Só dá para completar com computadores antes de a partida começar.");
+        if (!room || lab != null || started()) throw new IllegalArgumentException("Só dá para completar com bots antes de a partida começar.");
         return RoomBots.fillAndCompact(this);
     }
 

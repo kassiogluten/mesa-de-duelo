@@ -57,7 +57,7 @@ export const coresHTML = (cores?: string) => cores ? manaHTML([...cores].map(c =
 const RESULTADO: Record<Resultado, string> = { vitoria: 'Vitória', derrota: 'Derrota', empate: 'Empate', queda: 'Sem vencedor' };
 
 /** Quem estava do outro lado: "Computador" ou o nome digitado na sala. */
-export const nomeDoOponente = (o: Oponente) => o.ia ? `Computador${o.estilo && o.estilo !== DEFAULT_AI_STYLE && aiStyleName(o.estilo) ? ` ${aiStyleName(o.estilo).toLowerCase()}` : ''}` : o.nome || 'Jogador';
+export const nomeDoOponente = (o: Oponente) => o.ia ? `Bot${o.estilo && o.estilo !== DEFAULT_AI_STYLE && aiStyleName(o.estilo) ? ` ${aiStyleName(o.estilo).toLowerCase()}` : ''}` : o.nome || 'Jogador';
 const deckDoOponente = (o: Oponente) => o.comandante || o.deck || '';
 
 export function sequenciaTexto(s?: Numeros['sequencia']) {
@@ -126,7 +126,7 @@ export function resultadoGravado(g: Pick<ReplaySummary, 'finished' | 'winner' | 
 /** As partidas guardadas neste aparelho (as últimas, com ou sem conta), cada uma com Rever e Apagar. */
 export function gravadasHTML(lista: ReplaySummary[], nomeDoFormato: NomeDoFormato, limite: number) {
   const itens = lista.map(g => {
-    const outros = g.players.filter(p => p.id !== g.you).map(p => p.ai ? 'Computador' : p.name || 'Jogador');
+    const outros = g.players.filter(p => p.id !== g.you).map(p => p.ai ? 'Bot' : p.name || 'Jogador');
     const sobre = [g.format ? nomeDoFormato(g.format) : '', g.turns ? `${g.turns} ${g.turns === 1 ? 'turno' : 'turnos'}` : ''].filter(Boolean).join(' · ');
     const iso = new Date(g.startedAt).toISOString();
     const classe = ({ 'Vitória': 'r-vitoria', 'Derrota': 'r-derrota' } as Record<string, string>)[resultadoGravado(g)] ?? 'r-queda';
@@ -176,7 +176,7 @@ export function numerosHTML(n: Numeros, nomeDoFormato: NomeDoFormato) {
   const grupos = [
     grupoHTML('Por deck', n.porDeck.map(g => ({ nome: g.nome || 'Deck sem nome', g }))),
     grupoHTML('Por formato', n.porFormato.map(g => ({ nome: nomeDoFormato(g.formato), g }))),
-    grupoHTML('Por oponente', n.porOponente.map(g => ({ nome: g.tipo === 'ia' ? 'Contra o computador' : 'Contra pessoas', g }))),
+    grupoHTML('Por oponente', n.porOponente.map(g => ({ nome: g.tipo === 'ia' ? 'Contra bots' : 'Contra pessoas', g }))),
     mediasHTML(n.estatisticas),
   ].join('');
   return `<div class="pt-cartoes">${cartoes}</div>${n.partidas ? `<div class="pt-grupos">${grupos}</div>` : ''}`;

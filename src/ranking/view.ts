@@ -1,4 +1,5 @@
 // Ranking (/ranking): o pódio e a lista do que GET /api/ranking devolve, em HTML. Sem DOM, para os testes.
+import { LOCK_HTML, lockedAttrs } from '../ui/loginGate';
 import { esc, pip } from '../ui/cardtext';
 
 /** Uma linha do ranking, como a ponte manda (PublicRanking.java). */
@@ -75,7 +76,7 @@ export function rankingHTML(linhas: Linha[], arte: Arte = semArte) {
 
 const MODOS: Record<Modo, { titulo: string; sub: string; vazio: string }> = {
   rede: { titulo: 'Em rede', sub: 'Contra outras pessoas, nas salas.', vazio: 'Ninguém venceu uma partida em rede' },
-  ia: { titulo: 'Contra o computador', sub: 'Partidas contra a IA, em qualquer estilo.', vazio: 'Ninguém venceu o computador' },
+  ia: { titulo: 'Contra bots', sub: 'Partidas contra a IA, em qualquer estilo.', vazio: 'Ninguém venceu os bots' },
 };
 
 /** Um pódio (em rede ou contra o computador) do período. */
@@ -98,7 +99,7 @@ export function abasHTML(periodo: Periodo, mes: string) {
 export type SuaConta = { tipo: 'sem-conta' } | { tipo: 'carregando' } | { tipo: 'visivel' | 'oculta'; nome: string; ocupado?: boolean; erro?: string };
 export function suaContaHTML(c: SuaConta) {
   if (c.tipo === 'carregando') return '';
-  if (c.tipo === 'sem-conta') return `<p>Quer aparecer aqui? <strong>Entre com a conta</strong> (no canto de cima) e jogue: as vitórias com a conta conectada passam a contar.</p>`;
+  if (c.tipo === 'sem-conta') return `<p>Quer aparecer aqui? <strong>Entre com a conta</strong> e jogue: as vitórias com a conta conectada passam a contar.</p><button type="button" class="arena-btn secondary"${lockedAttrs('ranking')}>${LOCK_HTML}Aparecer no ranking</button>`;
   const botao = (rotulo: string) => `<button type="button" class="arena-btn secondary" data-rk-oculto="${c.tipo === 'visivel'}"${c.ocupado ? ' disabled' : ''}>${rotulo}</button>`
     + (c.erro ? `<p class="rk-conta-erro" role="alert">${esc(c.erro)}</p>` : '');
   return c.tipo === 'visivel'

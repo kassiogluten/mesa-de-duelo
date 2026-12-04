@@ -30,7 +30,7 @@ app.innerHTML = `
   </header>
   <main class="vis sl-pagina">
     <h1>Salas</h1>
-    <p class="vis-lead">Salas públicas esperando jogadores e partidas em andamento para assistir, inclusive as contra o computador. A lista se atualiza sozinha.</p>
+    <p class="vis-lead">Salas públicas esperando jogadores e partidas em andamento para assistir, inclusive as contra bots. A lista se atualiza sozinha.</p>
     <p class="sl-resumo" data-resumo role="status" aria-live="polite"></p>
     <form class="sl-filtros" data-filtros aria-label="Filtros" hidden></form>
     <div data-lista aria-busy="true"><p class="vis-empty">Procurando salas…</p></div>

@@ -109,6 +109,7 @@ func test_the_closed_dialog_says_why() -> void:
 		"ia-sem-jogada": ["A partida ficou parada", "Ficou 15 minutos sem jogada, e a vaga foi liberada para outra pessoa. Seus decks e preferências continuam aqui.", "Voltar ao início", "Jogar de novo"],
 		"tela-final": ["A partida foi fechada", "A tela do resultado ficou 10 minutos parada, e a vaga foi liberada para outra pessoa.", "Voltar ao início", "Jogar de novo"],
 		"sala-parada": ["A sala foi fechada", "A sala ficou 10 minutos sem começar enquanto o servidor estava cheio, e a vaga foi liberada para quem estava na fila.", "Entendi", ""],
+		"removido-sala": ["Você saiu da sala", "Quem criou a mesa tirou você da sala. Com o código ou o convite, dá para entrar de novo.", "Entendi", ""],
 		"removido": ["Você saiu da partida", "Você saiu da partida por votação: a mesa esperou demais pela sua vez.", "Entendi", ""],
 	}
 	for reason: String in cases:
@@ -116,7 +117,7 @@ func test_the_closed_dialog_says_why() -> void:
 		var dialog := IdleClosedDialog.new(reason, again)
 		var rich: Array = dialog.find_children("Title", "RichTextLabel", true, false)
 		check_eq((rich[0] as RichTextLabel).get_parsed_text() if not rich.is_empty() else "", expected[0], "título de %s" % reason)
-		check(_labels(dialog).contains("PARTIDA ENCERRADA"), "sobretítulo de %s" % reason)
+		check(_labels(dialog).contains("SALA DE ESPERA" if reason == "removido-sala" else "PARTIDA ENCERRADA"), "sobretítulo de %s" % reason)
 		check(_labels(dialog).contains(expected[1]), "texto de %s" % reason)
 		check_eq(dialog.button_text("Home"), expected[2], "botão de voltar de %s" % reason)
 		check_eq(dialog.button_text("Again"), expected[3], "Jogar de novo em %s" % reason)

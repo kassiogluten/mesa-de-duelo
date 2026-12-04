@@ -112,7 +112,7 @@ function cartaoEsperando(r: PublicRoom, arte: Arte): string {
 /** "Turno 7 · vez de Chris"; vazio se o servidor não mandou o andamento. */
 export function andamentoTexto(r: PublicRoom) {
   const vez = r.seats?.find(p => p.active);
-  return [r.turn ? `Turno ${r.turn}` : '', vez ? `vez de ${vez.ai ? 'computador' : vez.name}` : ''].filter(Boolean).join(' · ');
+  return [r.turn ? `Turno ${r.turn}` : '', vez ? `vez de ${vez.ai ? 'bot' : vez.name}` : ''].filter(Boolean).join(' · ');
 }
 
 /** As artes dos comandantes de quem joga, num quadrado 2×2 como os lugares da mesa (no duelo, na diagonal); quem está na vez com o contorno dourado. */
@@ -122,17 +122,17 @@ function rostosHTML(r: PublicRoom, arte: Arte) {
   const visiveis = lugares.slice(0, lugares.length > 4 ? 3 : 4);
   return `<span class="sl-rostos${lugares.length <= 2 ? ' duelo' : ''}" aria-hidden="true">${visiveis.map(p => {
     const carta = cartaDoLugar(p), url = carta ? arte(carta).url : undefined, comandante = nomeDoComandante(p, arte);
-    const titulo = [p.ai ? 'Computador' : p.name, comandante].filter(Boolean).join(' · ');
+    const titulo = [p.ai ? 'Bot' : p.name, comandante].filter(Boolean).join(' · ');
     return `<span class="sl-rosto${url ? ' com-arte' : ''}${p.active ? ' na-vez' : ''}" title="${esc(titulo)}"${url ? ` style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : inicial(p.name)}</span>`;
   }).join('')}${lugares.length > visiveis.length ? `<span class="sl-rosto mais">+${lugares.length - visiveis.length}</span>` : ''}</span>`;
 }
 
 function cartaoAoVivo(r: PublicRoom, arte: Arte): string {
-  const titulo = r.computer ? `${r.host} contra o computador` : `Sala de ${r.host}`;
+  const titulo = r.computer ? `${r.host} contra bots` : `Sala de ${r.host}`;
   const detalhes = [nomeDoFormato(r.config.format), bracketsLabel(r), duracao(r), r.computer ? '' : `${r.players} jogadores`].filter(Boolean);
   const assistindo = r.spectators ? `${r.spectators} ${r.spectators === 1 ? 'pessoa assistindo' : 'pessoas assistindo'}` : '';
   const andamento = andamentoTexto(r);
-  const quem = (r.seats ?? []).map(p => { const c = nomeDoComandante(p, arte); const n = p.ai ? 'computador' : p.name; return c ? `${n} com ${c}` : n; }).join(', ');
+  const quem = (r.seats ?? []).map(p => { const c = nomeDoComandante(p, arte); const n = p.ai ? 'bot' : p.name; return c ? `${n} com ${c}` : n; }).join(', ');
   const rotulo = [`Assistir: ${titulo}`, detalhes.join(', '), andamento, quem, assistindo].filter(Boolean).join('. ');
   return `<li><a class="sl-vivo sl-acao" href="${linkSala(r.code)}" aria-label="${esc(rotulo)}">
     ${rostosHTML(r, arte)}

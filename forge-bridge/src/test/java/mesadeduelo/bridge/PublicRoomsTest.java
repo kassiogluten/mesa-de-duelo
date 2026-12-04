@@ -273,7 +273,7 @@ public class PublicRoomsTest {
             JsonObject game = state(ana);
             assertEquals(2, game.getAsJsonArray("players").size());
             boolean computer = false;
-            for (var p : game.getAsJsonArray("players")) computer |= "Computador".equals(p.getAsJsonObject().get("name").getAsString());
+            for (var p : game.getAsJsonArray("players")) computer |= "Bot".equals(p.getAsJsonObject().get("name").getAsString());
             assertTrue("O lugar vazio virou o computador", computer);
             // Cada jogador com a cor do verso dele, diferente da dos outros.
             var sleeves = new java.util.HashSet<Integer>();

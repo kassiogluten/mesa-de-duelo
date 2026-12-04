@@ -122,6 +122,8 @@ export const KEYS = {
   played: 'mesa:played',
   /** A última mesa que você criou e começou (formato, lugares de pessoa e de bot, deck), para o Jogar de novo. Tela inicial. */
   lastTable: 'mesa:lastTable',
+  /** Quando cada deck seu foi jogado pela última vez (id → data ISO), para Seus decks recentes. Tela inicial. */
+  deckPlayed: 'mesa:deckPlayed',
   /** '1' depois que o tour da tela inicial abriu (pelo menu ⋯, Como jogar; na primeira visita quem guia são as boas-vindas). Tela inicial. */
   tour: 'mesa:tour',
   /** Exibição dos decks da tela inicial: grade (com as colunas) ou lista (JSON). Tela inicial. */

@@ -14,24 +14,24 @@ export const LEVEL_TEXT: Record<StatusLevel, { name: string; line: string; long:
   movimentado: {
     name: 'Movimentado',
     line: 'muita gente jogando; as partidas podem ficar um pouco mais lentas.',
-    long: 'Tem muita gente jogando agora. As partidas continuam, mas o computador pode demorar um pouco mais para jogar.',
+    long: 'Tem muita gente jogando agora. As partidas continuam, mas os bots podem demorar um pouco mais para jogar.',
   },
   cheio: {
     name: 'Cheio',
     line: 'o servidor está no limite e as partidas podem ficar lentas. Estamos trabalhando nisso.',
-    long: 'O servidor está no limite: as partidas podem ficar lentas, principalmente contra o computador. Já estamos trabalhando para ele aguentar mais gente; enquanto isso, os horários mais tranquilos estão logo abaixo.',
+    long: 'O servidor está no limite: as partidas podem ficar lentas, principalmente contra bots. Já estamos trabalhando para ele aguentar mais gente; enquanto isso, os horários mais tranquilos estão logo abaixo.',
   },
 };
 
 /** Quando o computador pensa menos para aliviar o servidor: a frase da faixa e a do painel. Pesado (o normal) não diz nada. */
 export const BOTS_TEXT: Record<Exclude<BotWeight, 'pesado'>, { line: string; long: string }> = {
   medio: {
-    line: 'O computador está um pouco mais rápido e mais fraco.',
-    long: 'Servidor movimentado: o computador pensa um pouco mais rápido, e fica um pouco mais fraco, até o movimento baixar.',
+    line: 'Os bots estão um pouco mais rápidos e mais fracos.',
+    long: 'Servidor movimentado: os bots pensam um pouco mais rápido, e ficam um pouco mais fracos, até o movimento baixar.',
   },
   leve: {
-    line: 'O computador está mais rápido e um pouco mais fraco.',
-    long: 'Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar.',
+    line: 'Os bots estão mais rápidos e um pouco mais fracos.',
+    long: 'Servidor cheio: os bots pensam mais rápido, e ficam um pouco mais fracos, até o movimento baixar.',
   },
 };
 

@@ -1,0 +1,19 @@
+/* Recursos só de quem entrou na conta (loginGate.ts): o botão apagado com o cadeado e a janela de login. */
+[data-login-gate][aria-disabled="true"] { opacity: .62; cursor: pointer; filter: saturate(.4); }
+[data-login-gate][aria-disabled="true"]:hover, [data-login-gate][aria-disabled="true"]:focus-visible { opacity: .85; }
+.login-lock { display: inline-flex; flex: none; vertical-align: -.15em; margin-inline-end: 6px; }
+.login-lock svg { width: 1.05em; height: 1.05em; }
+.login-gate { width: min(400px, calc(100vw - 32px)); }
+.login-gate h2 { display: flex; align-items: center; margin: 0 0 10px; font: 700 21px var(--display); }
+.login-gate h2 .login-lock { color: var(--gold); }
+.login-gate p { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 14.5px; line-height: 1.45; }
+.login-gate-google { display: flex; justify-content: center; min-height: 44px; margin: 18px 0 6px; }
+.login-gate footer { display: flex; justify-content: flex-end; }
+.login-gate footer .arena-btn { min-width: 0; padding-inline: 18px; }
+/* A caixa de escrever dos chats, trancada: do tamanho da de verdade, com o convite no lugar do texto. */
+.sala-chat-locked, .chat-locked { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 8px 12px; border: 1px dashed #ffffff33; border-radius: 10px; background: #00000033; color: var(--muted); font: 500 14px var(--body); text-align: left; }
+.sala-chat-locked[hidden], .chat-locked[hidden] { display: none; }
+/* Nos chats a borda tracejada já diz que está trancado: o texto fica legível e o cadeado, dourado. */
+.sala-chat-locked[data-login-gate], .chat-locked[data-login-gate] { opacity: 1; filter: none; cursor: pointer; }
+.sala-chat-locked[data-login-gate]:hover, .chat-locked[data-login-gate]:hover { border-color: var(--gold); color: var(--ink); }
+.sala-chat-locked .login-lock, .chat-locked .login-lock { color: var(--gold); }

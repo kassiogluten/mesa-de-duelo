@@ -37,7 +37,7 @@ static func brackets_label(room: Dictionary) -> String:
 ## O título da linha: "Sala de Ana", ou "Ana contra o computador" numa partida contra o computador.
 static func title(room: Dictionary) -> String:
 	var host: String = Txt.of(room.get("host"))
-	return "%s contra o computador" % host if bool(room.get("computer", false)) else "Sala de %s" % host
+	return "%s contra bots" % host if bool(room.get("computer", false)) else "Sala de %s" % host
 
 
 ## Os detalhes da linha: formato, bracket, duração e lugares (ou jogadores e quem assiste, na em andamento).

@@ -56,7 +56,7 @@ func test_public_rooms_list() -> void:
 	check_eq(PublicRooms.watchable(rooms).size(), 2, "as começadas dá para assistir")
 	check_eq(PublicRooms.details(rooms[0]), "Commander · Brackets 2 a 4 · 2/4 jogadores", "detalhes da sala de Commander")
 	check_eq(PublicRooms.details(rooms[2]), "Pauper · 2 jogadores · 3 assistindo", "detalhes da em andamento")
-	check_eq(PublicRooms.title(rooms[3]), "Dora contra o computador", "partida contra o computador")
+	check_eq(PublicRooms.title(rooms[3]), "Dora contra bots", "partida contra o computador")
 	check_eq(PublicRooms.status_text(rooms), "1 sala esperando jogadores e 2 partidas para assistir.", "resumo")
 	check_eq(PublicRooms.status_text([]), "Nenhuma sala pública aberta.", "lista vazia")
 
@@ -128,7 +128,7 @@ func test_room_panel_matches_the_browser_lobby() -> void:
 	var fill: Button = panel.find_child("Fill", true, false)
 	check(not fill.visible, "só o anfitrião completa com computadores")
 	panel.show_room(_room(3, 4, {"seat": 0}))
-	check(fill.visible and fill.text == "Completar com um computador e começar", "o anfitrião completa o lugar livre")
+	check(fill.visible and fill.text == "Completar com um bot e começar", "o anfitrião completa o lugar livre")
 	check(fill.disabled, "com alguém ainda não pronto, espera")
 	(panel.find_child("Say_glhf", true, false) as Button).pressed.emit()
 	check_eq(sent.back(), {"type": "room-say", "key": "glhf"}, "mensagem pronta")

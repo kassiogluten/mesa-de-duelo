@@ -6,7 +6,7 @@ extends CanvasLayer
 ## Mensagem pronta para o servidor ({type:"idle-ack"}).
 signal action(message: Dictionary)
 
-const TEXT := "Faz 13 minutos que a mesa espera a sua jogada. Para liberar a vaga para outra pessoa, a partida contra o computador termina se ninguém jogar."
+const TEXT := "Faz 13 minutos que a mesa espera a sua jogada. Para liberar a vaga para outra pessoa, a partida contra bots termina se ninguém jogar."
 const WIDTH := 500.0
 
 var _root: Control

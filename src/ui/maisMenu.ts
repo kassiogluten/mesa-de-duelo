@@ -2,7 +2,8 @@ import { EVENTS } from '../storage';
 import { ownArtEnabled, setOwnArtEnabled } from '../scryfallCards';
 import { openOwnArtGallery } from './ownArtGallery';
 import { ligarTemaItens, temaItemsHTML, temasDisponiveis } from './temas';
-import { ICON_DOTS, ICON_BALLOON, ICON_TABLE, ICON_FLASK, ICON_REPLAY, ICON_TROPHY, ICON_GAUGE, ICON_PODIUM } from './icons';
+import { ICON_DOTS, ICON_BALLOON, ICON_TABLE, ICON_FLASK, ICON_REPLAY, ICON_TROPHY, ICON_GAUGE, ICON_PODIUM, ICON_LOCK } from './icons';
+import { lockedAttrs, loginLocked } from './loginGate';
 import { hasUnseenReports } from '../myReports';
 import { openMyReportsDialog } from './myReportsDialog';
 
@@ -23,7 +24,7 @@ const ICON_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.
 
 /**
  * Botão ⋯ do cabeçalho: o que se usa de vez em quando, fora da linha das abas, em grupos (Partidas: Salas, Rever,
- * Ranking, Torneios, Contador de vida; Laboratório: montar uma mesa, efeitos e o teste de desempenho; Aparência: cartas da mesa e o tema, em amostras numa linha; Ajuda:
+ * Ranking, Torneios, Contador de vida, e, sem a conta, Minhas partidas e Silenciados trancados; Laboratório: montar uma mesa, efeitos e o teste de desempenho; Aparência: cartas da mesa e o tema, em amostras numa linha; Ajuda:
  * Como jogar, relatar e Meus relatos). Um ponto no botão e no item Meus relatos avisa de resposta ainda não vista.
  */
 export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
@@ -33,6 +34,9 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
     + `<p class="mais-grupo" role="presentation">Partidas</p>`
     + `<a role="menuitem" href="/salas" data-mais="salas">${ICON_TABLE}<span>Salas e partidas ao vivo</span></a>`
     + `<a role="menuitem" href="/partidas#gravadas" data-mais="rever">${ICON_REPLAY}<span>Rever partidas</span></a>`
+    // Sem a conta: Minhas partidas e Silenciados aparecem trancados (com a conta, ficam no menu dela).
+    + `<button type="button" role="menuitem" class="mais-trancado" data-mais="partidas"${lockedAttrs('partidas')} hidden>${ICON_LOCK}<span>Minhas partidas</span></button>`
+    + `<button type="button" role="menuitem" class="mais-trancado" data-mais="silenciados"${lockedAttrs('silenciados')} hidden>${ICON_LOCK}<span>Jogadores silenciados</span></button>`
     + `<a role="menuitem" href="/ranking" data-mais="ranking">${ICON_PODIUM}<span>Ranking</span></a>`
     + `<a role="menuitem" href="/torneios" data-mais="torneios">${ICON_TROPHY}<span>Torneios presenciais</span></a>`
     + `<a role="menuitem" href="/contador" data-mais="contador">${ICON_HEART}<span>Contador de vida (papel)</span></a>`
@@ -61,7 +65,8 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
   };
   addEventListener(EVENTS.meusRelatos, marcarRelatos);
   marcarRelatos();
-  const marcar = () => { marcarTema(); marcarCartas(); };
+  const marcarTrancados = () => { for (const item of menu.querySelectorAll<HTMLElement>('.mais-trancado')) item.hidden = !loginLocked(); };
+  const marcar = () => { marcarTema(); marcarCartas(); marcarTrancados(); };
   const outside = (e: Event) => { if (!slot.contains(e.target as Node)) fechar(); };
   const teclas = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { fechar(); button.focus(); return; }

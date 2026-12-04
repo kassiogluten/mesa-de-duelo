@@ -68,9 +68,9 @@ public class MatchChatTest {
         rooms.onMessage(ana, "{\"type\":\"host\",\"name\":\"Ana\",\"deck\":" + DECK + ",\"config\":" + CONFIG + ",\"conta\":\"t-ana\"}");
         String code = of(ana, "room").get(0).getAsJsonObject("room").get("code").getAsString();
         rooms.onMessage(ana, READY);
-        // Antes de a partida começar, o chat não vale (a sala de espera tem as frases prontas dela).
+        // O chat já vale na sala de espera, para quem está com a conta.
         rooms.onMessage(ana, "{\"type\":\"chat-state\"}");
-        assertFalse(one(ana, "chat-state").get("on").getAsBoolean());
+        assertTrue(one(ana, "chat-state").get("on").getAsBoolean());
         rooms.onMessage(bia, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Bia\",\"deck\":" + DECK + (biaAccount ? ",\"conta\":\"t-bia\"" : "") + "}");
         rooms.onMessage(bia, READY);
         waitStarted(ana); waitStarted(bia);
@@ -97,6 +97,34 @@ public class MatchChatTest {
             assertTrue(received.get("masked").getAsBoolean());
             assertEquals("Quem mandou também recebe", received.get("id"), one(t.ana(), "chat").get("id"));
         } finally { close(t); }
+    }
+
+    @Test public void theWaitingRoomChatsWithTheSameRules() throws Exception {
+        Rooms rooms = new Rooms();
+        rooms.accounts(TOKENS::get);
+        AtomicLong now = new AtomicLong(1_000_000);
+        rooms.chat.moderation(new ChatModeration(Files.createTempDirectory("chat").resolve("chat-moderacao.json"), now::get));
+        rooms.chat.clock(now::get);
+        EmbeddedChannel ana = new EmbeddedChannel(), bia = new EmbeddedChannel(), caio = new EmbeddedChannel();
+        try {
+            rooms.onMessage(ana, "{\"type\":\"host\",\"name\":\"Ana\",\"deck\":null,\"config\":{\"format\":\"commander\",\"matchLength\":\"bo1\",\"playerCount\":3},\"conta\":\"t-ana\"}");
+            String code = of(ana, "room").get(0).getAsJsonObject("room").get("code").getAsString();
+            rooms.onMessage(bia, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Bia\",\"deck\":null,\"conta\":\"t-bia\"}");
+            rooms.onMessage(caio, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Caio\",\"deck\":null}");
+            drain(ana); drain(bia); drain(caio);
+
+            // Ninguém começou: Ana e Bia (com conta) conversam, e o filtro vale como na partida.
+            rooms.onMessage(ana, "{\"type\":\"chat\",\"text\":\"Bora, que porra!\"}");
+            assertEquals("Bora, que *****!", one(bia, "chat").get("text").getAsString());
+            assertTrue("Caio, sem conta, não lê", of(caio, "chat").isEmpty());
+            rooms.onMessage(caio, "{\"type\":\"chat\",\"text\":\"oi\"}");
+            assertTrue(one(caio, "chat-error").get("text").getAsString().contains("conta"));
+            // O ritmo também: outra logo em seguida é recusada.
+            rooms.onMessage(ana, "{\"type\":\"chat\",\"text\":\"de novo\"}");
+            assertTrue(one(ana, "chat-error").get("text").getAsString().contains("Calma"));
+        } finally {
+            for (EmbeddedChannel ch : new EmbeddedChannel[]{ana, bia, caio}) { rooms.onMessage(ch, "{\"type\":\"leave\"}"); ch.finishAndReleaseAll(); }
+        }
     }
 
     @Test public void withoutAnAccountThereIsNoChat() throws Exception {

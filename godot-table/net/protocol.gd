@@ -20,6 +20,7 @@ const CLIENT_MESSAGES: PackedStringArray = [
 	"room-ready",
 	"room-seat",
 	"room-bots",
+	"room-remove",
 	"room-config",
 	"room-name",
 	"validate-deck",

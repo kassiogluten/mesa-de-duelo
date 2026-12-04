@@ -146,7 +146,7 @@ export interface ForgeTableView {
   /** Alguém apontou uma carta da mesa: ela pulsa com o nome de quem apontou. */
   pointed(player: number, card: number): void;
   /** Chat da partida: o que chega do servidor (matchChat.ts). */
-  chat: Pick<ReturnType<typeof createMatchChat>, 'message' | 'state' | 'error'>;
+  chat: Pick<ReturnType<typeof createMatchChat>, 'message' | 'state' | 'error' | 'carry'>;
   /** Painel aberto por cima da mesa (menu, Opções, zona…), que o voltar do celular fecha. */
   panelOpen(): boolean;
   closePanel(): void;

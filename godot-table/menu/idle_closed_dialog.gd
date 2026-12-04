@@ -1,4 +1,5 @@
-# Janela no centro da tela inicial quando a partida foi fechada por inatividade, ou quando a pessoa saiu dela por votação
+# Janela no centro da tela inicial quando a partida foi fechada por inatividade, quando a pessoa saiu dela por votação
+# ou quando quem criou a sala a tirou
 # (o idle-closed do servidor; o mesmo texto da mesa do navegador, src/ui/idleClosedDialog.ts).
 class_name IdleClosedDialog
 extends MenuModal
@@ -21,6 +22,11 @@ const TEXTS := {
 		"text": "A sala ficou 10 minutos sem começar enquanto o servidor estava cheio, e a vaga foi liberada para quem estava na fila.",
 		"again": false,
 	},
+	"removido-sala": {
+		"title": "Você saiu da sala",
+		"text": "Quem criou a mesa tirou você da sala. Com o código ou o convite, dá para entrar de novo.",
+		"again": false,
+	},
 	"removido": {
 		"title": "Você saiu da partida",
 		"text": "Você saiu da partida por votação: a mesa esperou demais pela sua vez.",
@@ -37,7 +43,7 @@ func _init(reason: String, play_again: Callable = Callable()) -> void:
 	super("", WIDTH)
 	name = "IdleClosed"
 	var texts: Dictionary = TEXTS.get(reason, TEXTS["ia-sem-jogada"])
-	body.add_child(ModalStyle.eyebrow("Partida encerrada"))
+	body.add_child(ModalStyle.eyebrow("Sala de espera" if reason == "removido-sala" else "Partida encerrada"))
 	body.add_child(ModalStyle.title(Txt.of(texts["title"]), 28))
 	body.add_child(ModalStyle.wrap(17, ModalStyle.INK, Txt.of(texts["text"]), WIDTH))
 	if bool(texts["again"]) and play_again.is_valid():

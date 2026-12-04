@@ -21,10 +21,10 @@ test('the rooms page lists waiting rooms as cards with their seats, and live mat
   assert.match(html, /Em andamento <small>2<\/small>/);
   assert.match(html, /Sala de Bia<\/strong>[\s\S]*>Commander<\/span><span class="sl-selo bracket">Bracket 3<\/span>/);
   assert.match(html, /Sala de Ana<\/strong>[\s\S]*>Pauper<\/span><span class="sl-selo">Partida única<\/span>/);
-  assert.match(html, /Duda contra o computador<\/strong><small>Pauper · Partida única<\/small>/);
+  assert.match(html, /Duda contra bots<\/strong><small>Pauper · Partida única<\/small>/);
   assert.match(html, /Sala de Caio<\/strong><small>Pauper · Partida única · 2 jogadores<\/small>[\s\S]*title="2 pessoas assistindo"/);
   assert.match(html, /href="\/\?sala=WXYZ"[^>]*>Entrar</);
-  assert.match(html, /href="\/\?sala=ABCDEFGH"[^>]*aria-label="Assistir: Duda contra o computador/);
+  assert.match(html, /href="\/\?sala=ABCDEFGH"[^>]*aria-label="Assistir: Duda contra bots/);
   assert.doesNotMatch(html, /FULL/, 'a full room that has not started is neither joinable nor watchable');
   // Bia tem 2 de 4 lugares: dois ocupados e dois livres, mesmo com um servidor antigo que não manda quem sentou.
   const bia = html.slice(html.indexOf('Sala de Bia'));
@@ -56,9 +56,9 @@ test('a live match shows the commanders of who plays, the turn and whose turn it
     seats: [{ seat: 0, name: 'Marina', commander: 'Atraxa, Grand Unifier', cover: 'Atraxa, Grand Unifier' }, { seat: 1, name: 'Oponente', ai: true, commander: 'Krenko, Mob Boss', cover: 'Krenko, Mob Boss', active: true }] });
   const html = salas.listaHTML([viva], { formato: '', situacao: '' }, arte);
   assert.match(html, /sl-rosto com-arte" title="Marina · Atraxa, Grande Unificadora" style="background-image:url\('https:\/\/img\/atraxa\.jpg'\)"/);
-  assert.match(html, /sl-rosto com-arte na-vez" title="Computador · Krenko, Chefe da Gangue"/);
-  assert.match(html, /<small class="sl-andamento">Turno 7 · vez de computador<\/small>/);
-  assert.match(html, /aria-label="Assistir: Marina contra o computador\. Commander\. Turno 7 · vez de computador\. Marina com Atraxa, Grande Unificadora, computador com Krenko, Chefe da Gangue"/);
+  assert.match(html, /sl-rosto com-arte na-vez" title="Bot · Krenko, Chefe da Gangue"/);
+  assert.match(html, /<small class="sl-andamento">Turno 7 · vez de bot<\/small>/);
+  assert.match(html, /aria-label="Assistir: Marina contra bots\. Commander\. Turno 7 · vez de bot\. Marina com Atraxa, Grande Unificadora, bot com Krenko, Chefe da Gangue"/);
   assert.deepEqual(salas.cartasDasSalas([viva]), ['Atraxa, Grand Unifier', 'Krenko, Mob Boss']);
   // Servidor antigo, sem os lugares nem o turno: a linha fica como antes.
   assert.doesNotMatch(salas.listaHTML([room({ code: 'LIVE', started: true, players: 2 })], { formato: '', situacao: '' }), /sl-rostos|sl-andamento/);

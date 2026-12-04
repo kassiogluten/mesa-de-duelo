@@ -63,7 +63,7 @@ async function panel(id: string) {
   const rec: Recording = recording;
   const marks: ReplayMark[] = replayMarks(decodeFrames(rec));
   const you = rec.meta.you, players = rec.meta.players ?? [];
-  const names = players.map(p => p.id === you ? 'Você' : p.ai ? p.name || 'Computador' : p.name).join(' × ');
+  const names = players.map(p => p.id === you ? 'Você' : p.ai ? p.name || 'Bot' : p.name).join(' × ');
   const day = new Date(rec.startedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   $('#rvTitle').textContent = `${names} · ${day}`;
   document.title = `Rever: ${names} · Mesa de Duelo`;

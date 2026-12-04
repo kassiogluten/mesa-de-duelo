@@ -1,4 +1,4 @@
-// Janela no centro da tela inicial quando a partida foi fechada por inatividade, ou quando você saiu dela por votação.
+// Janela no centro da tela inicial quando a partida foi fechada por inatividade, quando você saiu dela por votação ou quando quem criou a sala tirou você.
 import type { IdleReason } from '../forge/protocol';
 import { esc } from './cardtext';
 import './skipVote.css';
@@ -23,6 +23,11 @@ export const IDLE_CLOSED_TEXT: Record<IdleReason, IdleText> = {
     text: 'A sala ficou 10 minutos sem começar enquanto o servidor estava cheio, e a vaga foi liberada para quem estava na fila.',
     again: false,
   },
+  'removido-sala': {
+    title: 'Você saiu da sala',
+    text: 'Quem criou a mesa tirou você da sala. Com o código ou o convite, dá para entrar de novo.',
+    again: false,
+  },
   removido: {
     title: 'Você saiu da partida',
     text: 'Você saiu da partida por votação: a mesa esperou demais pela sua vez.',
@@ -36,7 +41,7 @@ export function idleClosedHTML(reason: IdleReason) {
     ? '<button type="button" class="arena-btn secondary" data-idle-closed="home">Voltar ao início</button><button type="button" class="arena-btn primary" data-idle-closed="again">Jogar de novo</button>'
     : '<button type="button" class="arena-btn primary" data-idle-closed="home">Entendi</button>';
   return `<section class="vote-dialog" role="alertdialog" aria-modal="true" aria-labelledby="idleClosedTitle" aria-describedby="idleClosedText">
-    <p class="vote-kicker">Partida encerrada</p>
+    <p class="vote-kicker">${reason === 'removido-sala' ? 'Sala de espera' : 'Partida encerrada'}</p>
     <h2 id="idleClosedTitle">${esc(t.title)}</h2>
     <p class="vote-help" id="idleClosedText">${esc(t.text)}</p>
     <div class="vote-actions">${actions}</div>

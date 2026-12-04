@@ -8,6 +8,25 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.277.0] - 2026-12-04
+
+### Novo
+
+- **Seus decks recentes na tela inicial.** Embaixo das dicas, os quatro decks seus que você jogou ou editou por último, cada um com a arte do comandante (ou a capa), as cores e o nome: tocar no cartão abre o deck, e o ▶ abre a Nova mesa com ele, já no formato dele. Ao lado do título, o atalho **Meus decks**; com menos de quatro decks, o espaço que sobra oferece **Montar deck** e **Importar lista**. Quem ainda não tem deck seu não vê o bloco.
+- **Chat na sala de espera.** Quem está com a conta conectada já conversa na sala, antes de a partida começar: as mensagens aparecem embaixo dos lugares, com o campo "Escreva para a sala" logo acima das frases prontas, e num balão sobre o lugar de quem mandou. As regras são as do chat da partida: só entre quem tem conta, com o mesmo filtro, o mesmo limite de mensagens seguidas e quem você silenciou continua silenciado. Quando a partida começa, a conversa da sala segue no chat da partida.
+- **Tirar alguém da sala.** Quem criou a sala tem um × no canto do lugar de cada pessoa e de cada bot. O bot sai na hora; para a pessoa, a mesa pede confirmação. O lugar sai da mesa junto (numa mesa de quatro, ficam três); numa mesa de dois, ele fica vago. Quem foi tirado volta à tela inicial com o aviso e pode entrar de novo pelo código ou pelo convite.
+
+### Mudou
+
+- **Bot no lugar de computador.** Onde a mesa falava do oponente controlado pela IA como "computador", agora diz "bot", como no resto da mesa: Completar com bots, a partida de Ana contra bots na lista de Salas, Contra bots em Suas partidas e no Ranking, o estilo do bot no lugar de cada um, os avisos de servidor cheio e a página Sobre. "Computador" continua só quando fala do aparelho.
+- **Nova mesa pergunta o formato e quem pode entrar.** Ao tocar em Nova mesa, uma janela mostra os formatos em cards, como na importação de lista, e se a sala é Privada (só entra quem tiver o código ou o convite) ou Pública (aparece em Salas para qualquer um entrar); nos formatos de dois jogadores, também a duração. Já vem marcada a sua última escolha (na primeira vez, Commander e Privada), e a sala só abre quando você toca em Abrir a mesa. Jogar de novo continua abrindo a mesa direto.
+- **Mudar o formato da sala pela mesma janela.** No alto da sala, quem criou vê o resumo, como "Sala privada · Commander", e o botão Mudar, que abre a mesma janela com a sala como está. Trocando o formato, a janela avisa que todos escolhem o deck de novo.
+- **Entrar | Ver salas na tela inicial.** O botão Entrar com código virou um botão duplo, menor e no canto direito da ilustração, com fundo transparente e desfocado: Entrar abre a janela do código ou do convite, como antes, e Ver salas leva direto à lista de salas abertas a todos e das partidas para assistir.
+- **Trocar deck em destaque na sala.** No seu lugar da sala, Trocar deck virou um botão com contorno dourado e o ícone de troca, em vez de um link sublinhado; enquanto você ainda não tem deck, ele aparece em dourado cheio, como Escolher deck.
+- **O que precisa da conta aparece com cadeado.** Para quem ainda não entrou, os recursos que só funcionam com a conta aparecem apagados, com um cadeado, em vez de sumir ou de levar a uma página que pede login: o Compartilhar do deck, a caixa de escrever do chat da sala e da partida, Minhas partidas e Jogadores silenciados no menu ⋯, o Novo torneio e o Aparecer no ranking. Tocar num deles abre uma janela que diz o que a conta traz, com o botão do Google ali mesmo; entrou, a janela fecha e o recurso já funciona.
+- **Botão do WhatsApp mais curto.** No rodapé, o botão do WhatsApp mostra só o nome; o número continua no link, que abre a conversa como antes.
+- **Aviso no + quando a mesa está cheia.** Com quatro lugares, passar o mouse (ou o foco do teclado) no + dos lugares mostra que a mesa já tem o máximo de 4 lugares, em vez de o botão só ficar apagado.
+
 ## [0.276.0] - 2026-12-04
 
 ### Mudou

@@ -1,4 +1,4 @@
-// O que a tela inicial (o Saguão, item 158) desenha: Monte sua mesa, a última partida ou as boas-vindas, o lugar das dicas e as janelas de código e de mesa livre.
+// O que a tela inicial (o Saguão, item 158) desenha: Monte sua mesa, a última partida ou as boas-vindas, o lugar das dicas e dos seus decks recentes e as janelas de código e de mesa livre.
 import { FORMAT_LABEL, hasCommandZone, type DeckData, type DeckFormat } from '../decks';
 import type { MatchConfig, RoomVisibility } from '../forge/client';
 import type { AiStyle } from '../aiStyle';
@@ -50,7 +50,7 @@ export function lobbyHTML() {
         </section>
         <section class="sg-last" id="sgLast" aria-live="polite"></section>
       </div>
-      <div class="sg-row sg-row2"><section class="sg-dicas" id="sgDicas" aria-label="Dicas"></section><div class="sg-side" id="sgSide"></div></div>
+      <div class="sg-row sg-row2"><div class="sg-main"><section class="sg-dicas" id="sgDicas" aria-label="Dicas"></section><section class="atalho sg-recent" id="sgRecent" aria-labelledby="sgRecentTitle"></section></div><div class="sg-side" id="sgSide"></div></div>
       <p class="lobby-status sg-status" id="status" role="status" aria-live="polite"></p>
       <p class="sg-cards-error" id="cardsError" hidden>Não deu para carregar as artes de alguns decks. <button type="button" class="link-btn" data-lobby="retry-cards">Tentar de novo</button></p>
     </div>
@@ -58,7 +58,7 @@ export function lobbyHTML() {
 }
 
 /** O comandante do deck pelo nome em português, quando a carta já chegou (com dois, os dois). */
-const commanderName = (deck: DeckData) => deck.commanders?.map(c => cacheGet(c.name)?.pt?.name || c.name).join(' + ') || '';
+export const commanderName = (deck: DeckData) => deck.commanders?.map(c => cacheGet(c.name)?.pt?.name || c.name).join(' + ') || '';
 
 /** Sua última partida: a arte grande do comandante (sem comandante, a capa do deck), o nome dele, o resumo da mesa e o Jogar de novo. */
 export function lastTableHTML(t: LastTable, deck: DeckData): string {

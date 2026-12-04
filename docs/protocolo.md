@@ -876,7 +876,7 @@ Quem joga com a conta conectada: o token da sessão e o deck salvo, para a parti
 Por que a partida foi fechada: tela final parada, sem jogada contra o computador, sala parada (com a fila) ou tirado por votação.
 
 ```ts
-'tela-final' | 'ia-sem-jogada' | 'sala-parada' | 'removido'
+'tela-final' | 'ia-sem-jogada' | 'sala-parada' | 'removido' | 'removido-sala'
 ```
 
 ## ClientMessage
@@ -900,6 +900,8 @@ Por que a partida foi fechada: tela final parada, sem jogada contra o computador
   | ({ type: 'room-seat'; seat: number } & RoomSeatChoice)
   /** Só o anfitrião: os lugares vagos ganham bots com deck sorteado; a partida não começa sozinha (item 158). */
   | { type: 'room-bots' }
+  /** Só o anfitrião, antes de começar: tira a pessoa ou o bot de um lugar; com mais de dois lugares o lugar some, com dois fica vago. */
+  | { type: 'room-remove'; seat: number }
   /** Só o anfitrião, antes de começar: formato, duração, lugares e pública ou privada; mudando o formato, todos escolhem o deck de novo (item 158). */
   | { type: 'room-config'; config: MatchConfig; visibility?: RoomVisibility }
   /** O próprio nome na sala de espera, antes de começar (item 158). */

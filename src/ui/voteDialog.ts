@@ -28,7 +28,7 @@ export function voteDialog(s: VoteState): VoteDialog | null {
       <p class="vote-kicker">Partida parada</p>
       <h2 id="fVoteTitle">Ainda está aí?</h2>
       <p class="vote-step">A partida termina em <b data-idle-left>${clockLeft(s.idle.closesInMs)}</b></p>
-      <p class="vote-help" id="fVoteText">Faz 13 minutos que a mesa espera a sua jogada. Para liberar a vaga para outra pessoa, a partida contra o computador termina se ninguém jogar.</p>
+      <p class="vote-help" id="fVoteText">Faz 13 minutos que a mesa espera a sua jogada. Para liberar a vaga para outra pessoa, a partida contra bots termina se ninguém jogar.</p>
       <div class="vote-actions"><button type="button" class="arena-btn primary" data-idle-ack data-vote-start>Continuar jogando</button></div>
     </section>`,
   };

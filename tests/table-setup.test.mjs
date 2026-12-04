@@ -43,3 +43,36 @@ test('in the room the host sees the summary with Mudar; the others, only the sum
   assert.match(guest, /Sala pública · Pauper · Melhor de três/);
   assert.doesNotMatch(guest, /data-room-setup/);
 });
+
+const { seatHTML, seatSlots, seatCountHTML } = await import('../src/ui/roomSeatsView.ts');
+const { IDLE_CLOSED_TEXT } = await import('../src/ui/idleClosedDialog.ts');
+
+test('the host has a × on every other person and bot, never on their own seat', () => {
+  const room = { code: 'KNCE', seat: 0, token: 't', started: false, public: false, capacity: 4, bots: [{ seat: 2, style: 'equilibrado' }],
+    config: { format: 'commander', matchLength: 'bo1', playerCount: 4 },
+    players: [{ seat: 0, name: 'Ana', connected: true, rematch: false }, { seat: 1, name: 'Bia', connected: true, rematch: false }] };
+  const html = seatSlots(room).map((slot, i) => seatHTML(slot, i, room, undefined)).join('');
+  assert.deepEqual([...html.matchAll(/data-room-remove="(\d)"/g)].map(m => m[1]), ['1', '2']);
+  assert.match(html, /aria-label="Tirar Bia da mesa"/);
+  assert.match(html, /aria-label="Tirar o bot do lugar 3 da mesa"/);
+  const guest = { ...room, seat: 1 };
+  assert.doesNotMatch(seatSlots(guest).map((slot, i) => seatHTML(slot, i, guest, undefined)).join(''), /data-room-remove/);
+});
+
+test('at four seats the + says the table is full instead of doing nothing', () => {
+  const room = { code: 'KNCE', seat: 0, token: 't', started: false, public: false, capacity: 4, bots: [], config: { format: 'commander', matchLength: 'bo1', playerCount: 4 }, players: [{ seat: 0, name: 'Ana', connected: true, rematch: false }] };
+  assert.match(seatCountHTML(room), /data-room-count="1" aria-disabled="true"[^>]*data-tip="A mesa já tem o máximo de 4 lugares\."/);
+  assert.doesNotMatch(seatCountHTML({ ...room, capacity: 3 }), /data-tip/);
+  assert.match(IDLE_CLOSED_TEXT['removido-sala'].text, /tirou você da sala/);
+});
+
+const { roomChatNotice } = await import('../src/ui/roomChat.ts');
+
+test('the room chat says why you cannot write, with the same rules as the match chat', () => {
+  const on = { on: true, blocked: false, seats: [0, 1], muted: [] };
+  assert.equal(roomChatNotice(on, 0, true, true), '', 'com conta e outra pessoa com conta, escreve');
+  assert.equal(roomChatNotice({ ...on, on: false }, 0, false, true), '', 'sem conta, quem fala é a caixa trancada');
+  assert.match(roomChatNotice({ ...on, blocked: true }, 0, true, true), /bloqueado/);
+  assert.match(roomChatNotice({ ...on, seats: [0] }, 0, true, true), /Ninguém mais/);
+  assert.equal(roomChatNotice({ ...on, on: false }, 0, false, false), '', 'sem contas no servidor, nem aviso');
+});

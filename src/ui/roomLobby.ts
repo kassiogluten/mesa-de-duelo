@@ -1,7 +1,8 @@
 // Sala de espera (item 158): a mesa antes de começar, com os lugares de pessoas e bots, os ajustes do anfitrião, o convite e o Começar.
 import type { DeckFormat } from '../decks';
 import { hasCommandZone } from '../decks';
-import type { FRoom, MatchConfig, RoomSaying, RoomVisibility } from '../forge/client';
+import type { ChatMessage, ChatState, FRoom, MatchConfig, RoomSaying, RoomVisibility } from '../forge/client';
+import { mountRoomChat, type ChatLine } from './roomChat';
 import type { AiStyle } from '../aiStyle';
 import { cacheGet, fetchByNames } from '../scryfall';
 import { esc } from './cardtext';
@@ -16,6 +17,11 @@ export interface RoomLobby {
   /** Balão de mensagem pronta sobre o lugar de quem mandou. */
   say(seat: number, key: RoomSaying): void;
   setStatus(message: string, error: boolean): void;
+  /** O chat da sala: a mensagem que chegou, o estado (quem conversa, quem você silenciou), a recusa e a conversa até agora. */
+  chatMessage(m: ChatMessage): void;
+  chatState(s: ChatState): void;
+  chatError(text: string): void;
+  chatLines(): ChatLine[];
   /** Onde a tela inicial desenha a prateleira "Seu deck", para escolher ou trocar o deck sem sair da sala. */
   readonly decks: HTMLElement;
 }
@@ -32,12 +38,18 @@ export interface RoomLobbyOptions {
   onSeat(seat: number, choice: SeatChoice): void;
   /** Só o anfitrião: os lugares vagos ganham bots. */
   onFillBots(): void;
+  /** Só o anfitrião: tira a pessoa ou o bot de um lugar. */
+  onRemove(seat: number): void;
   /** Só o anfitrião: formato, duração, lugares e pública ou privada. */
   onConfig(config: MatchConfig, visibility: RoomVisibility): void;
   /** Os decks prontos que um bot pode usar no formato. */
   botDecks(format: DeckFormat): BotDeckOption[];
   /** O seu nome na mesa, trocado no seu lugar. */
   onRename(name: string): void;
+  /** Mensagem do chat da sala; false sem conexão. */
+  onChat(text: string): boolean;
+  /** Pede ao servidor o estado do chat. */
+  onChatState(): void;
 }
 
 export const SAYINGS: [RoomSaying, string][] = [['hello', 'Oi, pessoal!'], ['back', 'Já volto'], ['invite', 'Vou chamar mais gente'], ['glhf', 'Boa partida!']];
@@ -71,9 +83,33 @@ export function confirmLeaveRoom(code: string, to: 'play' | 'decks' | 'salas'): 
   });
 }
 
+/** Antes de tirar uma pessoa da sala. "Cancelar" vem em foco: na dúvida, ninguém sai. */
+function confirmRemove(name: string, seatStays: boolean): Promise<boolean> {
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'conta-dialogo room-leave';
+  dlg.setAttribute('aria-labelledby', 'roomRemoveTitle'); dlg.setAttribute('aria-describedby', 'roomRemoveText');
+  dlg.innerHTML = `<h2 id="roomRemoveTitle">Tirar ${esc(name)} da sala?</h2>`
+    + `<p id="roomRemoveText">${esc(name)} volta à tela inicial, e o lugar ${seatStays ? 'fica vago' : 'sai da mesa'}. Com o código ou o convite, dá para entrar de novo.</p>`
+    + `<footer><button type="button" class="arena-btn secondary" data-remove="no">Cancelar</button><button type="button" class="arena-btn primary" data-remove="yes">Tirar da sala</button></footer>`;
+  document.body.append(dlg);
+  return new Promise(resolve => {
+    let answer = false;
+    dlg.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-remove]');
+      if (btn) { answer = btn.dataset.remove === 'yes'; dlg.close(); }
+      else if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => { dlg.remove(); if (!answer && opener?.isConnected) opener.focus({ preventScroll: true }); resolve(answer); });
+    dlg.showModal();
+    dlg.querySelector<HTMLElement>('[data-remove="no"]')?.focus();
+  });
+}
+
 export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLobby {
   let room: FRoom | null = null;
-  const said = new Map<number, { key: RoomSaying; timer: ReturnType<typeof setTimeout> }>();
+  /** O balão sobre cada lugar: a frase pronta ou a mensagem do chat de quem mandou. */
+  const said = new Map<number, { text: string; timer: ReturnType<typeof setTimeout> }>();
   const requested = new Set<string>();
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
   /** A estante "Seu deck" aberta por cima dos lugares; abre sozinha enquanto você não tem deck. */
@@ -86,6 +122,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
       <input id="roomLinkField" class="input-field sala-link-field" readonly aria-label="Link de convite" tabindex="-1">
       <p class="room-share-help" id="roomShareHelp"></p></header>
     <div class="sala-table"><ol class="room-seat-grid sala-seats" id="roomSeatGrid" aria-label="Lugares da mesa"></ol><div id="roomCount"></div></div>
+    <section class="sala-chat" id="roomChat" aria-label="Conversa da sala"></section>
     <div class="room-sayings" role="group" aria-labelledby="roomSayingsLabel"><span id="roomSayingsLabel">Mandar para a sala</span>${SAYINGS.map(([key, text]) => `<button type="button" class="ghost-btn" data-say="${key}">${esc(text)}</button>`).join('')}</div>
     <p class="sr-only" id="roomSaid" aria-live="polite"></p>
     <dialog class="sala-decks-dialog" id="roomDrawer" aria-labelledby="roomDecksTitle"><button type="button" class="ghost-btn sala-decks-close" data-room="decks-close" aria-label="Fechar a escolha do deck">✕</button><section class="room-decks" id="roomDecks" aria-labelledby="roomDecksTitle" hidden></section></dialog>
@@ -94,9 +131,19 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   const $ = finder(el);
   $('[data-room=share]').hidden = typeof navigator.share !== 'function';
 
+  const chat = mountRoomChat($('#roomChat'), { send: opts.onChat, requestState: opts.onChatState, bubble: (seat, text) => bubble(seat, text) });
+
   /** Só troca o que mudou: redesenhar à toa fecharia os ajustes abertos e tiraria o foco de quem está escolhendo. */
   const setHTML = (selector: string, html: string) => { const node = $(selector); if (node.dataset.html !== html) { node.innerHTML = html; node.dataset.html = html; } };
-  const bubbleOf = (seat: number) => { const s = said.get(seat); return s ? SAYINGS.find(([k]) => k === s.key)?.[1] : undefined; };
+  const bubbleOf = (seat: number) => said.get(seat)?.text;
+  /** Põe o balão sobre o lugar por alguns segundos (o novo troca o anterior). */
+  function bubble(seat: number, text: string) {
+    if (!room) return;
+    const previous = said.get(seat);
+    if (previous) clearTimeout(previous.timer);
+    said.set(seat, { text, timer: setTimeout(() => { said.delete(seat); if (room) drawSeats(room); }, SAID_MS) });
+    drawSeats(room);
+  }
   const drawSeats = (r: FRoom) => {
     const ui = { renaming, openBot, botDecks: isHost(r) ? opts.botDecks(r.config.format) : [] };
     setHTML('#roomSeatGrid', seatSlots(r).map((slot, seat) => seatHTML(slot, seat, r, bubbleOf(seat), ui)).join(''));
@@ -115,6 +162,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     const entering = !room && !!next;
     room = next;
     el.hidden = !next;
+    chat.room(next && !next.lab && !next.started ? next : null);
     if (!next) {
       for (const { timer } of said.values()) clearTimeout(timer);
       said.clear(); setDecksOpen(false); myDeck = ''; renaming = false; openBot = null;
@@ -154,7 +202,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     else {
       fill.disabled = choosing > 0 || waiting > 0;
       fill.title = choosing ? 'Espere todos escolherem o deck.' : waiting ? 'Espere todos tocarem em Pronto.' : '';
-      fill.textContent = open === 1 ? 'Completar com um computador e começar' : `Completar com ${open} computadores e começar`;
+      fill.textContent = open === 1 ? 'Completar com um bot e começar' : `Completar com ${open} bots e começar`;
     }
     const ready = $<HTMLButtonElement>('[data-room=ready]'), on = !!mine?.confirmed;
     ready.hidden = !usesReady || !mine;
@@ -202,6 +250,14 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     opts.onConfig(next, visibility ?? (room.public ? 'public' : 'private'));
   }
 
+  /** O × de um lugar: o bot sai na hora; a pessoa, depois de confirmar. */
+  async function removeSeat(current: FRoom, seat: number) {
+    const slot = seatSlots(current)[seat];
+    if (!slot || slot.kind === 'open') return;
+    if (slot.kind === 'person' && !await confirmRemove(slot.player.name, (current.capacity ?? 2) <= 2)) return;
+    if (room && isHost(room)) opts.onRemove(seat);
+  }
+
   /** O Mudar: a janela da mesa com a sala como está; só manda o que mudou. */
   async function changeTable(current: FRoom) {
     const was = { format: current.config.format, visibility: current.public ? 'public' : 'private', matchLength: current.config.matchLength } as const;
@@ -239,8 +295,10 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     if (action === 'ready' && room) { const b = $<HTMLButtonElement>('[data-room=ready]'); if (!b.disabled) opts.onReady(b.getAttribute('aria-pressed') !== 'true'); }
     if (action === 'fill' && room) {
       if (room.bots !== undefined) opts.onFillBots();
-      else { $<HTMLButtonElement>('[data-room=fill]').disabled = true; setStatus('Completando a mesa com computadores…', false); opts.onFillWithComputers(); }
+      else { $<HTMLButtonElement>('[data-room=fill]').disabled = true; setStatus('Completando a mesa com bots…', false); opts.onFillWithComputers(); }
     }
+    const remove = target.closest<HTMLElement>('[data-room-remove]');
+    if (remove && room && isHost(room)) { void removeSeat(room, Number(remove.dataset.roomRemove)); return; }
     const botOpen = target.closest<HTMLElement>('[data-bot-open]');
     if (botOpen && room) { const seat = Number(botOpen.dataset.botOpen); openBot = openBot === seat ? null : seat; drawSeats(room); el.querySelector<HTMLElement>('.sala-bot-pop select')?.focus(); return; }
     // Tocar fora do balão fecha.
@@ -252,7 +310,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
       opts.onSeat(seat, kind.dataset.seatKind === 'bot' ? botChoice(seat, {}) : { kind: 'person' });
     }
     const count = target.closest<HTMLButtonElement>('[data-room-count]');
-    if (count && room && !count.disabled) configure({ playerCount: (room.capacity ?? room.config.playerCount ?? 2) + Number(count.dataset.roomCount) });
+    if (count && room && !count.disabled && count.getAttribute('aria-disabled') !== 'true') configure({ playerCount: (room.capacity ?? room.config.playerCount ?? 2) + Number(count.dataset.roomCount) });
     if (target.closest('[data-room-setup]') && room && isHost(room)) void changeTable(room);
     const say = target.closest<HTMLButtonElement>('[data-say]');
     if (say && !say.disabled) {
@@ -289,12 +347,9 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !renaming && closeBot()) el.querySelector<HTMLElement>('[data-bot-open]')?.focus(); });
   // Pelo caminho do clique, que é o de quando ele aconteceu: o botão que abriu o balão já foi redesenhado e não está mais na página.
   document.addEventListener('click', e => { if (!e.composedPath().includes(el)) closeBot(); });
-  return { render, setStatus, decks: $('#roomDecks'), say(seat, key) {
+  return { render, setStatus, decks: $('#roomDecks'), chatMessage: chat.message, chatState: chat.state, chatError: chat.error, chatLines: chat.lines, say(seat, key) {
     if (!room) return;
-    const previous = said.get(seat);
-    if (previous) clearTimeout(previous.timer);
-    said.set(seat, { key, timer: setTimeout(() => { said.delete(seat); if (room) drawSeats(room); }, SAID_MS) });
-    drawSeats(room);
+    bubble(seat, SAYINGS.find(([k]) => k === key)?.[1] ?? '');
     const name = room.players.find((p, i) => (p.seat ?? i) === seat)?.name;
     $('#roomSaid').textContent = `${seat === room.seat ? 'Você' : name ?? 'Alguém'}: ${SAYINGS.find(([k]) => k === key)?.[1] ?? ''}`;
   } };

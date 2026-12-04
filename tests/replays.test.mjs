@@ -49,10 +49,10 @@ test('Minhas partidas lists the recorded matches with Rever and Apagar, and link
   assert.match(html, /href="\/rever\?id=m1"/);
   assert.match(html, /data-apagar="m1"/);
   assert.match(html, /Derrota/);
-  assert.match(html, /contra <strong>Computador<\/strong>/);
+  assert.match(html, /contra <strong>Bot<\/strong>/);
   assert.match(gravadasHTML([], f => f, 10), /Nenhuma partida gravada ainda/);
   const p = { id: 'm1', quando: '2026-11-01T10:00:00Z', resultado: 'vitoria', turnos: 3, jogos: 1, placar: [1, 0], deck: { nome: 'A' }, oponentes: [{ ia: true, estilo: 'agressivo' }] };
   assert.match(partidaHTML(p, f => f, true), /Rever/);
   assert.doesNotMatch(partidaHTML(p, f => f), /Rever/);
-  assert.match(partidaHTML(p, f => f), /Computador agressivo/);
+  assert.match(partidaHTML(p, f => f), /Bot agressivo/);
 });

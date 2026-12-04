@@ -11,14 +11,15 @@ import type { DeckTab } from '../deckView/view';
 import type { TipAction } from './homeTips';
 import { joinableRooms, watchableRooms } from './publicRooms';
 import { contagemTexto } from '../salas/view';
-import { confirmLeaveRoom, mountRoomLobby } from './roomLobby';
+import { confirmLeaveRoom, mountRoomLobby, type RoomLobby } from './roomLobby';
 import { chosenDeck, seatSlots } from './roomSeatsView';
 import type { AiStyle } from '../aiStyle';
 import { deckArt, missingCardData } from './deckStats';
 import { validateDeckLocal } from './deckRules';
 import { matchesQuery } from './deckFilters';
 import { ROOM_DECKS_SHELF, roomDeckTilesHTML, roomDecksHelp, type TileContext } from './lobbyView';
-import { codeDialogHTML, freeDialogHTML, lastTableHTML, lobbyHTML, newTable, parseLastTable, welcomeHTML, type LastSeat, type LastTable } from './saguaoView';
+import { recentDecks, recentDecksHTML } from './recentDecks';
+import { codeDialogHTML, commanderName, freeDialogHTML, lastTableHTML, lobbyHTML, newTable, parseLastTable, welcomeHTML, type LastSeat, type LastTable } from './saguaoView';
 import { attachTileMenus } from './tileMenus';
 import { createFirstVisitTour } from './firstVisitTour';
 import { openTableSetup, parseTableSetup } from './tableSetup';
@@ -39,6 +40,8 @@ export interface Lobby {
   setBusy(busy: boolean): void;
   showRoom(room: FRoom | null): void;
   roomSay(seat: number, key: RoomSaying): void;
+  /** O chat da sala de espera (mensagem, estado, recusa e a conversa até agora, que segue na partida). */
+  readonly roomChat: Pick<RoomLobby, 'chatMessage' | 'chatState' | 'chatError' | 'chatLines'>;
   /** Link de convite (?sala=CÓDIGO): busca a sala e entra, como pelo código. */
   openRoomLink(code: string): void;
   /** Vindo da página Salas (?criar-sala=1): a janela Nova mesa, com Pública marcada. */
@@ -72,6 +75,12 @@ export interface LobbyOptions {
   onRoomSeat(seat: number, choice: SeatChoice): void;
   /** Só o anfitrião: os lugares vagos ganham bots. */
   onRoomBots(): void;
+  /** Só o anfitrião: tira a pessoa ou o bot de um lugar. */
+  onRoomRemove(seat: number): void;
+  /** Mensagem do chat da sala de espera; false sem conexão. */
+  onRoomChat(text: string): boolean;
+  /** Pede o estado do chat da sala. */
+  onRoomChatState(): void;
   /** Só o anfitrião: formato, duração, lugares e pública ou privada. */
   onRoomConfig(config: MatchConfig, visibility: RoomVisibility): void;
   /** O seu nome na sala de espera. */
@@ -114,6 +123,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
       opts.onRoomSeat(seat, { ...rest, ...(deckId ? { deck: allDecks().find(d => d.id === deckId) } : {}) });
     },
     onFillBots: () => opts.onRoomBots(),
+    onRemove: seat => opts.onRoomRemove(seat),
     onConfig: (config, visibility) => {
       // A próxima Nova mesa vem marcada com a escolha mais recente, feita na janela ou pelo Mudar da sala.
       save(KEYS.tableSetup, JSON.stringify({ format: config.format, visibility, matchLength: config.matchLength }));
@@ -121,6 +131,8 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     },
     botDecks,
     onRename: name => { save(KEYS.name, name); prefsChanged(); opts.onRoomName(name); },
+    onChat: text => opts.onRoomChat(text),
+    onChatState: () => opts.onRoomChatState(),
   });
   // Na sala de espera os avisos (alguém voltou, erro do servidor) aparecem nela.
   const setStatus = (message: string, error = false) => { $('#status').textContent = message; $('#status').classList.toggle('error', error); roomLobby.setStatus(message, error); };
@@ -168,11 +180,13 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     finally { setBusy(false); }
   }
   /** Nova mesa: a janela pergunta formato, quem pode entrar e duração (com a última escolha marcada) e só então cria a sala. */
-  async function newMesa(o: { visibility?: RoomVisibility; code?: string } = {}) {
+  async function newMesa(o: { visibility?: RoomVisibility; code?: string; deck?: DeckData } = {}) {
     if (busy || waitingRoom) return;
     const last = lastTable(), saved = parseTableSetup(load(KEYS.tableSetup));
+    // Vindo de um deck (Seus decks recentes): o formato dele já vem marcado.
+    const deckFormat = o.deck?.format && o.deck.format !== 'free' ? o.deck.format : undefined;
     const choice = await openTableSetup({
-      format: saved.format ?? last?.config.format ?? 'commander',
+      format: deckFormat ?? saved.format ?? last?.config.format ?? 'commander',
       visibility: o.visibility ?? saved.visibility ?? 'private',
       matchLength: saved.matchLength ?? last?.config.matchLength ?? 'bo1',
     }, 'create', o.code);
@@ -180,7 +194,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     save(KEYS.tableSetup, JSON.stringify(choice));
     // Os lugares da última mesa com comandante; vindo de um formato de dois, a mesa de quatro.
     const playerCount = hasCommandZone(choice.format) ? (last && hasCommandZone(last.config.format) ? last.config.playerCount ?? 4 : 4) : 2;
-    const t = newTable({ config: { format: choice.format, matchLength: choice.matchLength, playerCount }, visibility: choice.visibility, seats: [], deckId: '' }, rememberedDeck(choice.format)?.id ?? '');
+    const t = newTable({ config: { format: choice.format, matchLength: choice.matchLength, playerCount }, visibility: choice.visibility, seats: [], deckId: '' }, (o.deck && fitsIn(o.deck, choice.format) ? o.deck.id : rememberedDeck(choice.format)?.id) ?? '');
     void createTable({ ...t, visibility: choice.visibility }, { code: o.code });
   }
 
@@ -294,7 +308,11 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     header.setDisabled(busy);
     $('#saguao').hidden = !!waitingRoom;
     renderLast();
-    for (const b of root.querySelectorAll<HTMLButtonElement>('#saguao [data-lobby], #saguao [data-welcome-deck]')) b.disabled = busy;
+    // Sem decks seus o bloco some: nada de lugar vazio na tela inicial.
+    const recent = recentDecks(allDecks());
+    $('#sgRecent').hidden = !recent.length;
+    $('#sgRecent').innerHTML = recent.length ? recentDecksHTML(recent, commanderName) : '';
+    for (const b of root.querySelectorAll<HTMLButtonElement>('#saguao [data-lobby], #saguao [data-welcome-deck], #saguao [data-recent-deck], #saguao [data-recent-play]')) b.disabled = busy;
     roomLobby.render(waitingRoom);
     renderRoomDecks();
   }
@@ -372,6 +390,13 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     if (editId && !busy && loadUserDecks().some(d => d.id === editId)) { opts.onEditDeck(editId); return; }
     const welcome = target.closest<HTMLButtonElement>('[data-welcome-deck]')?.dataset.welcomeDeck;
     if (welcome && !busy) { welcomeId = welcome; renderLast(); root.querySelector<HTMLElement>(`[data-welcome-deck="${CSS.escape(welcome)}"]`)?.focus(); return; }
+    // Seus decks recentes: o cartão abre o deck; o ▶, a Nova mesa com ele.
+    const recent = target.closest<HTMLButtonElement>('[data-recent-deck], [data-recent-play]');
+    if (recent && !recent.disabled && !waitingRoom) {
+      const deck = allDecks().find(d => d.id === (recent.dataset.recentDeck ?? recent.dataset.recentPlay));
+      if (deck && recent.dataset.recentPlay) void newMesa({ deck }); else if (deck) peekDeck(deck);
+      return;
+    }
     const picked = target.closest<HTMLElement>('#roomDeckTiles [data-deck]')?.dataset.deck;
     if (picked && !busy && waitingRoom) { const deck = allDecks().find(d => d.id === picked); if (deck) void chooseInRoom(deck); return; }
     const peek = target.closest<HTMLElement>('[data-peek]')?.dataset.peek;
@@ -456,7 +481,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   }
   // Os comandantes vêm primeiro: são as capas dos decks, e a lista inteira (milhares de cartas) demora a chegar.
   loadCards();
-  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), openRoomLink, openCreateRoom() { void newMesa({ visibility: 'public' }); }, showRoom(nextRoom) {
+  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), roomChat: roomLobby, openRoomLink, openCreateRoom() { void newMesa({ visibility: 'public' }); }, showRoom(nextRoom) {
     if (!nextRoom) { roomDeckId = ''; roomQuery = ''; choosingDeck = false; autoStart = false; hostingDeck = ''; }
     const formatChanged = !!nextRoom && !!waitingRoom && !nextRoom.lab && nextRoom.config.format !== waitingRoom.config.format;
     waitingRoom = nextRoom;

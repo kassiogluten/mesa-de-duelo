@@ -331,6 +331,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "fill-computers" -> fillWithComputers(ch);
                 case "room-seat" -> roomBots(ch, msg);
                 case "room-bots" -> roomBots(ch, null);
+                case "room-remove" -> roomRemove(ch, msg);
                 case "room-config" -> roomConfig(ch, msg);
                 case "room-name" -> roomName(ch, name(msg));
                 case "room-ready" -> roomReady(ch, !msg.has("on") || msg.get("on").getAsBoolean());
@@ -603,7 +604,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         Session s = byChannel.get(ch);
         Seat seat = s == null ? null : s.seatOf(ch);
         if (seat == null || !s.isRoom()) return;
-        if (seat.index != 0) throw new IllegalArgumentException("Só quem criou a sala pode completar com computadores.");
+        if (seat.index != 0) throw new IllegalArgumentException("Só quem criou a sala pode completar com bots.");
         // Tocar em completar já é o Pronto de quem criou a sala; os outros precisam ter tocado no deles.
         if (seat.deck != null) seat.confirmed = true;
         int added = s.fillWithComputers();
@@ -623,6 +624,27 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         if (msg != null) RoomBots.setSeat(s, s.seatOf(ch), msg);
         else if (RoomBots.fill(s, s.seatOf(ch)) == 0) return;
         Log.of(s).info("Sala %s: lugares de bot mudaram", s.code);
+        broadcastRoom(s);
+        if (s.startable()) s.start();
+        else s.markDirty();
+    }
+
+    /**
+     * {type:"room-remove", seat}: o anfitrião tira alguém da sala de espera ({@link RoomBots#remove}). A pessoa tirada
+     * volta ao início com o aviso {type:"idle-closed", reason:"removido-sala"} e pode entrar de novo pelo código.
+     */
+    private synchronized void roomRemove(Channel ch, JsonObject msg) {
+        Session s = byChannel.get(ch);
+        if (s == null) return;
+        Seat gone = RoomBots.remove(s, s.seatOf(ch), msg);
+        if (gone.taken) {
+            Log.of(s).info("Sala %s: %s tirado da sala por quem criou", s.code, gone.name);
+            if (gone.channel != null) {
+                byChannel.remove(gone.channel, s);
+                gone.send(idleClosed("removido-sala"));
+            }
+            gone.channel = null; gone.taken = false; gone.owner(null);
+        } else Log.of(s).info("Sala %s: bot do lugar %d tirado", s.code, gone.index + 1);
         broadcastRoom(s);
         if (s.startable()) s.start();
         else s.markDirty();

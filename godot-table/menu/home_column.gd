@@ -17,12 +17,12 @@ func _init(modes: Array, saved: Dictionary) -> void:
 	add_theme_constant_override("separation", 16)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_brand())
-	var subtitle := ModalStyle.label(19, HomeStyle.DIM, "Partidas de Magic contra o computador ou com amigos")
+	var subtitle := ModalStyle.label(19, HomeStyle.DIM, "Partidas de Magic contra bots ou com amigos")
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.add_theme_constant_override("outline_size", 0)
 	add_child(subtitle)
 	add_child(_gap(10))
-	start = HomeStyle.action_button("Jogar contra o computador", true, 64)
+	start = HomeStyle.action_button("Jogar contra bots", true, 64)
 	start.name = "Play"
 	start.tooltip_text = "Começar a partida com o seu deck (Enter)."
 	add_child(start)
@@ -90,7 +90,7 @@ func _match_panel(modes: Array) -> PanelContainer:
 		mode.add_item(caption)
 	body.add_child(mode)
 	body.add_child(_gap(6))
-	body.add_child(_caption("Deck do computador"))
+	body.add_child(_caption("Deck do bot"))
 	theirs = OptionButton.new()
 	theirs.name = "Opponent"
 	HomeStyle.style_field(theirs)

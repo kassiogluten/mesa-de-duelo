@@ -44,7 +44,7 @@ test('cada seção diz o modo e, vazia, chama para a primeira vitória', () => {
   const rede = view.secaoHTML('rede', [], 'mes');
   assert.match(rede, /<h2 id="rk-titulo-rede">Em rede<\/h2>/);
   assert.match(rede, /Ninguém venceu uma partida em rede neste mês ainda\./);
-  assert.match(view.secaoHTML('ia', [], 'tudo'), /Ninguém venceu o computador ainda\./);
+  assert.match(view.secaoHTML('ia', [], 'tudo'), /Ninguém venceu os bots ainda\./);
 });
 
 test('as abas do período e o fundo das cores', () => {
@@ -60,6 +60,7 @@ test('as abas do período e o fundo das cores', () => {
 
 test('a caixa da conta: entrar, esconder o nome ou voltar', () => {
   assert.match(view.suaContaHTML({ tipo: 'sem-conta' }), /Entre com a conta/);
+  assert.match(view.suaContaHTML({ tipo: 'sem-conta' }), /data-login-gate="ranking" aria-disabled="true"[^>]*>.*Aparecer no ranking/);
   assert.equal(view.suaContaHTML({ tipo: 'carregando' }), '');
   const visivel = view.suaContaHTML({ tipo: 'visivel', nome: 'Ana' });
   assert.match(visivel, /com o nome <strong>Ana<\/strong>/);

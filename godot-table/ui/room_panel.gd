@@ -88,7 +88,7 @@ func _ready() -> void:
 	leave.name = "Leave"
 	leave.pressed.connect(func() -> void: leave_pressed.emit())
 	actions.add_child(leave)
-	_fill = ModalStyle.button("Completar com computadores", ModalStyle.Kind.SECONDARY, 0)
+	_fill = ModalStyle.button("Completar com bots", ModalStyle.Kind.SECONDARY, 0)
 	_fill.name = "Fill"
 	_fill.pressed.connect(_on_fill)
 	actions.add_child(_fill)
@@ -202,7 +202,7 @@ func show_room(room: Dictionary) -> void:
 	_fill.visible = not full and int(room.get("seat", -1)) == 0 and not lab
 	_fill.disabled = choosing > 0 or others_waiting > 0
 	_fill.tooltip_text = "Espere todos escolherem o deck." if choosing > 0 else ("Espere todos tocarem em Pronto." if others_waiting > 0 else "")
-	_fill.text = "Completar com um computador e começar" if free_seats == 1 else "Completar com %d computadores e começar" % free_seats
+	_fill.text = "Completar com um bot e começar" if free_seats == 1 else "Completar com %d bots e começar" % free_seats
 	if not was_visible:
 		set_status("")
 		_backdrop.amount = 0.0
@@ -300,7 +300,7 @@ static func _refusal_text(reply: Dictionary) -> String:
 
 func _on_fill() -> void:
 	_fill.disabled = true
-	set_status("Completando a mesa com computadores…")
+	set_status("Completando a mesa com bots…")
 	action.emit({"type": "fill-computers"})
 
 

@@ -32,7 +32,7 @@ test('matches tab: live matches and the month history', () => {
   const commander = liveMatchesHTML([{ code: 'WXYZ', room: false, format: 'commander', matchLength: 'bo1', playerCount: 2, createdAt: new Date().toISOString(), matchId: 'm2', state: 'jogando', gameNumber: 1, turn: 4, phase: 'COMBAT_DECLARE_ATTACKERS', spectators: 2,
     players: [{ name: 'Bia', ai: false, connected: true, commander: 'Atraxa, Grand Unifier', bracket: 3, life: 31, active: true }, { name: 'Oponente', ai: true, deck: 'Goblins', life: 4 }] }], undefined, art);
   assert.match(commander, /adm-live has-art[\s\S]*background-image:url\('https:\/\/img\/atraxa\.jpg'\)/);
-  assert.match(commander, /Bia contra o computador<\/strong><small>contra a IA<\/small>/);
+  assert.match(commander, /Bia contra bots<\/strong><small>contra a IA<\/small>/);
   assert.match(commander, /<span>Turno 4<\/span><span>Atacantes<\/span><span class="watchers">2 assistindo<\/span>/);
   assert.match(commander, /class=" active"[\s\S]*Bia <em class="turn">vez<\/em>[\s\S]*Atraxa, Grand Unifier · B3[\s\S]*>31</);
   assert.match(commander, /class="adm-life low" title="Vida">4</);

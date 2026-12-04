@@ -67,7 +67,7 @@ app.innerHTML = `
         <li><strong>Teste de desempenho:</strong> quando você roda o <strong>Teste de desempenho</strong> (menu ⋯), o resultado vai para o servidor: a nota, os quadros por segundo de cada parte da partida simulada, a opção de efeitos e o que o navegador conta do aparelho (sistema, navegador, modelo do celular, placa de vídeo, tamanho da tela, núcleos e memória). Não vão nome, conta, IP nem identificador do aparelho. Os resultados servem para saber em quais aparelhos a mesa precisa ficar mais leve; o servidor guarda só os 1.000 mais recentes.</li>
         <li><strong>Registros técnicos:</strong> como em qualquer site, o servidor anota o endereço IP, o horário e o que foi pedido. Esses registros servem para segurança e para encontrar erros, e são apagados pela própria hospedagem depois de algum tempo. Para limitar abusos (como tentar muitos códigos de sala), o servidor guarda, só na memória, um resumo do IP que não permite voltar ao endereço.</li>
       </ul>
-      <p>As mensagens entre jogadores na sala são frases prontas; o jogo não tem chat livre.</p>
+      <p>Sem a conta conectada, as mensagens entre jogadores na sala são só frases prontas. O chat com texto livre, na sala de espera e na partida, é só entre quem está com a conta (veja abaixo).</p>
     </section>
 
     <section id="conta">
@@ -80,8 +80,8 @@ app.innerHTML = `
         <li>as preferências da mesa: som, aviso de turno, ritmo, passar a vez automaticamente e as etapas em que o jogo para;</li>
         <li>os decks que você salvar enquanto estiver conectado, incluindo os apagados há menos de 30 dias, que ficam numa lixeira para você poder recuperar;</li>
         <li>a ligação entre a conta e as partidas que você jogar conectado, para mostrar em <strong>Minhas partidas</strong> quantas você jogou e venceu, com quais decks e contra quem. Só você vê essa página; os outros jogadores aparecem nela com o nome que usaram na sala;</li>
-        <li>no <strong>Ranking</strong> (página pública, no menu ⋯): se você estiver entre os 10 que mais venceram no mês ou desde o começo, em rede ou contra o computador, aparecem para qualquer pessoa o seu nome na mesa, quantas partidas você jogou e venceu, a porcentagem de vitórias e o comandante (ou as cores do deck) que você mais usou. O nome que você deu aos decks, a foto e o código da conta não aparecem. Para sair, use <strong>Esconder meu nome</strong> na própria página: o nome some do ranking em seguida, e o lugar fica para o próximo. Apagar a conta também tira você dele;</li>
-        <li>no chat da partida: quem você silenciou (o código da conta e o nome que a pessoa usava na mesa), para continuar silenciado nas próximas partidas, e quantas contas diferentes já silenciaram a sua, para a moderação. <strong>As mensagens do chat não são guardadas:</strong> passam pelo servidor só para chegar aos outros jogadores da partida e não entram nos relatos;</li>
+        <li>no <strong>Ranking</strong> (página pública, no menu ⋯): se você estiver entre os 10 que mais venceram no mês ou desde o começo, em rede ou contra bots, aparecem para qualquer pessoa o seu nome na mesa, quantas partidas você jogou e venceu, a porcentagem de vitórias e o comandante (ou as cores do deck) que você mais usou. O nome que você deu aos decks, a foto e o código da conta não aparecem. Para sair, use <strong>Esconder meu nome</strong> na própria página: o nome some do ranking em seguida, e o lugar fica para o próximo. Apagar a conta também tira você dele;</li>
+        <li>no chat da sala e da partida: quem você silenciou (o código da conta e o nome que a pessoa usava na mesa), para continuar silenciado nas próximas partidas, e quantas contas diferentes já silenciaram a sua, para a moderação. <strong>As mensagens do chat não são guardadas:</strong> passam pelo servidor só para chegar aos outros jogadores da sala e não entram nos relatos;</li>
         <li>as sessões abertas (uma por aparelho conectado), guardadas de forma que não podem ser usadas por quem lê o arquivo. Uma sessão vale 180 dias e se renova enquanto você usa o jogo.</li>
       </ul>
       <p><strong>O e-mail e o nome completo não são guardados.</strong> A foto não é mostrada aos outros jogadores: ela aparece só no seu cabeçalho.</p>
@@ -119,7 +119,7 @@ app.innerHTML = `
       <ul>
         <li><strong>Conta:</strong> até você apagá-la.</li>
         <li><strong>Decks apagados:</strong> 30 dias na lixeira da conta.</li>
-        <li><strong>Chat da partida:</strong> as mensagens não ficam guardadas. Quem você silenciou fica até você desfazer em <strong>Silenciados</strong>, no menu da conta; a contagem de quem silenciou a sua conta, até você apagar a conta.</li>
+        <li><strong>Chat da sala e da partida:</strong> as mensagens não ficam guardadas. Quem você silenciou fica até você desfazer em <strong>Silenciados</strong>, no menu da conta; a contagem de quem silenciou a sua conta, até você apagar a conta.</li>
         <li><strong>Sessão de um aparelho:</strong> 180 dias sem usar o jogo, ou até você sair.</li>
         <li><strong>Relatos:</strong> até 90 dias.</li>
         <li><strong>Partida em andamento:</strong> enquanto existir, e pouco tempo depois do fim.</li>

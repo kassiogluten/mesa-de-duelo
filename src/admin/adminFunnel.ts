@@ -10,7 +10,7 @@ const SOURCE_LABEL: Record<VisitSource, string> = {
 };
 
 const STEPS: ['jogar' | 'deck' | 'partida-ia' | 'partida-sala', string][] = [
-  ['jogar', 'Jogar na /sobre'], ['deck', 'Deck escolhido'], ['partida-ia', 'Partida contra o computador'], ['partida-sala', 'Partida em sala'],
+  ['jogar', 'Jogar na /sobre'], ['deck', 'Deck escolhido'], ['partida-ia', 'Partida contra bots'], ['partida-sala', 'Partida em sala'],
 ];
 const weekLabel = (monday: string) => {
   const start = new Date(`${monday}T12:00:00Z`), end = new Date(start.getTime() + 6 * 86_400_000);

@@ -1,4 +1,5 @@
 import { esc } from '../ui/cardtext';
+import { LOCK_HTML, lockedAttrs } from '../ui/loginGate';
 import { ICON_CHECK, ICON_CROWN, ICON_ENTER, ICON_EXIT, ICON_FLAG, ICON_HISTORY, ICON_LINK, ICON_PENCIL, ICON_PODIUM } from './art';
 import { ICON_PLUS, ICON_SHUFFLE, ICON_SWORDS, ICON_TRASH, ICON_TROPHY, ICON_UNDO, ICON_UNLOCK, ICON_USER_PLUS, ICON_USERS, ICON_X } from './art';
 import { ILL_MESA, ILL_PODIO, ILL_TROFEU } from './art';
@@ -68,7 +69,14 @@ const nomeDe = (t: Torneio, id: number) => t.jogadores.find(j => j.id === id)?.n
 
 // ---------- Meus torneios ----------
 
-export function criarHTML() {
+/** O Novo torneio; `trancado`, para quem não entrou: tudo apagado, e tocar em qualquer parte pede o login. */
+export function criarHTML(trancado = false) {
+  if (trancado) return `<div class="tn-criar"${lockedAttrs('torneios')} role="button" tabindex="0" aria-label="Criar torneio: entre com a sua conta para usar">
+    <h2>Novo torneio</h2>
+    <label class="tn-campo"><span>Nome</span><input name="nome" disabled tabindex="-1" placeholder="Sexta do Pauper"></label>
+    <label class="tn-campo"><span>Formato <small>(opcional)</small></span><input name="formato" disabled tabindex="-1" placeholder="Commander, Pauper, Modern…"></label>
+    <span class="arena-btn primary">${LOCK_HTML}Criar torneio</span>
+  </div>`;
   return `<form class="tn-criar" data-criar>
     <h2>Novo torneio</h2>
     <label class="tn-campo"><span>Nome</span><input name="nome" required maxlength="60" placeholder="Sexta do Pauper" autocomplete="off"></label>

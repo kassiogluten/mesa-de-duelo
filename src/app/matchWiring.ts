@@ -27,7 +27,7 @@ export interface MatchWiring {
   connection: Pick<ForgeConnection, 'isCurrent' | 'forget'>;
   recording: RecordingSession;
   table: Pick<ForgeTableView, 'render' | 'notice' | 'diagnostic' | 'disconnected' | 'pointed' | 'chat'>;
-  lobby: Pick<Lobby, 'showRoom' | 'setStatus' | 'roomSay'>;
+  lobby: Pick<Lobby, 'showRoom' | 'setStatus' | 'roomSay' | 'roomChat'>;
   show(screen: Screen): void;
   /** Abre a mesa da partida (ou da assistida, com m null). */
   enterTable(client: ForgeClient, m: ForgeMatch | null): void;
@@ -66,6 +66,8 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
     // A mesa abre no primeiro estado (sala em rede, volta depois de recarregar) e é zerada quando
     // começa outra partida (revanche ou "Recomeçar").
     const fresh = isFreshMatch(prev, s);
+    // Saindo da sala de espera para a mesa: a conversa da sala segue no chat da partida.
+    if (m && session.screen !== 'game' && s.session?.code) table.chat.carry(s.session.code, lobby.roomChat.chatLines());
     if (m && (session.screen !== 'game' || fresh)) w.enterTable(client, m);
     else if (!m && session.watching && s.watching && (session.screen !== 'game' || fresh)) w.enterTable(client, null);
     prev = s;
@@ -84,11 +86,12 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
   };
   client.onRoomSay = (seat, key) => lobby.roomSay(seat, key);
   client.onPoint = (player, card) => { if (session.screen === 'game') table.pointed(player, card); };
-  client.onChat = msg => { if (mine()) table.chat.message(msg); };
-  client.onChatState = state => { if (mine()) table.chat.state(state); };
-  client.onChatError = text => { if (mine()) table.chat.error(text); };
+  // Antes de começar, o chat é o da sala de espera; na mesa, o da partida (que recebe a conversa da sala ao abrir).
+  client.onChat = msg => { if (!mine()) return; if (session.screen === 'game') table.chat.message(msg); else lobby.roomChat.chatMessage(msg); };
+  client.onChatState = state => { if (!mine()) return; if (session.screen === 'game') table.chat.state(state); else lobby.roomChat.chatState(state); };
+  client.onChatError = text => { if (!mine()) return; if (session.screen === 'game') table.chat.error(text); else lobby.roomChat.chatError(text); };
   client.onValidation = (validation, target) => {
-    const message = `${target === 'opponent' ? 'Deck do computador: ' : ''}${validation.issues.map(issue => `${issue.card ? `${issue.card}: ` : ''}${issue.message}`).join(' ')}`;
+    const message = `${target === 'opponent' ? 'Deck do bot: ' : ''}${validation.issues.map(issue => `${issue.card ? `${issue.card}: ` : ''}${issue.message}`).join(' ')}`;
     if (session.screen === 'game') table.notice(message, true);
     else { lobby.setStatus(message, true); w.finishStart(message); session.current = null; }
   };

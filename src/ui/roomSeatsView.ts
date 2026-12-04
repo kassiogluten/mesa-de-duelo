@@ -7,7 +7,7 @@ import { esc } from './cardtext';
 import { bracketLabel, isBracket, BRACKETS, BRACKET_NAME } from '../brackets';
 import { bracketTitle } from './deckStats';
 import { AI_STYLES, aiStyleName } from '../aiStyle';
-import { ICON_ROBOT } from './icons';
+import { ICON_CLOSE, ICON_ROBOT } from './icons';
 
 
 const ptName = (name: string) => cacheGet(name)?.pt?.name || name;
@@ -28,6 +28,12 @@ export function seatSlots(room: FRoom): SeatSlot[] {
 }
 
 /** Quem criou a sala, antes de começar e fora do Laboratório: só ele mexe nos lugares e na mesa. */
+/** O × no canto do lugar, para o anfitrião tirar da mesa a pessoa ou o bot (o próprio lugar não tem). */
+const removeButton = (seat: number, who: string) => `<button type="button" class="sala-remove" data-room-remove="${seat}" aria-label="Tirar ${esc(who)} da mesa" title="Tirar da mesa">${ICON_CLOSE}</button>`;
+
+/** O máximo de lugares de uma mesa, e a dica do + quando ela chega lá. */
+const MAX_SEATS = 4, FULL_TIP = `A mesa já tem o máximo de ${MAX_SEATS} lugares.`;
+
 /** As duas setas do Trocar deck. */
 const ICON_SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3.5-3.5M19 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -59,7 +65,7 @@ export function seatHTML(slot: SeatSlot, seat: number, room: FRoom, bubble: stri
       + `<strong class="seat-name">${number}Bot</strong>${host ? kindToggle(seat, true) : ''}`
       + `<span class="seat-commander">${esc(deck)}</span><span class="seat-state">${esc([aiStyleName(bot.style), forceLabel(bot)].filter(Boolean).join(' · '))}</span>`
       + (host ? `<button type="button" class="sala-link" data-bot-open="${seat}" aria-expanded="${open}">Ajustar bot</button>` : '')
-      + `</span>${open ? botPopHTML(bot, room, ui.botDecks) : ''}</li>`;
+      + `</span>${host ? removeButton(seat, `o bot do lugar ${seat + 1}`) : ''}${open ? botPopHTML(bot, room, ui.botDecks) : ''}</li>`;
   }
   const { player } = slot, art = artOf(player.cover), me = seat === room.seat;
   const tags = [seat === 0 ? 'Anfitrião' : '', me ? 'Você' : ''].filter(Boolean);
@@ -76,7 +82,7 @@ export function seatHTML(slot: SeatSlot, seat: number, room: FRoom, bubble: stri
     + (isBracket(player.bracket) ? `<span class="deck-bracket seat-bracket" title="${esc(bracketTitle(player.bracket))}">${bracketLabel(player.bracket)}</span>` : '')
     + (state ? `<span class="seat-state">${state}</span>` : '')
     + (me && !room.lab && !room.started ? `<button type="button" class="sala-deck-btn${choosing ? ' choose' : ''}" data-room="decks">${ICON_SWAP}${choosing ? 'Escolher deck' : 'Trocar deck'}</button>` : '')
-    + `</span>${bubble ? `<span class="seat-bubble">${esc(bubble)}</span>` : ''}</li>`;
+    + `</span>${host && !me ? removeButton(seat, player.name) : ''}${bubble ? `<span class="seat-bubble">${esc(bubble)}</span>` : ''}</li>`;
 }
 
 /** − e + ao lado dos lugares: de 2 a 4 nos formatos com zona de comando. */
@@ -84,7 +90,10 @@ export function seatCountHTML(room: FRoom): string {
   if (!isHost(room) || !hasCommandZone(room.config.format)) return '';
   const count = room.capacity ?? room.config.playerCount ?? 2, people = room.players.length;
   return `<div class="sala-count" role="group" aria-label="Lugares na mesa"><button type="button" data-room-count="-1" aria-label="Um lugar a menos"${count <= Math.max(2, people) ? ' disabled' : ''}>−</button>`
-    + `<button type="button" data-room-count="1" aria-label="Um lugar a mais"${count >= 4 ? ' disabled' : ''}>+</button></div>`;
+    // No limite, o + fica só marcado como indisponível (desativado, não mostraria a dica ao passar o mouse).
+    + (count >= MAX_SEATS
+      ? `<button type="button" data-room-count="1" aria-disabled="true" aria-label="Um lugar a mais. ${FULL_TIP}" data-tip="${FULL_TIP}">+</button></div>`
+      : `<button type="button" data-room-count="1" aria-label="Um lugar a mais">+</button></div>`);
 }
 
 /** O formato, pública ou privada e a duração, num resumo; o anfitrião tem o Mudar, que abre a janela da mesa. */

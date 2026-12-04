@@ -2,7 +2,8 @@
 // com as mensagens, as reações, as frases prontas, o texto livre (o servidor filtra) e o silenciar, por jogador ou
 // todos. A mensagem de quem não está silenciado aparece também num balão junto do retrato de quem mandou.
 import type { ChatMessage, ChatPhrase, ChatReaction, ChatState, FState } from '../forge/client';
-import { contaSessao, contasLigadas } from '../conta/session';
+import { contaSessao, contasLigadas, onContaChange } from '../conta/session';
+import { LOCK_HTML, lockedAttrs, loginLocked } from './loginGate';
 import { KEYS, load, save } from '../storage';
 import { esc } from './cardtext';
 import { sleeveClass } from './sleeves';
@@ -48,6 +49,7 @@ export function createMatchChat(d: ChatDeps) {
   const panel = $('#fChat'), button = $('#fChatBtn'), unreadBadge = $('#fChatUnread');
   panel.innerHTML = `<div class="stack-heading"><h2 id="fChatTitle">Chat da partida</h2><button class="icon-btn" data-ui="chat-close" aria-label="Fechar o chat">Fechar</button></div>
     <p class="chat-notice" id="fChatNotice" hidden></p>
+    <button type="button" class="chat-locked" id="fChatLocked"${lockedAttrs('chat-match')} hidden>${LOCK_HTML}Entre com a sua conta para conversar</button>
     <ol class="chat-log" id="fChatLog" aria-live="polite" aria-label="Mensagens"></ol>
     <div class="chat-compose" id="fChatCompose">
       <div class="chat-reactions" role="group" aria-label="Reações">${CHAT_REACTIONS.map(([key, emoji, name]) => `<button type="button" class="chat-reaction" data-chat-reaction="${key}" aria-label="${name}" title="${name}">${emoji}</button>`).join('')}</div>
@@ -81,11 +83,14 @@ export function createMatchChat(d: ChatDeps) {
     button.setAttribute('aria-label', unread ? `Chat da partida, ${unread} mensage${unread === 1 ? 'm nova' : 'ns novas'}` : 'Chat da partida');
   }
 
+  onContaChange(() => { if (open()) syncPanel(); });
   function syncPanel() {
     const notice = $('#fChatNotice'), compose = $('#fChatCompose'), people = $('#fChatPeople');
     const others = (chat?.seats ?? []).filter(seat => seat !== seatOfMine());
     let text = '';
-    if (!chat?.on) text = 'O chat é só entre jogadores com a conta conectada. Entre com a sua conta na tela inicial para conversar na próxima partida.';
+    const locked = loginLocked();
+    $('#fChatLocked').hidden = !locked;
+    if (!chat?.on) text = locked ? 'O chat é só entre jogadores com a conta conectada.' : 'Com a conta conectada, o chat abre na próxima partida.';
     else if (chat.blocked) text = 'O seu chat foi bloqueado pela moderação. Você ainda pode ler as mensagens.';
     else if (!others.length) text = 'Os outros jogadores não estão com a conta conectada: ninguém lê o chat por enquanto.';
     notice.textContent = text;
@@ -210,6 +215,13 @@ export function createMatchChat(d: ChatDeps) {
     message,
     state(s: ChatState) { chat = s; syncButton(); if (open()) syncPanel(); },
     error(text: string) { showError(text); },
+    /** A conversa da sala de espera, ao começar a partida dela: entra no começo do chat, e o reset a mantém (mesma sala). */
+    carry(code: string, lines: { name: string; text: string; mine: boolean; reaction: boolean }[]) {
+      if (!lines.length || code === roomCode) return;
+      log.innerHTML = lines.map(l => `<li class="chat-line${l.mine ? ' mine' : ''}${l.reaction ? ' reaction' : ''}"><b class="chat-who">${esc(l.name)}</b> <span class="chat-text">${esc(l.text)}</span></li>`).join('');
+      unread = 0;
+      roomCode = code;
+    },
     /** Partida aberta (nova, revanche ou de volta depois de cair): pede o estado do chat; a conversa fica enquanto a sala for a mesma. */
     reset() {
       const s = d.state();

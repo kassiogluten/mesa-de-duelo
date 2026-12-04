@@ -19,7 +19,7 @@ final class AiStyle {
     static String parse(JsonElement value) {
         if (value == null || value.isJsonNull()) return DEFAULT;
         if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString() || !PROFILE.containsKey(value.getAsString()))
-            throw new IllegalArgumentException("Estilo do computador inválido.");
+            throw new IllegalArgumentException("Estilo do bot inválido.");
         return value.getAsString();
     }
 

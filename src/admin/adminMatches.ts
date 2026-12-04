@@ -33,7 +33,7 @@ const GROUPS: [string, string, (m: LiveMatch) => boolean][] = [
 function livePlayerHTML(m: LiveMatch, p: LivePlayer, art: LiveArt, name: CardName) {
   const card = firstCommander(p), url = card ? art(card) : undefined, commander = commanderLabel(p.commander, name);
   const out = p.lost || p.conceded;
-  const state = p.ai ? 'Computador' : p.connected ? 'Conectado' : 'Desconectado';
+  const state = p.ai ? 'Bot' : p.connected ? 'Conectado' : 'Desconectado';
   const life = p.life === undefined ? '' : `<span class="adm-life${p.life <= 5 && !out ? ' low' : ''}" title="Vida">${p.life}</span>`;
   const detail = [commander ?? p.deck ?? (m.state === 'aguardando' ? 'escolhendo o deck' : ''), p.bracket ? `B${p.bracket}` : ''].filter(Boolean).join(' · ');
   const initial = esc([...p.name.trim()][0]?.toUpperCase() ?? '?');
@@ -47,7 +47,7 @@ function livePlayerHTML(m: LiveMatch, p: LivePlayer, art: LiveArt, name: CardNam
 function liveCardHTML(m: LiveMatch, art: LiveArt, name: CardName) {
   const humans = m.players.filter(p => !p.ai), host = humans[0];
   const banner = m.players.map(firstCommander).map(c => c && art(c)).find(Boolean);
-  const title = m.room ? `Sala ${m.code}` : `${host?.name ?? 'Jogador'} contra o computador`;
+  const title = m.room ? `Sala ${m.code}` : `${host?.name ?? 'Jogador'} contra bots`;
   const kind = m.room ? (m.public ? 'sala pública' : 'sala privada') : 'contra a IA';
   const chips = [FORMATS[m.format] ?? m.format, m.matchLength === 'bo3' ? `Melhor de três · jogo ${m.gameNumber}` : '', m.room ? `${humans.length}/${m.playerCount} pessoas` : '',
     m.turn ? `Turno ${m.turn}` : '', m.phase ? PHASES[m.phase] ?? m.phase : ''].filter(Boolean);

@@ -34,6 +34,7 @@ import { countFunnel } from './funnel';
 import { startScreenBugs } from './ui/screenBug';
 import { mountDeckView } from './deckView/view';
 import { setDeckOpener } from './ui/deckPreview';
+import { markDeckPlayed } from './ui/recentDecks';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
@@ -196,7 +197,7 @@ const freeTable = createFreeTableView(document.querySelector('#scrFree')!, {
 });
 
 const lobby = mountLobby(document.querySelector('#scrLobby')!, {
-  onFreePlay: (you, format) => { void enterLandscape(); leaveForge(); freeTable.open(you, format); show('free'); },
+  onFreePlay: (you, format) => { if (!you.builtin) markDeckPlayed(you.id); void enterLandscape(); leaveForge(); freeTable.open(you, format); show('free'); },
   onHost: async (you, name, url, config, visibility, code, seats) => { void enterLandscape(); await startNetMatch(you ?? NO_DECK, url, { type: 'host', name, ...seatDeck(you), config, visibility, ...(code ? { code } : {}), ...(seats ? { seats: seats.map(roomSeat) } : {}) }, config); },
   onJoin: async (you, name, code, url) => { void enterLandscape(); await startNetMatch(you ?? NO_DECK, url, { type: 'join', code, name, ...seatDeck(you) }); },
   onChooseRoomDeck: async deck => {
@@ -217,6 +218,9 @@ const lobby = mountLobby(document.querySelector('#scrLobby')!, {
   onReady: on => connection.client?.send({ type: 'room-ready', on }),
   onRoomSeat: (seat, choice) => connection.client?.send({ type: 'room-seat', seat, ...roomSeat(choice) }),
   onRoomBots: () => connection.client?.send({ type: 'room-bots' }),
+  onRoomRemove: seat => connection.client?.send({ type: 'room-remove', seat }),
+  onRoomChat: text => { const c = connection.client; if (!c?.connected) return false; c.send({ type: 'chat', text }); return true; },
+  onRoomChatState: () => connection.client?.send({ type: 'chat-state' }),
   onRoomConfig: (config, visibility) => connection.client?.send({ type: 'room-config', config, visibility }),
   onRoomName: name => connection.client?.send({ type: 'room-name', name }),
   onDecks: (action = 'library', format) => { builder.open({action, format}); show('decks'); },
@@ -264,7 +268,7 @@ function enterForgeTable(client: ForgeClient, m: ForgeMatch | null) {
   // A partida começou (ou voltou depois de recarregar, que a aba já contou); assistir e o Laboratório não contam.
   if (m && !m.lab) countFunnel(m.net ? 'partida-sala' : 'partida-ia');
   // Já jogou (criando a mesa ou entrando na de alguém): a tela inicial troca as boas-vindas pela última partida.
-  if (m && !m.lab) save(KEYS.played, '1');
+  if (m && !m.lab) { save(KEYS.played, '1'); if (m.deck && !m.deck.builtin) markDeckPlayed(m.deck.id); }
   lobby.setStatus('');
   lobby.showRoom(null);
   show('game');

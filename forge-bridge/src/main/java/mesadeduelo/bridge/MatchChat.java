@@ -71,8 +71,8 @@ final class MatchChat {
         }
     }
 
-    /** O chat vale nas salas em rede, depois que a partida começa. */
-    private static boolean open(Session s) { return s.isRoom() && s.started(); }
+    /** O chat vale nas salas em rede, já na sala de espera (a conversa segue na partida); a sala de teste não tem. */
+    private static boolean open(Session s) { return s.isRoom() && !s.isLab(); }
 
     private static boolean chats(Seat each) { return each.taken && !each.departed && each.account != null; }
 

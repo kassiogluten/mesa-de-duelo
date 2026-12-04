@@ -36,6 +36,18 @@
 .seat-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink); transform: translateX(-50%); }
 @keyframes seat-bubble-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 
+/* O chat da sala: as mensagens (quando há alguma), o campo e os avisos, logo acima das frases prontas. */
+.sala-chat { display: grid; gap: 8px; }
+.sala-chat:not(:has(> :not([hidden]))) { display: none; }
+.sala-chat-log { display: grid; gap: 4px; max-height: 160px; margin: 0; padding: 10px 14px; overflow-y: auto; border: 1px solid #ffffff14; border-radius: 12px; background: #00000033; list-style: none; font-size: 14px; line-height: 1.4; }
+.sala-chat-log[hidden] { display: none; }
+.sala-chat-form { display: flex; gap: 8px; }
+.sala-chat-form[hidden] { display: none; }
+.sala-chat-form .input-field { flex: 1 1 auto; min-width: 0; min-height: 40px; font-size: 14px; }
+.sala-chat-form .arena-btn { min-width: 0; min-height: 40px; padding: 6px 18px; font-size: 14px; }
+.sala-chat-note, .sala-chat-error { margin: 0; color: var(--muted); font-size: 13px; }
+.sala-chat-error { color: #ffb3a3; }
+.sala-chat-note[hidden], .sala-chat-error[hidden] { display: none; }
 .room-sayings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .room-sayings > span { margin-right: 4px; color: var(--muted); font-size: 13px; }
 .room-sayings .ghost-btn { min-height: 38px; padding: 6px 14px; border: 1px solid #ffffff24; border-radius: 999px; font-size: 13px; }
@@ -117,7 +129,11 @@
 .sala-deck-btn.choose:hover { background: linear-gradient(180deg, #fff0c8, var(--gold-light)); }
 .sala-count { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .sala-count button { width: 40px; height: 40px; border: 1px solid #ffffff24; border-radius: 10px; background: #ffffff08; color: var(--ink); font-size: 20px; cursor: pointer; }
-.sala-count button:disabled { opacity: .35; cursor: default; }
+.sala-count button:disabled, .sala-count button[aria-disabled='true'] { opacity: .35; cursor: default; }
+/* A dica do + no limite de lugares: aparece ao passar o mouse ou com o foco do teclado. */
+.sala-count [data-tip] { position: relative; }
+.sala-count [data-tip]:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; right: calc(100% + 8px); top: 50%; z-index: 20; width: max-content; max-width: 220px; padding: 7px 10px; border: 1px solid #f2b54c66; border-radius: 8px; background: var(--azul-0c1424, #0c1424); color: var(--ink); font: 500 13px/1.35 var(--body); text-align: left; white-space: normal; box-shadow: 0 6px 18px #0008; transform: translateY(-50%); pointer-events: none; }
+.sala-count [data-tip][aria-disabled='true']:is(:hover, :focus-visible) { opacity: 1; color: var(--muted); }
 
 
 /* Seu deck: uma janela por cima da sala, com os cards menores (cinco ou seis por linha) e a busca no alto. */
@@ -134,6 +150,10 @@
 
 /* O balão de ajustes de um bot, preso ao card dele. */
 .sala-seat.pop-open { z-index: 5; }
+/* O × do anfitrião no canto do lugar de uma pessoa ou de um bot. */
+.sala-remove { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #ffffff2e; border-radius: 50%; background: color-mix(in srgb, var(--azul-070d19, #070d19) 80%, transparent); color: var(--muted); cursor: pointer; transition: color 120ms, border-color 120ms, background 120ms; }
+.sala-remove svg { width: 16px; height: 16px; }
+.sala-remove:hover, .sala-remove:focus-visible { border-color: #ff8a7a; background: #3a1410e6; color: #ffd0c8; }
 .sala-bot-pop { position: absolute; left: 8px; right: 8px; top: calc(100% - 10px); z-index: 10; display: grid; gap: 10px; padding: 14px; border: 1px solid #59b5ff66; border-radius: 14px; background: var(--azul-0c1424, #0c1424); box-shadow: 0 18px 40px #000b; animation: sala-pop-in .15s ease-out; }
 .sala-bot-pop::before { content: ''; position: absolute; top: -7px; left: 28px; width: 12px; height: 12px; border-left: 1px solid #59b5ff66; border-top: 1px solid #59b5ff66; background: inherit; transform: rotate(45deg); }
 .sala-bot-pop label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }

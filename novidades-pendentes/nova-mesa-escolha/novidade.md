@@ -1,6 +1,0 @@
-### Mudou
-
-- **Nova mesa pergunta o formato e quem pode entrar.** Ao tocar em Nova mesa, uma janela mostra os formatos em cards, como na importação de lista, e se a sala é Privada (só entra quem tiver o código ou o convite) ou Pública (aparece em Salas para qualquer um entrar); nos formatos de dois jogadores, também a duração. Já vem marcada a sua última escolha (na primeira vez, Commander e Privada), e a sala só abre quando você toca em Abrir a mesa. Jogar de novo continua abrindo a mesa direto.
-- **Mudar o formato da sala pela mesma janela.** No alto da sala, quem criou vê o resumo, como "Sala privada · Commander", e o botão Mudar, que abre a mesma janela com a sala como está. Trocando o formato, a janela avisa que todos escolhem o deck de novo.
-- **Entrar | Ver salas na tela inicial.** O botão Entrar com código virou um botão duplo: Entrar abre a janela do código ou do convite, como antes, e Ver salas leva direto à lista de salas abertas a todos e das partidas para assistir.
-- **Trocar deck em destaque na sala.** No seu lugar da sala, Trocar deck virou um botão com contorno dourado e o ícone de troca, em vez de um link sublinhado; enquanto você ainda não tem deck, ele aparece em dourado cheio, como Escolher deck.

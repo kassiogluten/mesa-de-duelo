@@ -150,6 +150,47 @@ public class RoomBotsTest {
         } finally { close(rooms, ana, bia); }
     }
 
+    @Test public void hostRemovesAPersonOrABotAndTheSeatGoes() throws Exception {
+        Rooms rooms = new Rooms();
+        EmbeddedChannel ana = new EmbeddedChannel(), bia = new EmbeddedChannel();
+        try {
+            String code = host(rooms, ana, 4, "[" + BOT + "," + PERSON + "," + BOT + "]").get("code").getAsString();
+            rooms.onMessage(bia, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Bia\",\"deck\":" + GREEN + "}");
+            assertEquals("Bia senta no lugar vago", 2, lastRoom(bia).get("seat").getAsInt());
+
+            // Só quem criou tira alguém; lugar vago não tem quem tirar.
+            rooms.onMessage(bia, "{\"type\":\"room-remove\",\"seat\":1}");
+            assertTrue(last(bia, "error").get("text").getAsString().contains("Só quem criou"));
+
+            // Tirar o bot do lugar 2: o lugar some, e Bia sobe para o 2 (índice 1).
+            rooms.onMessage(ana, "{\"type\":\"room-remove\",\"seat\":1}");
+            JsonObject room = lastRoom(ana);
+            assertEquals(3, room.get("capacity").getAsInt());
+            assertEquals(1, room.getAsJsonArray("bots").size());
+            assertEquals(2, room.getAsJsonArray("bots").get(0).getAsJsonObject().get("seat").getAsInt());
+            assertEquals(1, lastRoom(bia).get("seat").getAsInt());
+
+            // Tirar Bia: ela volta ao início com o aviso, e a mesa fica com Ana e o bot.
+            rooms.onMessage(ana, "{\"type\":\"room-remove\",\"seat\":1}");
+            assertEquals("removido-sala", last(bia, "idle-closed").get("reason").getAsString());
+            room = lastRoom(ana);
+            assertEquals(2, room.get("capacity").getAsInt());
+            assertEquals(1, room.getAsJsonArray("players").size());
+
+            // Com o código, Bia volta (no lugar do bot); com dois lugares, tirá-la deixa o lugar vago.
+            rooms.onMessage(bia, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Bia\",\"deck\":" + GREEN + "}");
+            assertEquals(1, lastRoom(bia).get("seat").getAsInt());
+            rooms.onMessage(ana, "{\"type\":\"room-remove\",\"seat\":1}");
+            assertEquals("removido-sala", last(bia, "idle-closed").get("reason").getAsString());
+            room = lastRoom(ana);
+            assertEquals(2, room.get("capacity").getAsInt());
+            assertEquals(0, room.getAsJsonArray("bots").size());
+            assertEquals(1, room.getAsJsonArray("players").size());
+            rooms.onMessage(ana, "{\"type\":\"room-remove\",\"seat\":1}");
+            assertTrue(last(ana, "error").get("text").getAsString().contains("vago"));
+        } finally { close(rooms, ana, bia); }
+    }
+
     @Test public void hostChangesTheTableBeforeStarting() throws Exception {
         Rooms rooms = new Rooms();
         EmbeddedChannel ana = new EmbeddedChannel(), bia = new EmbeddedChannel(), visitor = new EmbeddedChannel();

@@ -6,6 +6,7 @@ import { allDecks, countEntries, deckEntries, entryKey, FORMAT_LABEL, hasCommand
 import { cacheGet, fetchByNames, fetchPrintings, rememberPrinting } from '../scryfall';
 import { cardInfo } from '../cards';
 import { contasLigadas, onContaChange } from '../conta/session';
+import { LOCK_HTML, lockedAttrs, loginLocked } from '../ui/loginGate';
 import { esc, pip } from '../ui/cardtext';
 import { deckArt, deckColors, bracketBadgeHTML, deckPriceHTML } from '../ui/deckStats';
 import { inspectCard, showCardPreview, hideCardPreview } from '../ui/cardInspector';
@@ -75,7 +76,9 @@ export function mountDeckView(root: HTMLElement, opts: DeckViewOptions) {
     const buttons: string[] = [];
     if (actions?.onPick) buttons.push(`<button type="button" class="dw-button primary" data-act="pick" ${actions.selected ? 'disabled' : ''}>${actions.selected ? 'Deck escolhido' : esc(actions.pickLabel ?? 'Escolher este deck')}</button>`);
     if (source === 'own') buttons.push('<button type="button" class="dw-button" data-act="edit">Editar deck</button>');
-    if (source === 'own' && contasLigadas()) buttons.push(`<button type="button" class="dw-button" data-act="share">${ownCode ? 'Compartilhado' : 'Compartilhar'}</button>`);
+    // Sem a conta, o Compartilhar aparece trancado: tocar nele pede o login.
+    if (source === 'own' && loginLocked()) buttons.push(`<button type="button" class="dw-button"${lockedAttrs('share')}>${LOCK_HTML}Compartilhar</button>`);
+    else if (source === 'own' && contasLigadas()) buttons.push(`<button type="button" class="dw-button" data-act="share">${ownCode ? 'Compartilhado' : 'Compartilhar'}</button>`);
     if (source === 'builtin') buttons.push('<button type="button" class="dw-button" data-act="copy">Criar uma cópia</button>');
     if (source === 'public') buttons.push('<button type="button" class="dw-button primary" data-act="copy">Copiar para meus decks</button>', '<button type="button" class="dw-button" data-act="copy-link">Copiar link</button>');
     buttons.push('<button type="button" class="dw-button" data-act="export">Exportar lista</button>');

@@ -15,7 +15,7 @@ test('cada partida mostra o resultado, os decks, o oponente e como foi', () => {
   assert.match(html, /r-vitoria/);
   assert.match(html, /<strong>Vitória<\/strong>/);
   assert.match(html, /Lathril, Blade of the Elves<\/strong> <small>Elfos de Lathril/);
-  assert.match(html, /<strong>Computador<\/strong> <small>Krenko, Mob Boss/);
+  assert.match(html, /<strong>Bot<\/strong> <small>Krenko, Mob Boss/);
   assert.match(html, /Commander · 12 turnos · 18 min/);
   assert.equal((html.match(/class="pip /g) ?? []).length, 3, 'as cores dos dois decks');
 

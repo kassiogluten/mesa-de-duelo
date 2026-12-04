@@ -61,6 +61,33 @@ final class RoomBots {
         seat.bot = parse(msg, s.config);
     }
 
+    /**
+     * {type:"room-remove", seat}: o anfitrião tira da mesa a pessoa ou o bot de um lugar. Com mais de dois lugares, o
+     * lugar some e os de depois sobem um número; com dois (o mínimo), ele fica vago. Devolve o assento que saiu, para
+     * avisar a pessoa que estava nele (sem pessoa, o aviso não vai a ninguém).
+     */
+    static Seat remove(Session s, Seat host, JsonObject msg) {
+        check(s, host);
+        JsonElement index = msg.get("seat");
+        int i = index != null && index.isJsonPrimitive() && index.getAsJsonPrimitive().isNumber() ? index.getAsInt() : -1;
+        if (i <= 0 || i >= s.seats.length) throw new IllegalArgumentException("Esse lugar não existe na mesa.");
+        Seat gone = s.seats[i];
+        if (!gone.taken && gone.bot == null) throw new IllegalArgumentException("Esse lugar já está vago.");
+        if (s.seats.length <= 2) {
+            s.seats[i] = new Seat(s, i);
+            return gone;
+        }
+        Seat[] seats = new Seat[s.seats.length - 1];
+        for (Seat each : s.seats) {
+            if (each == gone) continue;
+            if (each.index > i) each.index--;
+            seats[each.index] = each;
+        }
+        s.seats = seats;
+        s.config = new MatchConfig(s.config.format(), s.config.matchLength(), seats.length);
+        return gone;
+    }
+
     /** O "Completar com bots" da sala: cada lugar vago ganha um bot com deck sorteado; a partida não começa sozinha. */
     static int fill(Session s, Seat host) {
         check(s, host);
@@ -174,10 +201,10 @@ final class RoomBots {
     static int fillAndCompact(Session s) {
         List<Seat> taken = new ArrayList<>();
         for (Seat seat : s.seats) if (seat.taken) {
-            if (seat.deck == null) throw new IllegalArgumentException("Espere todos escolherem o deck antes de completar com computadores.");
+            if (seat.deck == null) throw new IllegalArgumentException("Espere todos escolherem o deck antes de completar com bots.");
             taken.add(seat);
         }
-        if (!s.allConfirmed()) throw new IllegalArgumentException("Espere todos na sala tocarem em Pronto antes de completar com computadores.");
+        if (!s.allConfirmed()) throw new IllegalArgumentException("Espere todos na sala tocarem em Pronto antes de completar com bots.");
         int missing = s.config.playerCount() - taken.size();
         if (missing <= 0) return 0;
         int bracket = 0;
@@ -192,7 +219,7 @@ final class RoomBots {
             Deck d = Decks.random(s.config.format(), bracket, table);
             table.addAll(Decks.tableKeys(d));
             decks.add(d); brackets.add(Decks.bracket(d));
-            names.add(missing == 1 ? "Computador" : "Computador " + (i + 1));
+            names.add(missing == 1 ? "Bot" : "Bot " + (i + 1));
             styles.add(AiStyle.DEFAULT);
         }
         for (Seat seat : s.seats) seat.bot = null;

@@ -2,6 +2,16 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.277.0] - 2026-12-04
+
+### Novo
+
+- **Tirar alguém da sala.** Quando quem criou a sala, na mesa do navegador, tira você dela, a mesa volta à tela inicial com o aviso "Você saiu da sala", e você pode entrar de novo pelo código ou pelo convite.
+
+### Mudou
+
+- **Bot no lugar de computador.** Onde a mesa falava do oponente controlado pela IA como "computador", agora diz "bot": Jogar contra bots na tela inicial, Deck do bot, Completar com bots na sala, as partidas contra bots na lista de Salas e o aviso de mesa parada. "Computador" continua só quando fala do aparelho.
+
 ## [0.274.0] - 2026-12-04
 
 ### Mudou

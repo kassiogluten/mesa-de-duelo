@@ -1,4 +1,43 @@
 {
+  "0.277.0": {
+    "Seus decks recentes na tela inicial": [
+      { "img": "0.277.0/seus-decks-recentes.webp", "legenda": "Os seus decks jogados ou editados por último, com o ▶ para abrir a mesa com cada um, o atalho Meus decks e, no lugar que sobra, Montar deck e Importar lista." }
+    ],
+    "Nova mesa pergunta o formato e quem pode entrar": [
+      { "img": "0.277.0/janela-nova-mesa.webp", "legenda": "A janela Nova mesa: os formatos em cards, com Commander e Privada já marcados, e o Abrir a mesa." }
+    ],
+    "Mudar o formato da sala pela mesma janela": [
+      { "img": "0.277.0/sala-mudar.webp", "legenda": "No alto da sala, o resumo Sala privada · Commander e o botão Mudar." },
+      { "img": "0.277.0/janela-mudar.webp", "legenda": "Mudar a mesa com o Pauper escolhido: aparece a duração e o aviso de que todos escolhem o deck de novo." }
+    ],
+    "Entrar | Ver salas na tela inicial": [
+      { "img": "0.277.0/entrar-ver-salas.webp", "legenda": "Monte sua mesa com o Nova mesa à esquerda e o botão duplo Entrar | Ver salas, menor, à direita, com fundo de vidro sobre a taverna." }
+    ],
+    "Trocar deck em destaque na sala": [
+      { "img": "0.277.0/trocar-deck.webp", "legenda": "O seu lugar na sala com o deck escolhido: o botão Trocar deck, com contorno dourado." },
+      { "img": "0.277.0/escolher-deck.webp", "legenda": "Ainda sem deck: o botão Escolher deck, em dourado cheio." }
+    ],
+    "O que precisa da conta aparece com cadeado": [
+      { "img": "0.277.0/janela-de-login.webp", "legenda": "Tocar num recurso com cadeado abre esta janela: o que a conta traz e o botão do Google para entrar ali mesmo." },
+      { "img": "0.277.0/compartilhar-trancado.webp", "legenda": "Na tela do deck, o Compartilhar aparece apagado, com o cadeado, para quem não entrou." },
+      { "img": "0.277.0/chat-da-sala-trancado.webp", "legenda": "Na sala de espera, a caixa de escrever do chat fica no lugar, trancada, convidando a entrar com a conta." },
+      { "img": "0.277.0/menu-trancados.webp", "legenda": "No menu ⋯, Minhas partidas e Jogadores silenciados aparecem com o cadeado." },
+      { "img": "0.277.0/criar-torneio-trancado.webp", "legenda": "Em Torneios, o Novo torneio aparece apagado, com o Criar torneio trancado." }
+    ],
+    "Botão do WhatsApp mais curto": [
+      { "img": "0.277.0/rodape-whatsapp.webp", "legenda": "No rodapé, o botão do WhatsApp só com o nome, ao lado do Instagram." }
+    ],
+    "Chat na sala de espera": [
+      { "img": "0.277.0/chat-sala.webp", "legenda": "A sala com a conversa embaixo dos lugares, os balões sobre quem mandou e o campo Escreva para a sala, acima das frases prontas." }
+    ],
+    "Tirar alguém da sala": [
+      { "img": "0.277.0/tirar-da-sala.webp", "legenda": "Para quem criou a sala, o × no canto do lugar da outra pessoa e do bot; no seu lugar não há." },
+      { "img": "0.277.0/tirar-confirmar.webp", "legenda": "A confirmação antes de tirar uma pessoa da sala." }
+    ],
+    "Aviso no + quando a mesa está cheia": [
+      { "img": "0.277.0/mesa-cheia.webp", "legenda": "Com quatro lugares, o + mostra que a mesa já tem o máximo de 4 lugares." }
+    ]
+  },
   "0.276.0": {
     "Laboratório nas dicas da tela inicial": [
       { "img": "0.276.0/dica-laboratorio.webp", "legenda": "A dica do Laboratório, com a lista de cenários prontos e o botão que abre o Laboratório." }
