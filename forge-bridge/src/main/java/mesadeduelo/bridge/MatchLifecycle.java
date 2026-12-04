@@ -99,6 +99,8 @@ final class MatchLifecycle {
     }
 
     void awaitInput(Game game, int playerId, CountDownLatch done) throws InterruptedException {
+        // A mesa vai esperar uma pessoa: um bot deste jogo que pensava não prende a vez dos outros.
+        BotThinking.SHARED.yieldTurn(game);
         refreshCastable(game, playerId);
         do {
             pump(game);

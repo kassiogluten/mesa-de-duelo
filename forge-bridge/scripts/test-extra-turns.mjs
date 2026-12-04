@@ -74,7 +74,9 @@ await session({name: 'Extra turn', cards: [{name: 'Island', count: 8}, {name: 'T
 await session({name: 'Extra combat', cards: [{name: 'Mountain', count: 8}, {name: 'Relentless Assault', count: 8}, {name: 'Raging Goblin', count: 6}]},
   {name: 'Idle', cards: [{name: 'Forest', count: 60}]}, async ({ ctx, until }) => {
     await until(() => (ctx.state?.extraCombats ?? 0) > 0, 'Relentless Assault adds a combat', card => card.name === 'Raging Goblin' || (card.name === 'Relentless Assault' && ctx.state.phase === 'MAIN1'), 240000);
-    assert.ok(ctx.state.extraCombatAfter?.includes(ctx.state.phase), JSON.stringify({phase: ctx.state.phase, after: ctx.state.extraCombatAfter}));
+    // Sem a pausa do Forge entre as fases (0.269.0), a fase principal passa sozinha no mesmo ciclo em que o combate extra
+    // entra, e o primeiro estado com ele pode já ser o do combate: vale a fase principal da lista ou o combate em si.
+    assert.ok(ctx.state.extraCombatAfter?.includes(ctx.state.phase) || ctx.state.phase.startsWith('COMBAT'), JSON.stringify({phase: ctx.state.phase, after: ctx.state.extraCombatAfter}));
     await until(() => (ctx.state.combatNumber ?? 0) >= 2, 'second combat this turn', () => false);
     console.log(`PASS extra combat: pending after the main phase, then combat number ${ctx.state.combatNumber}`);
   });

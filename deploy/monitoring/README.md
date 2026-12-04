@@ -43,6 +43,9 @@ O serviço `cadvisor` roda com `privileged: true` e `devices: ["/dev/kmsg"]`: se
 | `mesa_idle_closed_total` | contador | `reason` (`tela-final`/`ia-sem-jogada`/`sala-parada`/`removido`): partidas fechadas ou assentos tirados por inatividade |
 | `mesa_bots_weight` | atual | `weight` (`pesado`/`medio`/`leve`): partidas em jogo com bots em cada peso, contando o teto do turno |
 | `mesa_bots_turn_capped_total` | contador | turnos em que o pensamento dos bots passou de 5 s e o resto do turno foi leve |
+| `mesa_bots_turn_permits` / `mesa_bots_turn_thinking` / `mesa_bots_turn_queued` | atual | vez de pensar dos bots: quantas decisões de computador podem acontecer ao mesmo tempo, quantas acontecem agora e quantos bots esperam a vez |
+| `mesa_bots_turn_wait_seconds` | resumo (p50, p95) | espera de cada decisão de bot pela vez de pensar |
+| `mesa_bots_turn_overflow_total` | contador | decisões que esperaram mais de 30 s pela vez e pensaram sem ela (deveria ficar em zero) |
 | `mesa_match_cpu_seconds` | resumo | `format`, `mode`, `players`: CPU de cada partida inteira, anotada quando a série acaba |
 | `mesa_matches_started_total` | contador | `format`, `mode`, `players` |
 | `mesa_matches_ended_total`, `mesa_match_duration_seconds` | contador, tempo | `format`, `mode`, `outcome` (`concluida`/`abandonada`) |

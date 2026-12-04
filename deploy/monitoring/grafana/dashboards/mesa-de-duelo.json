@@ -1046,6 +1046,161 @@
       }
     },
     {
+      "type": "timeseries",
+      "title": "Vez de pensar dos bots",
+      "description": "Decisões de computador acontecendo agora, quantas podem acontecer ao mesmo tempo (uma por núcleo) e quantos bots esperam a vez. Com o servidor cheio, quem espera são só os bots.",
+      "id": 51,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 39
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_bots_turn_thinking)",
+          "legendFormat": "pensando",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_bots_turn_queued)",
+          "legendFormat": "esperando a vez",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_bots_turn_permits)",
+          "legendFormat": "ao mesmo tempo (limite)",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Espera dos bots pela vez",
+      "description": "Quanto cada decisão de computador esperou pela vez de pensar (p50 e p95), e as que esperaram mais de 30 s e pensaram sem ela (deveria ficar em zero).",
+      "id": 52,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 39
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_bots_turn_wait_seconds{quantile=\"0.5\"})",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_bots_turn_wait_seconds{quantile=\"0.95\"})",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(mesa_bots_turn_overflow_total[1h]))",
+          "legendFormat": "sem a vez (por hora)",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "type": "row",
       "title": "Como se joga",
       "id": 34,
@@ -1054,7 +1209,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 47
       },
       "panels": []
     },
@@ -1071,7 +1226,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 40
+        "y": 48
       },
       "targets": [
         {
@@ -1131,7 +1286,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 40
+        "y": 48
       },
       "targets": [
         {
@@ -1191,7 +1346,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 40
+        "y": 48
       },
       "targets": [
         {
@@ -1251,7 +1406,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 48
+        "y": 56
       },
       "targets": [
         {
@@ -1311,7 +1466,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 48
+        "y": 56
       },
       "targets": [
         {
@@ -1371,7 +1526,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 48
+        "y": 56
       },
       "targets": [
         {
@@ -1436,7 +1591,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 64
       },
       "panels": []
     },
@@ -1453,7 +1608,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 57
+        "y": 65
       },
       "targets": [
         {
@@ -1513,7 +1668,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 57
+        "y": 65
       },
       "targets": [
         {
@@ -1600,7 +1755,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 57
+        "y": 65
       },
       "targets": [
         {
@@ -1660,7 +1815,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 57
+        "y": 65
       },
       "targets": [
         {
@@ -1716,7 +1871,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 73
       },
       "panels": []
     },
@@ -1733,7 +1888,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 66
+        "y": 74
       },
       "targets": [
         {
@@ -1810,7 +1965,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 66
+        "y": 74
       },
       "targets": [
         {
@@ -1878,7 +2033,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 66
+        "y": 74
       },
       "targets": [
         {
@@ -1937,7 +2092,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 74
+        "y": 82
       },
       "targets": [
         {
@@ -2005,7 +2160,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 74
+        "y": 82
       },
       "targets": [
         {
@@ -2091,7 +2246,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 74
+        "y": 82
       },
       "targets": [
         {
@@ -2156,7 +2311,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 82
+        "y": 90
       },
       "panels": []
     },
@@ -2173,7 +2328,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 83
+        "y": 91
       },
       "targets": [
         {
@@ -2233,7 +2388,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 83
+        "y": 91
       },
       "targets": [
         {
@@ -2293,7 +2448,7 @@
         "h": 8,
         "w": 4,
         "x": 16,
-        "y": 83
+        "y": 91
       },
       "targets": [
         {
@@ -2360,7 +2515,7 @@
         "h": 8,
         "w": 4,
         "x": 20,
-        "y": 83
+        "y": 91
       },
       "targets": [
         {
@@ -2416,7 +2571,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 91
+        "y": 99
       },
       "panels": []
     },
@@ -2433,7 +2588,7 @@
         "h": 8,
         "w": 4,
         "x": 0,
-        "y": 92
+        "y": 100
       },
       "targets": [
         {
@@ -2493,7 +2648,7 @@
         "h": 8,
         "w": 4,
         "x": 4,
-        "y": 92
+        "y": 100
       },
       "targets": [
         {
@@ -2553,7 +2708,7 @@
         "h": 8,
         "w": 16,
         "x": 8,
-        "y": 92
+        "y": 100
       },
       "targets": [
         {
@@ -2618,7 +2773,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 100
+        "y": 108
       },
       "panels": []
     },
@@ -2635,7 +2790,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 101
+        "y": 109
       },
       "targets": [
         {
@@ -2694,7 +2849,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 101
+        "y": 109
       },
       "targets": [
         {
@@ -2753,7 +2908,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 101
+        "y": 109
       },
       "targets": [
         {

@@ -173,7 +173,19 @@ Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala para
 - Mesa do navegador: o "Ainda está aí?" na janela do centro (a mesma da votação, `voteDialog.ts`, com a contagem em `tableTopBar.ts`), a votação para tirar com o texto aprovado e a janela de partida encerrada no centro da tela inicial (`idleClosedDialog.ts`), com "Jogar de novo" quando faz sentido.
 - Sem cenário no Laboratório para a votação: ela depende de esperar a vez de alguém passar de 2 minutos três vezes, o que a mesa montada não reproduz.
 
+### Entre a fase 2 e a fase 3: vez de pensar dos bots
+
+Decidido em 04/12/2026, ao reavaliar a fase 3 (abaixo): no máximo uma decisão de computador por núcleo ao mesmo tempo, no servidor inteiro (`mesa.bots.simultaneos`), e as outras esperam na ordem de chegada. Com o servidor cheio, só os computadores ficam mais lentos, em vez de todas as mesas. Detalhes e tarefas no item 165 do `ROADMAP.md` ("Vez de pensar dos bots").
+
+- `BotThinking`: a vez é de cada jogo, não de cada thread, porque o pensamento do bot roda também nas threads que a do jogo cria (a avaliação das jogadas, o ataque); uma decisão dentro de outra do mesmo jogo usa a vez que o jogo já tem, e as cópias que a IA simula (`isSimulationCopy`) nunca pedem a vez. O jogo que passa a esperar uma pessoa (`MatchLifecycle.awaitInput`, `QuestionBroker`) devolve a vez. Espera acima de `mesa.bots.esperaMaxMs` (30 s) pensa sem a vez, para um erro nunca parar os bots do servidor inteiro.
+- `BotPlayer`: o jogador de IA do Forge, igual em tudo, com o controlador pedindo a vez na jogada com prioridade (`chooseSpellAbilityToPlay`), no ataque e no bloqueio, antes de o Forge abrir o prazo de pensamento (`AITimeoutTracker.begin`): esperar a vez não tira tempo do bot.
+- O teto de 5 s do turno (`BotWeight.Pace`) não conta a espera da vez, como não conta a espera por uma pessoa.
+
+**Feita em 04/12/2026** (`BotThinkingTest`). Medida no mesmo dia (local, 2 núcleos, 6 Commanders contra 3 bots Pesado): o `tick` médio caiu de 28 para 14 ms e o eco p95 de 45 para 11 ms; os bots esperaram 137 ms por decisão em média e quase não bateram mais no teto do turno (6 vezes contra 84). Números no item 165.
+
 ### Fase 3: fila
+
+**Reavaliada em 04/12/2026, antes de implementar.** Os números que a sustentam (saturação em ~12 partidas, ~0,15 núcleo por Commander contra o computador, X = 10 e teto = 12) foram medidos com os jogos fantasmas rodando: depois que a pessoa desistia ou saía do Commander contra 3 computadores, eles seguiam jogando entre si por horas, gastando CPU sem aparecer na contagem de partidas (corrigido na 0.272.0). Às 6h de 04/12, com 1 partida, a CPU de produção estava em 89%. Decidido: a fila espera alguns dias de medição em produção, depois do deploy da 0.268.0 à 0.272.0 e da vez de pensar dos bots, com a CPU por partida da fase 1. Com esses números, decidir também se a fila conta partidas ou bots (de preferência pelo peso de cada um: a sala só com pessoas quase não pesa, e o Commander contra 3 bots pesa três vezes o duelo contra 1) e se o Médio fica mais leve (hoje corta só 22%).
 
 `Capacity`, `MatchQueue`, protocolo, telas nas duas mesas, área de admin, painel e alerta. Novidades nas duas mesas, com print da tela de espera. Depois do deploy, o admin publica o comunicado "Fila de espera quando a mesa estiver cheia" e fixa a informação "Como funciona a fila" (ver "Avisos para os jogadores").
 

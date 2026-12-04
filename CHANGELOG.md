@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.274.0] - 2026-12-04
+
+### Mudou
+
+- **Com o servidor cheio, só o computador espera.** Quando muitas partidas contra o computador acontecem ao mesmo tempo, os computadores pensam alguns de cada vez, em vez de todos juntos: eles podem demorar um pouco mais para jogar, mas as partidas entre pessoas e os cliques na mesa não ficam lentos por causa deles, e o computador não joga pior por ter esperado.
+
 ## [0.273.0] - 2026-12-04
 
 ### Novo

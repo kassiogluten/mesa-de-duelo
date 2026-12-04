@@ -95,6 +95,8 @@ final class QuestionBroker {
         if (life.cancelled() || life.isConceding(game, playerId) || seat.eliminated() || (game != null && game.isGameOver()))
             question.answer().complete(defaultAnswer(question));
         session.markDirty();
+        // A pergunta espera uma pessoa: um bot deste jogo que pensava não prende a vez dos outros.
+        BotThinking.SHARED.yieldTurn(game);
         try {
             if (FThreads.isGuiThread() && GuiBase.getInterface() instanceof HeadlessGui headless)
                 return headless.awaitBrowserAnswer(question.answer());

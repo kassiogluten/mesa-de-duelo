@@ -2,6 +2,12 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.274.0] - 2026-12-04
+
+### Mudou
+
+- **Com o servidor cheio, só o computador espera.** Quando muitas partidas contra o computador acontecem ao mesmo tempo, os computadores pensam alguns de cada vez, em vez de todos juntos: eles podem demorar um pouco mais para jogar, mas as partidas entre pessoas e os cliques na mesa não ficam lentos por causa deles, e o computador não joga pior por ter esperado.
+
 ## [0.272.0] - 2026-12-04
 
 ### Mudou

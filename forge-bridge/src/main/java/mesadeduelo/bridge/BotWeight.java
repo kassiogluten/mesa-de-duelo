@@ -95,7 +95,8 @@ final class BotWeight {
         Weight applied() { return applied; }
 
         /**
-         * {@code waitingForPeople}: a mesa espera alguém decidir agora (esse tempo não é pensamento do bot). Devolve o peso
+         * {@code waitingForPeople}: a mesa espera alguém decidir agora, ou o bot espera a vez de pensar ({@link BotThinking});
+         * esse tempo não é pensamento do bot. Devolve o peso
          * em vigor, ou null se a partida não tem jogo.
          */
         synchronized Weight tick(Game g, int turnNumber, boolean waitingForPeople, Weight wanted, long now) {
