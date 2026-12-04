@@ -839,6 +839,24 @@ O que fica no servidor de qualquer jeito: partidas entre pessoas (as cartas esco
 
 Decidido em 03/12/2026: **nenhum caminho por enquanto**. O (1) fica registrado (download grande, licença e ranking a resolver) e o (4) não ganha experimento. O (2) segue como sugestão do item 165, por ser trabalho do servidor.
 
+**Reescrever os bots numa linguagem que gaste menos CPU: descartado (avaliado em 04/12/2026).**
+
+- **A IA não se separa do Forge.** A IA (`forge-ai`, ~81 mil linhas) pensa simulando a partida no próprio motor de regras (`forge-game`, ~131 mil linhas, mais os ~34 mil roteiros de cartas). Reescrevê-la em Rust, C++ ou Go obriga a reescrever o motor e o intérprete de cartas inteiros, e não há motor de Magic em outra linguagem que cubra o Commander como o Forge. Deixar a IA fora do Java e o motor dentro seria pior: cada decisão mandaria o estado da partida de um lado para o outro.
+- **A parte cara tem limite de tempo, não de trabalho.** O Monte Carlo para quando acaba o tempo dado a ele (`budgetNanos` e `turnBudgetNanos` do `FlatMonteCarloPicker`). Numa linguagem mais rápida, ele faria mais simulações no mesmo tempo: bot mais forte, mesma CPU. O que baixa a CPU é dar menos tempo a ele, que é o peso dos bots da 0.269.0 (item 165).
+- **Ganho pequeno.** Nesse tipo de código, o Java com o JIT fica de 1,2 a 2 vezes de C++ ou Rust no máximo; o custo grande vem do algoritmo (Monte Carlo, `VisibleEvents.prevented()` quadrático, regras percorrendo todas as cartas), como mostrou o estudo do item 124.
+
+**O que fazer no lugar, como complemento do (1).** No PC do jogador sobra CPU, e a VPS deixa de pagar as partidas contra o computador (no pico, 10 a 18 delas, a ~0,15 núcleo cada, contra 1 a 6 partidas em rede). O que pesa no PC é download, memória e tempo para começar, e isso se resolve sem reescrever:
+
+- Java embutido enxuto, montado com `jlink` só com os módulos que o servidor usa (estimativa: ~50 MB).
+- Roteiros das cartas no `cardsfolder.zip`, que o Forge já lê, com `LOAD_CARD_SCRIPTS_LAZILY` ligado (carrega só as cartas da partida): menos download, menos memória e menos espera ao subir. Hoje são 137 MB soltos.
+- Só os recursos que o servidor usa: o `forge-gui/res` tem 479 MB, boa parte da tela do próprio Forge.
+- A mesa no PC (Godot) sobe o servidor local em segundo plano e conecta em `127.0.0.1`.
+- Depois, opcional: GraalVM Native Image (programa único, sobe rápido, menos memória), que exige configurar a reflexão do Forge e, sem perfil de otimização, pensa um pouco mais devagar que a JVM.
+- Antes de decidir o (1), medir esse pacote: tamanho do download, memória e tempo até a primeira partida no PC. As estimativas acima não foram medidas.
+- Ranking e licença GPL continuam como pendências do (1); a linguagem não muda nenhuma das duas.
+
+Para a VPS enquanto isso, sem sair do Java: a correção do `prevented()` (item 124, parte 1) e testar Java 21/25 e outra coleta de lixo com 2 núcleos, medindo pela CPU por partida da fase 1 do item 165.
+
 ## 162. Níveis de conta: Bronze, Prata e Ouro
 
 Pedido em 03/12/2026, ligado aos itens 165 e 159: em vez de só "com conta" e "sem conta", três níveis, e quanto maior o nível, menos limitação, inclusive na fila.
