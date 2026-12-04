@@ -1,4 +1,4 @@
-/* Carrossel de dicas da tela inicial (homeTips.ts): o bloco na coluna dos atalhos, com a faixa da imagem, o texto e a navegação. */
+/* Carrossel de dicas da tela inicial (homeTips.ts): o bloco com a faixa da imagem, o texto e a navegação; o estilo vale onde quer que o bloco esteja. */
 .atalho.dicas { --dica-dir: 1; container-type: inline-size; padding: 0 0 8px; }
 /* As dicas ficam umas sobre as outras na mesma célula: o bloco tem a altura da mais alta e não pula ao trocar. */
 .dicas-trilho { display: grid; touch-action: pan-y; }
@@ -21,9 +21,10 @@
 }
 .dica-img-icone svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.6; filter: drop-shadow(0 2px 6px #0006); }
 .dica-corpo { display: flex; flex: 1; flex-direction: column; padding: 4px 16px 0; }
+.dicas .atalho-eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .dicas .atalho-eyebrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.home-intro .dica-texto { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
-.home-intro .dica-foot { display: flex; align-items: center; gap: 12px; margin: auto 0 0; padding-top: 6px; font-size: 13px; }
+.dicas .dica-texto { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
+.dicas .dica-foot { display: flex; align-items: center; gap: 12px; margin: auto 0 0; padding-top: 6px; font-size: 13px; }
 .dica-extra { color: var(--muted); font-weight: 600; text-decoration: none; }
 .dica-extra:hover { color: var(--ink); text-decoration: underline; }
 .dica-cta { text-decoration: none; }

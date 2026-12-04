@@ -26,7 +26,7 @@ test('every tip has a button, and the images it shows exist', () => {
     if (tip.img) assert.ok(existsSync(new URL(file, import.meta.url)), `${tip.id}: ${tip.img} não existe`);
   }
   // As que o jogador pediu, mais Rever partidas e Ranking e torneios.
-  for (const id of ['pc', 'desempenho', 'instagram', 'relatar', 'arte', 'analise', 'rever', 'ranking']) assert.ok(ids.has(id), id);
+  for (const id of ['pc', 'desempenho', 'instagram', 'relatar', 'arte', 'analise', 'laboratorio', 'rever', 'ranking']) assert.ok(ids.has(id), id);
 });
 
 test('the order is shuffled without losing or repeating a tip', () => {

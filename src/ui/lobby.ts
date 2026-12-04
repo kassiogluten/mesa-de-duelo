@@ -391,10 +391,11 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   // O estado do servidor vira um selo no topo; a sala mais perto de começar, o aviso em vigor e a novidade ficam ao lado das dicas.
   const strip = mountServerStatusStrip(root.querySelector<HTMLElement>('.home-top .home-news') ?? $('.home-top'), header.openAnnouncements);
   const shortcuts = mountHomeShortcuts($('#sgSide'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews, openRoom: code => openCodeDialog(code, true), onTip, tipsHost: $('#sgDicas') });
-  /** Os botões das dicas que não são links: o relato, e o seu deck (o da última mesa) na Visão geral (análise) ou nas Cartas (arte). */
+  /** Os botões das dicas que não são links: o relato, o Laboratório e o seu deck (o da última mesa) na Visão geral (análise) ou nas Cartas (arte). */
   function onTip(action: TipAction) {
     if (action === 'feedback') { header.openFeedback(); return; }
     if (busy || waitingRoom) return;
+    if (action === 'lab') { dispatchEvent(new CustomEvent(EVENTS.laboratorio)); return; }
     const deck = againTable()?.deck ?? rememberedDeck('commander');
     if (deck) peekDeck(deck, action === 'deck-art' ? 'cards' : 'overview');
     else opts.onDecks('library');

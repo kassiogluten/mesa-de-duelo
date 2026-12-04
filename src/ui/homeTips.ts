@@ -3,11 +3,11 @@ import { esc } from './cardtext';
 import { shotSrc } from './changelog';
 import { INSTAGRAM } from './siteFooter';
 import { pcPlatform, type PcPlatform } from '../baixar/platform';
-import { ICON_BALLOON, ICON_BRUSH, ICON_CHART, ICON_GAUGE, ICON_INSTAGRAM, ICON_MONITOR, ICON_PODIUM, ICON_REPLAY } from './icons';
+import { ICON_BALLOON, ICON_BRUSH, ICON_CHART, ICON_FLASK, ICON_GAUGE, ICON_INSTAGRAM, ICON_MONITOR, ICON_PODIUM, ICON_REPLAY } from './icons';
 import './homeTips.css';
 
-/** O que um botão de dica faz quando não é um link: abrir o relato ou o deck escolhido numa aba da tela de detalhes. */
-export type TipAction = 'feedback' | 'deck-art' | 'deck-analysis';
+/** O que um botão de dica faz quando não é um link: abrir o relato, o Laboratório ou o deck escolhido numa aba da tela de detalhes. */
+export type TipAction = 'feedback' | 'deck-art' | 'deck-analysis' | 'lab';
 
 export interface Tip {
   id: string;
@@ -45,6 +45,9 @@ export function homeTips(pc: PcPlatform | null = pcPlatform()): Tip[] {
     { id: 'analise', icon: ICON_CHART, eyebrow: 'Análise do deck', title: 'Seu deck está equilibrado?',
       text: 'Terrenos, mão inicial, ramp, compra e remoção, com o aviso do que falta.',
       img: '0.248.0/analise.webp', imgPos: '0 12%', cta: { label: 'Ver a análise', action: 'deck-analysis' } },
+    { id: 'laboratorio', icon: ICON_FLASK, eyebrow: 'Laboratório', title: 'Teste qualquer jogada',
+      text: 'Monte a mesa com as cartas que quiser ou abra um cenário pronto e jogue na hora.',
+      img: '0.166.0/cenarios.webp', imgPos: '50% 18%', cta: { label: 'Abrir o Laboratório', action: 'lab' } },
     { id: 'rever', icon: ICON_REPLAY, eyebrow: 'Rever partidas', title: 'Assista de novo às suas partidas',
       text: 'Suas últimas partidas ficam gravadas neste aparelho, para rever lance a lance.',
       img: '0.140.0/rever.webp', imgPos: '50% 100%', cta: { label: 'Ver as gravadas', href: '/partidas#gravadas' } },

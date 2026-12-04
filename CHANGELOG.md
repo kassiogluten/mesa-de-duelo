@@ -8,6 +8,16 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.276.0] - 2026-12-04
+
+### Mudou
+
+- **Laboratório nas dicas da tela inicial.** As dicas ganham o Laboratório: monte a mesa com as cartas que quiser ou abra um cenário pronto e jogue na hora. O botão Abrir o Laboratório leva direto para lá.
+
+### Corrigido
+
+- **Dicas da tela inicial com o estilo certo.** Na tela inicial nova, o nome de cada dica tinha perdido o dourado em maiúsculas e o texto aparecia com espaços grandes entre as linhas. Agora as dicas voltam a ter o mesmo visual dos outros blocos.
+
 ## [0.275.0] - 2026-12-04
 
 ### Novo

@@ -1,4 +1,12 @@
 {
+  "0.276.0": {
+    "Laboratório nas dicas da tela inicial": [
+      { "img": "0.276.0/dica-laboratorio.webp", "legenda": "A dica do Laboratório, com a lista de cenários prontos e o botão que abre o Laboratório." }
+    ],
+    "Dicas da tela inicial com o estilo certo": [
+      { "img": "0.276.0/dica-laboratorio.webp", "legenda": "Uma dica na tela inicial nova, com o nome em dourado e o texto junto do título." }
+    ]
+  },
   "0.275.0": {
     "Bots nos lugares da sala": [
       { "img": "0.275.0/sala-lugares.webp", "legenda": "A sala de espera com você, um lugar vago para uma pessoa e dois bots: um com deck escolhido e outro com deck aleatório." },
