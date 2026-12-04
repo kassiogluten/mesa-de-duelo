@@ -1,0 +1,46 @@
+/* A janela Nova mesa (e o Mudar da sala): formato em cards, como na importação de lista, e as escolhas em pares. */
+.conta-dialogo.ts-dialog { width: min(880px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; }
+.ts-form { display: grid; gap: 16px; }
+.ts-form h2 { margin: 0; font: 700 22px var(--display); }
+.ts-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ts-form fieldset[hidden] { display: none; }
+.ts-form legend { margin-bottom: 8px; padding: 0; color: var(--muted); font: 600 13px var(--body); }
+.conta-dialogo .ts-help { margin: 0; color: var(--muted); font-size: 14px; }
+.ts-help strong { color: var(--gold-light); letter-spacing: .08em; }
+.ts-formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.ts-row { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.ts-row > fieldset { flex: 1 1 260px; }
+.ts-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.ts-option { position: relative; display: grid; grid-template-columns: 1fr; align-content: center; gap: 2px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #00000033; color: var(--ink); cursor: pointer; transition: border-color 120ms, background 120ms, transform 120ms cubic-bezier(0.2, 0, 0, 1); }
+.ts-option.ts-format { grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; padding: 14px 16px; }
+.ts-option svg { grid-row: 1 / 3; width: 28px; height: 28px; fill: none; stroke: var(--gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ts-option strong { font: 600 15px var(--body); }
+.ts-option small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.ts-option:hover { border-color: #f2b54c99; background: #ffffff0a; }
+.ts-option:active { transform: scale(0.98); }
+.ts-option:has(input:checked) { border-color: var(--gold); background: #f2b54c1f; box-shadow: inset 0 0 0 1px var(--gold); }
+.ts-option:has(input:checked) strong { color: var(--gold-light); }
+/* O certo no canto do escolhido. */
+.ts-option:has(input:checked)::after { content: '✓'; position: absolute; top: 6px; right: 10px; color: var(--gold); font: 700 13px var(--body); }
+.ts-option:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.conta-dialogo .ts-note { margin: 0; color: var(--gold-light); font-size: 13.5px; }
+.ts-form footer { margin-top: 4px; }
+
+/* Celular deitado: menos altura, então os cards ficam só com ícone e nome. */
+@media (max-height: 520px) {
+  .conta-dialogo.ts-dialog { padding: 10px 16px; max-height: calc(100dvh - 12px); }
+  .ts-form { gap: 6px; }
+  .ts-form h2 { font-size: 17px; }
+  .ts-form legend { margin-bottom: 4px; font-size: 12px; }
+  .ts-formats { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .ts-row { gap: 6px 16px; }
+  .ts-option, .ts-option.ts-format { min-height: 36px; padding: 5px 10px; }
+  .ts-option strong { font-size: 13.5px; line-height: 1.2; }
+  .ts-option small { display: none; }
+  .ts-option svg { grid-row: auto; width: 20px; height: 20px; }
+  .ts-option:has(input:checked)::after { top: 3px; right: 7px; font-size: 11px; }
+  .conta-dialogo .ts-note { font-size: 12.5px; }
+  .conta-dialogo .ts-form footer { flex-direction: row; margin-top: 0; }
+  .conta-dialogo .ts-form footer .arena-btn { min-height: 36px; padding: 6px 16px; }
+}

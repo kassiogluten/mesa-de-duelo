@@ -1,11 +1,13 @@
 import '../../src/style.css';
 import { mountLobby } from '../../src/ui/lobby';
+import { openTableSetup } from '../../src/ui/tableSetup';
 import type { FRoom } from '../../src/forge/client';
 
 /*
  * Sala de espera sem a ponte: a tela inicial já dentro de uma sala, com a prateleira Seu deck. Escolher um deck
  * marca o seu lugar com deck e o botão Pronto confirma, como a ponte faria. Pelo console, window.fixture muda a sala:
  * fixture.room({ format: 'commander', players: 4, ready: [true, false], confirmed: [true] }) e fixture.choose('id-do-deck').
+ * fixture.room({ host: true, seated: 1 }) é a sua sala, com o Mudar; fixture.setup('create' | 'change') abre a janela Nova mesa.
  */
 
 const lobby = mountLobby(document.querySelector('#scrLobby')!, {
@@ -26,9 +28,10 @@ const lobby = mountLobby(document.querySelector('#scrLobby')!, {
 
 const NAMES = ['Ana', 'Você', 'Caio', 'Dora'];
 let current: FRoom;
-function room({ format = 'commander' as FRoom['config']['format'], players = 4, seated = 3, seat = 1, ready = [true, false, false], confirmed = [true, false, false] } = {}) {
+function room({ format = 'commander' as FRoom['config']['format'], players = 4, seated = 3, seat = 1, ready = [true, false, false], confirmed = [true, false, false], host = false, isPublic = true } = {}) {
+  if (host) seat = 0;
   current = {
-    code: 'K7QM', seat, token: 't', started: false, public: true, capacity: players,
+    code: 'K7QM', seat, token: 't', started: false, public: isPublic, capacity: players, ...(host ? { bots: [] } : {}),
     config: { format, matchLength: 'bo1', playerCount: players },
     players: Array.from({ length: seated }, (_, i) => ({ seat: i, name: NAMES[i], connected: true, rematch: false, ready: ready[i] ?? true, confirmed: (ready[i] ?? true) && (confirmed[i] ?? false),
       ...(ready[i] ?? true) && i === 0 && format === 'commander' ? { commander: 'Atarka, World Render', cover: 'Atarka, World Render', bracket: 3 } : {} })),
@@ -36,4 +39,5 @@ function room({ format = 'commander' as FRoom['config']['format'], players = 4, 
   lobby.showRoom(current);
 }
 room();
-(window as any).fixture = { room, lobby, choose: (id: string) => (document.querySelector(`#roomDeckTiles [data-deck="${CSS.escape(id)}"]`) as HTMLElement | null)?.click() };
+const setup = (mode: 'create' | 'change' = 'create', code = '') => openTableSetup(mode === 'create' ? { format: 'commander', visibility: 'private', matchLength: 'bo1' } : { format: current.config.format, visibility: current.public ? 'public' : 'private', matchLength: current.config.matchLength }, mode, code);
+(window as any).fixture = { room, lobby, setup, choose: (id: string) => (document.querySelector(`#roomDeckTiles [data-deck="${CSS.escape(id)}"]`) as HTMLElement | null)?.click() };

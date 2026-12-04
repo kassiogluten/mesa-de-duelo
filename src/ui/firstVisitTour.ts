@@ -1,4 +1,4 @@
-// Tour da tela inicial (menu ⋯, Como jogar): três balões sobre o Saguão (Nova mesa, Entrar com código, Jogar de novo).
+// Tour da tela inicial (menu ⋯, Como jogar): três balões sobre o Saguão (Nova mesa, Entrar ou ver salas, Jogar de novo).
 import { KEYS, save } from '../storage';
 import { esc } from './cardtext';
 import './firstVisitTour.css';
@@ -12,9 +12,9 @@ interface TourStep {
 
 const STEPS: TourStep[] = [
   { target: ['.sg-hero'], title: 'Monte sua mesa',
-    text: () => 'Nova mesa abre a sala com você e bots nos outros lugares. Lá você escolhe o deck, troca bots por pessoas e convida quem quiser.' },
-  { target: ['.sg-hero-actions [data-lobby=code]'], title: 'Entrar com código',
-    text: () => 'Recebeu um código ou um convite? Entre na sala de quem chamou. As salas abertas a todos ficam em Salas, no topo.' },
+    text: () => 'Nova mesa pergunta o formato e se a sala é pública ou privada, e abre a sala com você e bots nos outros lugares. Lá você escolhe o deck, troca bots por pessoas e convida quem quiser.' },
+  { target: ['.sg-hero-actions .sg-split', '.sg-hero-actions [data-lobby=code]'], title: 'Entrar ou ver salas',
+    text: () => 'Recebeu um código ou um convite? Entrar leva você à sala de quem chamou. Ver salas mostra as salas abertas a todos e as partidas para assistir.' },
   { target: ['.sg-last'], title: 'Jogar de novo',
     text: root => root.querySelector('[data-lobby=again]')
       ? 'Sua última mesa fica aqui: um toque monta tudo igual e começa.'

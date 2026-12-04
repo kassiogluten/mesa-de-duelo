@@ -21,6 +21,7 @@ import { ROOM_DECKS_SHELF, roomDeckTilesHTML, roomDecksHelp, type TileContext } 
 import { codeDialogHTML, freeDialogHTML, lastTableHTML, lobbyHTML, newTable, parseLastTable, welcomeHTML, type LastSeat, type LastTable } from './saguaoView';
 import { attachTileMenus } from './tileMenus';
 import { createFirstVisitTour } from './firstVisitTour';
+import { openTableSetup, parseTableSetup } from './tableSetup';
 import { WELCOME_DECKS, welcomeDecks } from './welcomeView';
 import './deckFilters.css';
 import './lobby.css';
@@ -40,7 +41,7 @@ export interface Lobby {
   roomSay(seat: number, key: RoomSaying): void;
   /** Link de convite (?sala=CÓDIGO): busca a sala e entra, como pelo código. */
   openRoomLink(code: string): void;
-  /** Vindo da página Salas (?criar-sala=1): uma mesa nova, pública. */
+  /** Vindo da página Salas (?criar-sala=1): a janela Nova mesa, com Pública marcada. */
   openCreateRoom(): void;
   /** O tour da tela inicial, pelo menu ⋯ (Como jogar). */
   startTour(): void;
@@ -113,7 +114,11 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
       opts.onRoomSeat(seat, { ...rest, ...(deckId ? { deck: allDecks().find(d => d.id === deckId) } : {}) });
     },
     onFillBots: () => opts.onRoomBots(),
-    onConfig: (config, visibility) => opts.onRoomConfig(config, visibility),
+    onConfig: (config, visibility) => {
+      // A próxima Nova mesa vem marcada com a escolha mais recente, feita na janela ou pelo Mudar da sala.
+      save(KEYS.tableSetup, JSON.stringify({ format: config.format, visibility, matchLength: config.matchLength }));
+      opts.onRoomConfig(config, visibility);
+    },
     botDecks,
     onRename: name => { save(KEYS.name, name); prefsChanged(); opts.onRoomName(name); },
   });
@@ -162,10 +167,22 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     catch (error) { autoStart = false; setStatus(error instanceof Error ? error.message : 'Não foi possível criar a mesa.', true); }
     finally { setBusy(false); }
   }
-  const newMesa = (visibility: RoomVisibility = 'private', code?: string) => {
-    const t = newTable(lastTable(), rememberedDeck(lastTable()?.config.format ?? 'commander')?.id ?? '');
-    void createTable({ ...t, visibility }, { code });
-  };
+  /** Nova mesa: a janela pergunta formato, quem pode entrar e duração (com a última escolha marcada) e só então cria a sala. */
+  async function newMesa(o: { visibility?: RoomVisibility; code?: string } = {}) {
+    if (busy || waitingRoom) return;
+    const last = lastTable(), saved = parseTableSetup(load(KEYS.tableSetup));
+    const choice = await openTableSetup({
+      format: saved.format ?? last?.config.format ?? 'commander',
+      visibility: o.visibility ?? saved.visibility ?? 'private',
+      matchLength: saved.matchLength ?? last?.config.matchLength ?? 'bo1',
+    }, 'create', o.code);
+    if (!choice || busy || waitingRoom) return;
+    save(KEYS.tableSetup, JSON.stringify(choice));
+    // Os lugares da última mesa com comandante; vindo de um formato de dois, a mesa de quatro.
+    const playerCount = hasCommandZone(choice.format) ? (last && hasCommandZone(last.config.format) ? last.config.playerCount ?? 4 : 4) : 2;
+    const t = newTable({ config: { format: choice.format, matchLength: choice.matchLength, playerCount }, visibility: choice.visibility, seats: [], deckId: '' }, rememberedDeck(choice.format)?.id ?? '');
+    void createTable({ ...t, visibility: choice.visibility }, { code: o.code });
+  }
 
   /** Entra pelo código: sala esperando (com o deck lembrado, se servir), partida começada para assistir, ou sala de teste. */
   async function joinByCode(code: string, name: string, say: (text: string, error?: boolean) => void): Promise<boolean | 'missing'> {
@@ -201,7 +218,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
       const action = (e.target as HTMLElement).closest<HTMLElement>('[data-code]')?.dataset.code;
       if (action === 'cancel' || e.target === dlg) dlg.close();
       // A sala do link que ainda não existe: abre com esse código, pública, para quem convidou entrar.
-      if (action === 'create') { dlg.close(); newMesa('public', codeField.value); }
+      if (action === 'create') { dlg.close(); void newMesa({ visibility: 'public', code: codeField.value }); }
     });
     dlg.addEventListener('close', () => dlg.remove());
     async function submit() {
@@ -366,7 +383,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     if (!action || action.disabled) return;
     const what = action.dataset.lobby;
     if (!busy && !waitingRoom && ['library', 'create', 'import'].includes(what ?? '')) opts.onDecks(what as DeckAction);
-    if (what === 'new') newMesa();
+    if (what === 'new') void newMesa();
     if (what === 'code') openCodeDialog();
     if (what === 'free') openFreeDialog();
     if (what === 'retry-cards') loadCards();
@@ -439,7 +456,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   }
   // Os comandantes vêm primeiro: são as capas dos decks, e a lista inteira (milhares de cartas) demora a chegar.
   loadCards();
-  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), openRoomLink, openCreateRoom() { newMesa('public'); }, showRoom(nextRoom) {
+  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), openRoomLink, openCreateRoom() { void newMesa({ visibility: 'public' }); }, showRoom(nextRoom) {
     if (!nextRoom) { roomDeckId = ''; roomQuery = ''; choosingDeck = false; autoStart = false; hostingDeck = ''; }
     const formatChanged = !!nextRoom && !!waitingRoom && !nextRoom.lab && nextRoom.config.format !== waitingRoom.config.format;
     waitingRoom = nextRoom;

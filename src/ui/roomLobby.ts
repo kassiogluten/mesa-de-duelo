@@ -5,6 +5,7 @@ import type { FRoom, MatchConfig, RoomSaying, RoomVisibility } from '../forge/cl
 import type { AiStyle } from '../aiStyle';
 import { cacheGet, fetchByNames } from '../scryfall';
 import { esc } from './cardtext';
+import { openTableSetup } from './tableSetup';
 import { chosenDeck, isHost, seatCountHTML, seatHTML, seatSlots, summaryText, tableControlsHTML, type BotDeckOption } from './roomSeatsView';
 import './roomLobby.css';
 import { finder } from './dom';
@@ -141,7 +142,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     $<HTMLInputElement>('#roomLinkField').value = roomLink(next.code);
     $('#roomShareHelp').textContent = next.lab
       ? `Para jogar pelos dois lados, abra o link numa outra aba: ela entra como Jogador 2. Ou mande o link (ou o código ${next.code}) para outra pessoa. A mesa começa como você montou assim que o Jogador 2 entrar.`
-      : open ? `Quem abrir o convite vai direto para a sala, ou digita o código ${next.code} em Entrar com código.${next.public ? ' A sala também aparece na lista de Salas.' : ''}` : '';
+      : open ? `Quem abrir o convite vai direto para a sala, ou digita o código ${next.code} em Entrar, na tela inicial.${next.public ? ' A sala também aparece na lista de Salas.' : ''}` : '';
     $('#roomSummary').textContent = next.lab ? '' : summaryText(next);
     $('#roomProgress').textContent = progressText(next, open, choosing, waiting, usesReady);
     drawSeats(next);
@@ -201,6 +202,14 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     opts.onConfig(next, visibility ?? (room.public ? 'public' : 'private'));
   }
 
+  /** O Mudar: a janela da mesa com a sala como está; só manda o que mudou. */
+  async function changeTable(current: FRoom) {
+    const was = { format: current.config.format, visibility: current.public ? 'public' : 'private', matchLength: current.config.matchLength } as const;
+    const choice = await openTableSetup(was, 'change');
+    if (!choice || !room || !isHost(room) || (choice.format === was.format && choice.visibility === was.visibility && choice.matchLength === was.matchLength)) return;
+    configure({ format: choice.format, matchLength: choice.matchLength, visibility: choice.visibility });
+  }
+
   function botChoice(seat: number, change: { deckId?: string; style?: AiStyle; bracket?: number }): SeatChoice {
     const bot = room?.bots?.find(b => b.seat === seat);
     const deckId = 'deckId' in change ? change.deckId : chosenDeck(bot, room ? opts.botDecks(room.config.format) : []);
@@ -244,10 +253,7 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     }
     const count = target.closest<HTMLButtonElement>('[data-room-count]');
     if (count && room && !count.disabled) configure({ playerCount: (room.capacity ?? room.config.playerCount ?? 2) + Number(count.dataset.roomCount) });
-    const visibility = target.closest<HTMLButtonElement>('[data-room-visibility]');
-    if (visibility && room && visibility.getAttribute('aria-pressed') !== 'true') configure({ visibility: visibility.dataset.roomVisibility as RoomVisibility });
-    const length = target.closest<HTMLButtonElement>('[data-room-length]');
-    if (length && room && !length.disabled && length.getAttribute('aria-pressed') !== 'true') configure({ matchLength: length.dataset.roomLength as MatchConfig['matchLength'] });
+    if (target.closest('[data-room-setup]') && room && isHost(room)) void changeTable(room);
     const say = target.closest<HTMLButtonElement>('[data-say]');
     if (say && !say.disabled) {
       opts.onSay(say.dataset.say as RoomSaying);
@@ -259,10 +265,6 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   el.addEventListener('change', e => {
     const target = e.target as HTMLSelectElement;
     if (!room) return;
-    if (target.matches('[data-room-format]')) {
-      const format = target.value as DeckFormat;
-      configure({ format, ...(hasCommandZone(format) ? { playerCount: room.capacity ?? 4 } : {}) });
-    }
     if (target.matches('[data-bot-deck]')) {
       const seat = Number(target.dataset.botDeck);
       opts.onSeat(seat, botChoice(seat, { deckId: target.value || undefined }));

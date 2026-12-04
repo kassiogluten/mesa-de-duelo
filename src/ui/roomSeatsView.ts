@@ -1,6 +1,6 @@
 // O que a sala de espera desenha (item 158): os lugares (você, pessoas, bots e vagos), o balão de ajustes de cada bot e os ajustes da mesa do anfitrião.
 import { cardInfo } from '../cards';
-import { DECK_FORMATS, FORMAT_LABEL, hasCommandZone, type DeckFormat } from '../decks';
+import { FORMAT_LABEL, hasCommandZone } from '../decks';
 import type { FRoom, RoomBot } from '../forge/client';
 import { cacheGet } from '../scryfall';
 import { esc } from './cardtext';
@@ -28,6 +28,9 @@ export function seatSlots(room: FRoom): SeatSlot[] {
 }
 
 /** Quem criou a sala, antes de começar e fora do Laboratório: só ele mexe nos lugares e na mesa. */
+/** As duas setas do Trocar deck. */
+const ICON_SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3.5-3.5M19 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 export const isHost = (room: FRoom) => room.seat === 0 && !room.lab && !room.started && room.bots !== undefined;
 
 /** A força do deck sorteado: perto do bracket escolhido, ou do deck mais forte entre as pessoas da mesa. */
@@ -72,7 +75,7 @@ export function seatHTML(slot: SeatSlot, seat: number, room: FRoom, bubble: stri
     + `${commander ? `<span class="seat-commander">${esc(commander)}</span>` : ''}`
     + (isBracket(player.bracket) ? `<span class="deck-bracket seat-bracket" title="${esc(bracketTitle(player.bracket))}">${bracketLabel(player.bracket)}</span>` : '')
     + (state ? `<span class="seat-state">${state}</span>` : '')
-    + (me && !room.lab && !room.started ? `<button type="button" class="sala-link" data-room="decks">${choosing ? 'Escolher deck' : 'Trocar deck'}</button>` : '')
+    + (me && !room.lab && !room.started ? `<button type="button" class="sala-deck-btn${choosing ? ' choose' : ''}" data-room="decks">${ICON_SWAP}${choosing ? 'Escolher deck' : 'Trocar deck'}</button>` : '')
     + `</span>${bubble ? `<span class="seat-bubble">${esc(bubble)}</span>` : ''}</li>`;
 }
 
@@ -84,17 +87,11 @@ export function seatCountHTML(room: FRoom): string {
     + `<button type="button" data-room-count="1" aria-label="Um lugar a mais"${count >= 4 ? ' disabled' : ''}>+</button></div>`;
 }
 
-/** O formato, pública ou privada e a duração: o anfitrião muda; os outros veem o texto. */
+/** O formato, pública ou privada e a duração, num resumo; o anfitrião tem o Mudar, que abre a janela da mesa. */
 export function tableControlsHTML(room: FRoom): string {
   const f = room.config.format, length = room.config.matchLength === 'bo3' ? 'Melhor de três' : 'Partida única';
-  if (!isHost(room)) return `<p class="sala-kicker">${[room.public ? 'Sala pública' : 'Sala privada', esc(FORMAT_LABEL[f]), hasCommandZone(f) ? '' : length].filter(Boolean).join(' · ')}</p>`;
-  const formats = ['commander', ...DECK_FORMATS.filter(x => x !== 'commander')] as DeckFormat[];
-  return `<div class="sala-controls">`
-    + `<label class="sala-select"><span class="sr-only">Formato</span><select data-room-format>${formats.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${esc(FORMAT_LABEL[x])}</option>`).join('')}</select></label>`
-    + `<span class="sala-seg" role="group" aria-label="Quem pode entrar"><button type="button" data-room-visibility="public" aria-pressed="${!!room.public}">Pública</button><button type="button" data-room-visibility="private" aria-pressed="${!room.public}">Privada</button></span>`
-    // Nos formatos com comandante é sempre uma partida só: a escolha da duração nem aparece.
-    + (hasCommandZone(f) ? '' : `<span class="sala-seg" role="group" aria-label="Duração"><button type="button" data-room-length="bo1" aria-pressed="${room.config.matchLength !== 'bo3'}">Partida única</button><button type="button" data-room-length="bo3" aria-pressed="${room.config.matchLength === 'bo3'}">Melhor de três</button></span>`)
-    + `</div>`;
+  const summary = `<p class="sala-kicker">${[room.public ? 'Sala pública' : 'Sala privada', esc(FORMAT_LABEL[f]), hasCommandZone(f) ? '' : length].filter(Boolean).join(' · ')}</p>`;
+  return isHost(room) ? `<div class="sala-controls">${summary}<button type="button" class="ghost-btn sala-change" data-room-setup aria-label="Mudar o formato e quem pode entrar">Mudar</button></div>` : summary;
 }
 
 export interface BotDeckOption { id: string; name: string }

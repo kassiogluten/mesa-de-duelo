@@ -1,0 +1,34 @@
+{
+  "Nova mesa pergunta o formato e quem pode entrar": [
+    {
+      "img": "janela-nova-mesa.webp",
+      "legenda": "A janela Nova mesa: os formatos em cards, com Commander e Privada já marcados, e o Abrir a mesa."
+    }
+  ],
+  "Mudar o formato da sala pela mesma janela": [
+    {
+      "img": "sala-mudar.webp",
+      "legenda": "No alto da sala, o resumo Sala privada · Commander e o botão Mudar."
+    },
+    {
+      "img": "janela-mudar.webp",
+      "legenda": "Mudar a mesa com o Pauper escolhido: aparece a duração e o aviso de que todos escolhem o deck de novo."
+    }
+  ],
+  "Entrar | Ver salas na tela inicial": [
+    {
+      "img": "entrar-ver-salas.webp",
+      "legenda": "Monte sua mesa com o Nova mesa à esquerda e o botão duplo Entrar | Ver salas, menor, à direita."
+    }
+  ],
+  "Trocar deck em destaque na sala": [
+    {
+      "img": "trocar-deck.webp",
+      "legenda": "O seu lugar na sala com o deck escolhido: o botão Trocar deck, com contorno dourado."
+    },
+    {
+      "img": "escolher-deck.webp",
+      "legenda": "Ainda sem deck: o botão Escolher deck, em dourado cheio."
+    }
+  ]
+}

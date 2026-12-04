@@ -44,9 +44,9 @@ export function lobbyHTML() {
     <main class="home-content"><div class="saguao" id="saguao"><h1 class="sr-only">Jogar</h1>
       <div class="sg-row">
         <section class="sg-hero" aria-labelledby="sgHeroTitle">${TABLE_ART}<span class="sg-live" id="sgLive" hidden></span>
-          <div class="sg-hero-text"><h2 id="sgHeroTitle">Monte sua mesa</h2><p>Você e mais três: chame amigos, complete com bots ou os dois. Formato e lugares você ajusta na sala.</p>
+          <div class="sg-hero-text"><h2 id="sgHeroTitle">Monte sua mesa</h2><p>Você e mais três: chame amigos, complete com bots ou os dois. O formato e quem pode entrar você escolhe ao abrir a mesa.</p>
             <p class="sg-free">Só quer testar um deck? <button type="button" class="link-btn" data-lobby="free">Mesa livre</button></p></div>
-          <div class="sg-hero-actions"><button type="button" class="arena-btn primary big" data-lobby="new">Nova mesa</button><button type="button" class="arena-btn secondary big" data-lobby="code">Entrar com código</button></div>
+          <div class="sg-hero-actions"><button type="button" class="arena-btn primary big" data-lobby="new">Nova mesa</button><div class="sg-split" role="group" aria-label="Entrar numa sala"><button type="button" class="arena-btn secondary big" data-lobby="code" title="Entrar com o código ou o convite">Entrar</button><a class="arena-btn secondary big" href="/salas" data-lobby-salas>Ver salas</a></div></div>
         </section>
         <section class="sg-last" id="sgLast" aria-live="polite"></section>
       </div>

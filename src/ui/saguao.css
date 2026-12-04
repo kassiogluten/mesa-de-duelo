@@ -20,6 +20,13 @@
 .sg-hero .link-btn { color: var(--gold-light); font-weight: 600; }
 .sg-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .sg-hero-actions .arena-btn { min-width: 0; min-height: 52px; padding-inline: 26px; }
+/* Entrar | Ver salas: um botão só, dividido ao meio. */
+/* Menor que o Nova mesa e no canto direito: a ação principal continua sendo abrir a mesa. */
+.sg-split { display: inline-flex; align-self: center; margin-inline-start: auto; }
+.sg-hero-actions .sg-split .arena-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding-inline: 16px; color: var(--ink); font-size: 14px; text-decoration: none; }
+.sg-split .arena-btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.sg-split .arena-btn:last-child { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+.sg-split .arena-btn:hover, .sg-split .arena-btn:focus-visible { position: relative; z-index: 1; }
 
 /* Sua última partida: a arte grande do deck, como antes, e o Jogar de novo. */
 .sg-last { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 340px; padding: 22px 24px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: var(--azul-101b2d, #101b2d); isolation: isolate; }
@@ -100,6 +107,7 @@
   .sg-hero p { text-shadow: none; }
   .sg-hero p:not(.sg-free) { display: none; }
   .sg-hero-actions { margin-top: 14px; }
-  .sg-hero-actions .arena-btn { flex: 1 1 100%; }
+  .sg-hero-actions .arena-btn, .sg-split { flex: 1 1 100%; }
+  .sg-hero-actions .sg-split .arena-btn { flex: 1 1 0; }
   .sg-row:first-child { grid-auto-rows: auto; }
 }

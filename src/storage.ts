@@ -112,8 +112,8 @@ export const KEYS = {
   botBracket: 'mesa:botBracket',
   /** Precon: '1' sorteia os computadores só da série do deck do jogador. Tela inicial. */
   preconSameSeries: 'mesa:preconSameSeries',
-  /** Sala nova pública ou privada. Tela inicial (contra outra pessoa). */
-  roomVisibility: 'mesa:roomVisibility',
+  /** A última escolha da janela Nova mesa (formato, pública ou privada e duração, JSON), marcada na próxima. Tela inicial e sala. */
+  tableSetup: 'mesa:tableSetup',
   /** Aba aberta: entrar numa sala ou criar uma. Tela inicial (contra outra pessoa). */
   netTab: 'mesa:netTab',
   /** Endereço do servidor escolhido à mão. Tela inicial (contra outra pessoa) e Salas. */
