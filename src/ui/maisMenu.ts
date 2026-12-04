@@ -5,6 +5,7 @@ import { ligarTemaItens, temaItemsHTML, temasDisponiveis } from './temas';
 import { ICON_DOTS, ICON_BALLOON, ICON_TABLE, ICON_FLASK, ICON_REPLAY, ICON_TROPHY, ICON_GAUGE, ICON_PODIUM } from './icons';
 import { hasUnseenReports } from '../myReports';
 import { openMyReportsDialog } from './myReportsDialog';
+import { sendPending } from '../opinion';
 
 /** Caixa de entrada: o item Meus relatos. */
 const ICON_INBOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 6.5 5h11L20 13v6H4v-6Z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>';
@@ -18,13 +19,16 @@ const ICON_HELP = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" c
 /** Coração: o item Contador de vida, das partidas no papel. */
 const ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
+/** Pacote lacrado: o item Pacote de opinião. */
+const ICON_PACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M6 7.5 8 6.5l2 1 2-1 2 1 2-1 2 1"/><path d="m12 11 1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/></svg>';
+
 /** Faísca: o item Laboratório de efeitos. */
 const ICON_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7ZM19 15c.3 1.9 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1.1 3-3Z"/></svg>';
 
 /**
  * Botão ⋯ do cabeçalho: o que se usa de vez em quando, fora da linha das abas, em grupos (Partidas: Salas, Rever,
  * Ranking, Torneios, Contador de vida; Laboratório: montar uma mesa, efeitos e o teste de desempenho; Aparência: cartas da mesa e o tema, em amostras numa linha; Ajuda:
- * Como jogar, relatar e Meus relatos). Um ponto no botão e no item Meus relatos avisa de resposta ainda não vista.
+ * Como jogar, o Pacote de opinião, relatar e Meus relatos). Um ponto no botão e no item Meus relatos avisa de resposta ainda não vista.
  */
 export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
   slot.classList.add('tema', 'mais');
@@ -44,6 +48,7 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
     + (temasDisponiveis() ? `<div class="mais-tema-linha"><span aria-hidden="true">Tema</span><div class="mais-temas" role="group" aria-label="Tema da mesa">${temaItemsHTML()}</div></div>` : '')
     + `<p class="mais-grupo" role="presentation">Ajuda</p>`
     + `<button type="button" role="menuitem" data-mais="tour">${ICON_HELP}<span>Como jogar</span></button>`
+    + `<button type="button" role="menuitem" data-mais="opinion" aria-haspopup="dialog">${ICON_PACK}<span>Pacote de opinião</span></button>`
     + `<button type="button" role="menuitem" data-mais="feedback">${ICON_BALLOON}<span>Enviar sugestão ou erro</span></button>`
     + `<button type="button" role="menuitem" data-mais="my-reports" aria-haspopup="dialog">${ICON_INBOX}<span>Meus relatos</span><span class="mais-item-dot" hidden></span></button>`
     + `</div>`;
@@ -61,6 +66,8 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
   };
   addEventListener(EVENTS.meusRelatos, marcarRelatos);
   marcarRelatos();
+  // Uma resposta do Pacote de opinião que não chegou ao servidor sai de novo, sem pressa.
+  setTimeout(() => { void sendPending(); }, 5000);
   const marcar = () => { marcarTema(); marcarCartas(); };
   const outside = (e: Event) => { if (!slot.contains(e.target as Node)) fechar(); };
   const teclas = (e: KeyboardEvent) => {
@@ -88,6 +95,12 @@ export function mountMaisMenu(slot: HTMLElement, onFeedback: () => void) {
     if (item === 'own-art') { setOwnArtEnabled(!ownArtEnabled()); return; }
     if (item === 'own-art-gallery') { fechar(); openOwnArtGallery(); return; }
     if (item === 'my-reports') { fechar(); openMyReportsDialog(); return; }
+    if (item === 'opinion') {
+      fechar();
+      const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      void import('./opinionPack').then(m => m.openOpinionPack({ from: 'menu', touch }));
+      return;
+    }
     if (item !== 'feedback' && item !== 'lab' && item !== 'tour') return;
     fechar();
     // O Laboratório é uma tela própria; quem a abre é o main.ts. O tour é da tela inicial: Meus decks volta para ela.

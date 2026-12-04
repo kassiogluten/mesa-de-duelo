@@ -270,3 +270,23 @@ body { min-height: 100%; height: auto; }
 .adm-posts-old summary { cursor: pointer; color: var(--muted); }
 .adm-posts-old .adm-posts { margin-top: 8px; }
 
+
+/* Aba Opiniões: as cartas do Pacote de opinião, com as barras de Campo, Cemitério e Exílio, e as respostas. */
+.adm-op-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0; }
+.adm-op-filters label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.adm-op-bar-cell { min-width: 180px; }
+.adm-op-bar { display: flex; height: 10px; overflow: hidden; border-radius: 5px; background: rgb(255 255 255 / .08); }
+.adm-op-bar .b-campo { background: var(--heal); }
+.adm-op-bar .b-cemiterio { background: var(--red); }
+.adm-op-bar .b-exilio { background: #8fb8ff; opacity: .7; }
+.adm-op-title { margin: 24px 0 10px; font: 600 18px var(--display); }
+.adm-op-answers { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.adm-op-answer { padding: 12px 14px; }
+.adm-op-answer header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.adm-op-answer header button { margin-left: auto; }
+.adm-op-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.adm-op-chip { padding: 2px 10px; border: 1px solid; border-radius: 99px; font-size: 13px; }
+.adm-op-chip.z-campo { border-color: #63d68f88; color: var(--heal); }
+.adm-op-chip.z-cemiterio { border-color: #ff7a7a88; color: #ffb3b3; }
+.adm-op-chip.z-exilio { border-color: #8fb8ff66; color: #bcd4ff; }
+.adm-op-answer blockquote { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--gold); border-radius: 4px; background: rgb(255 255 255 / .04); white-space: normal; }

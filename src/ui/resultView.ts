@@ -77,6 +77,11 @@ export function reportButton(feedback: boolean) {
   return feedback ? `<button class="result-report" data-ui="result-report" aria-haspopup="dialog">${ICON_FLAG}Relatar um problema</button>` : '';
 }
 
+/** O convite do Pacote de opinião, de tempos em tempos (opinion.ts decide quando). */
+export function opinionInvite(show: boolean) {
+  return show ? `<button class="result-opinion" data-ui="opinion-open" aria-haspopup="dialog"><span class="result-opinion-pack" aria-hidden="true">✦</span><span><strong>Abrir um Pacote de opinião</strong><small>5 cartas sobre a mesa · uns 20 segundos</small></span></button>` : '';
+}
+
 export function lifeDetails(s: FState, open: boolean, ptName: (name: string) => string) {
   const summary = gameSummaryHTML(s, ptName);
   return summary ? `<details class="life-details" data-life-details${open ? ' open' : ''}><summary>Ver gráfico de vida</summary>${summary}</details>` : '';
@@ -94,13 +99,14 @@ export function endingHTML(titles: EndingTitle[], highlight: GameHighlight | nul
 }
 
 /** A janela do fim do jogo: quem venceu, os títulos e o destaque, o resumo (gráfico de vida), a revanche e as saídas. */
-export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; ending?: string }) {
+export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; opinion?: boolean; ending?: string }) {
   return `<div role="dialog" aria-modal="true" aria-label="Resultado da partida" class="result ${o.result.tone}${o.summary ? ' has-summary' : ''}${o.still ? ' still' : ''}">
     <h2>${o.result.title}</h2><p>${o.result.detail}</p>
     ${o.ending ?? ''}
     ${o.summary}
     ${rematchNote(s)}
     <div class="result-btns">${rematchButton(s)}<button class="arena-btn secondary" data-ui="observe">${ICON_EYE}Ver campo de batalha</button>${o.lab ? `<button class="arena-btn secondary" data-ui="lab-close">${ICON_HOME}Laboratório</button>` : `<button class="arena-btn secondary" data-ui="exit">${ICON_HOME}Início</button>`}</div>
+    ${opinionInvite(!!o.opinion)}
     ${reportButton(o.feedback)}
   </div>`;
 }

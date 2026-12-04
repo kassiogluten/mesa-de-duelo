@@ -136,6 +136,8 @@ export const KEYS = {
   meusRelatos: 'mesa:relatos:meus',
   /** Novidades dos relatos já vistas em Meus relatos e já avisadas na tela inicial (JSON). Meus relatos. */
   relatosLidos: 'mesa:relatos:lidos',
+  /** Pacote de opinião: partidas contadas, quando foi oferecido e respondido, quando cada carta saiu e a resposta que espera o servidor (JSON). Fim da partida e menu ⋯. */
+  opiniao: 'mesa:opiniao:v1',
 
   // Outras telas
   /** Mesa livre em andamento (JSON). Mesa livre. */

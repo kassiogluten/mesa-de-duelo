@@ -1,0 +1,19 @@
+{
+  "_comentario": "As cartas do Pacote de opinião: cada uma é uma parte da mesa que o jogador avalia. O servidor (Opinions.java) só aceita estes ids; a mesa (src/opinion.ts) desenha as cartas. Não renomeie um id: as respostas guardadas apontam para ele. contexto: 'bots' (vem mais quando a partida teve bot), 'commander' (Commander com 3 ou mais), 'toque' (só em aparelho de toque).",
+  "aspectos": [
+    { "id": "bots", "nome": "O Computador", "custo": "{2}{U}", "tipo": "Criatura — Oponente Artificial", "pergunta": "Como o computador jogou contra você: as decisões, a força e o tempo de cada jogada.", "arte": "/sobre/mesa-1x1-800.webp", "contexto": "bots" },
+    { "id": "ritmo", "nome": "Ritmo da Partida", "custo": "{1}{R}", "tipo": "Encantamento", "pergunta": "A velocidade da mesa: passar a vez, esperar os outros, a pilha de gatilhos.", "arte": "/cartas/swiftfoot-boots-art.webp" },
+    { "id": "visual", "nome": "Visual da Mesa", "custo": "{2}{W}", "tipo": "Artefato", "pergunta": "A cara da mesa: as cartas, os efeitos, as animações e os temas.", "arte": "/sobre/temas.webp" },
+    { "id": "controles", "nome": "Mãos à Obra", "custo": "{G}", "tipo": "Mágica Instantânea", "pergunta": "Jogar uma carta, atacar, bloquear e escolher alvos: tudo saiu fácil?", "arte": "/sobre/desfazer.webp" },
+    { "id": "regras", "nome": "Regras e Cartas", "custo": "{1}{W}{U}", "tipo": "Feitiço", "pergunta": "As cartas fizeram o que diziam, e os avisos explicaram o que aconteceu?", "arte": "/sobre/votacao.webp" },
+    { "id": "salas", "nome": "Salas e Amigos", "custo": "{1}{G}{W}", "tipo": "Terreno — Taverna", "pergunta": "Criar uma sala, chamar os amigos, completar com bots e começar.", "arte": "/sobre/salas.webp" },
+    { "id": "decks-prontos", "nome": "Decks Prontos", "custo": "{1}{B}", "tipo": "Artefato — Grimório", "pergunta": "Os decks prontos para jogar: a escolha, a variedade e a força deles.", "arte": "/sobre/decks-prontos.webp" },
+    { "id": "construtor", "nome": "Construtor de Decks", "custo": "{3}", "tipo": "Artefato", "pergunta": "Montar, importar e ajustar os seus próprios decks.", "arte": "/sobre/editor.webp" },
+    { "id": "commander", "nome": "Mesa Cheia", "custo": "{W}{U}{B}{R}{G}", "tipo": "Criatura Lendária — Comandante", "pergunta": "Commander com 3 ou 4: saber quem é quem, de quem é a vez e quem ataca quem.", "arte": "/sobre/commander.webp", "contexto": "commander" },
+    { "id": "celular", "nome": "Mesa no Bolso", "custo": "{1}{U}", "tipo": "Artefato — Equipamento", "pergunta": "Jogar no celular: o tamanho das cartas, os toques e a leitura dos textos.", "arte": "/sobre/aparelho-celular.webp", "contexto": "toque" },
+    { "id": "fluidez", "nome": "Fluidez", "custo": "{U}", "tipo": "Encantamento", "pergunta": "A mesa rodou leve, sem travar e sem demorar para carregar?", "arte": "/cartas/lightning-greaves-art.webp" },
+    { "id": "saguao", "nome": "O Saguão", "custo": "{R}{G}", "tipo": "Terreno", "pergunta": "A tela inicial: achar o que você quer e começar uma partida.", "arte": "/saguao/mesa-taverna.webp" },
+    { "id": "aprender", "nome": "Primeiras Lições", "custo": "{W}", "tipo": "Feitiço — Lição", "pergunta": "Como jogar, as dicas e os avisos: deu para entender sem pedir ajuda?", "arte": "/sobre/laboratorio.webp" },
+    { "id": "rever", "nome": "Voltar no Tempo", "custo": "{2}{B}", "tipo": "Mágica Instantânea", "pergunta": "Desfazer uma jogada e rever as partidas gravadas.", "arte": "/sobre/rever.webp" }
+  ]
+}

@@ -7,6 +7,7 @@ import { disconnectedHTML, endingHTML, gameResult, lifeDetails, reconnectingHTML
 import { endingTitles, type GameHighlight } from './gameEnding';
 import { createSideboardPanel } from './sideboardPanel';
 import type { TableCtx } from './tableContext';
+import { resultInvite } from '../opinion';
 
 export type OverlayDeps = Pick<TableCtx, 'root' | '$' | 'setHTML' | 'opts' | 'state' | 'match' | 'timeline' | 'motion' | 'render' | 'syncModal' | 'image'> & {
   /** O destaque do jogo que acabou (gameEnding.ts) e como vê-lo de novo na mesa. */
@@ -62,7 +63,9 @@ export function createTableOverlay(d: OverlayDeps) {
       // A virada, a vitória por um fio e o destaque do jogo (gameEnding.ts).
       const best = d.highlight(), card = best?.card;
       const ending = endingHTML(endingTitles(s), best, card ? card.image ?? d.image(card.name, 'small', card.print) : undefined);
-      const html = resultHTML(s, { result, summary, ending, still: !ov.hidden, lab: !!s.room?.lab && !!d.opts.onLabClose, feedback: !!d.opts.onFeedback });
+      const html = resultHTML(s, { result, summary, ending, still: !ov.hidden, lab: !!s.room?.lab && !!d.opts.onLabClose, feedback: !!d.opts.onFeedback,
+        // Só quem jogou (não quem assiste) e fora do Laboratório conta o jogo e pode ver o convite.
+        opinion: !s.watching && !s.room?.lab && resultInvite(overKey) });
       if (ov.hidden || ov.dataset.html !== html) { ov.innerHTML = html; ov.dataset.html = html; }
       ov.hidden = false;
     } else if (!match.disconnected) { ov.hidden = true; ov.dataset.html = ''; }

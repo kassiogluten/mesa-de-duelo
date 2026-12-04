@@ -1,0 +1,9 @@
+{
+  "Pacote de opinião": [
+    { "img": "convite.webp", "legenda": "De vez em quando, a janela do fim do jogo convida a abrir um Pacote de opinião, embaixo das saídas." },
+    { "img": "pacote.webp", "legenda": "O pacote fechado: toque nele para abrir as 5 cartas." },
+    { "img": "cartas.webp", "legenda": "Cada carta é uma parte da mesa, com a pergunta no texto. Arraste para o Campo (gostei), o Cemitério (não gostei) ou o Exílio (não usei); as pilhas mostram quantas já foram para cada zona." },
+    { "img": "lembrete.webp", "legenda": "O texto de lembrete: o resumo de cada zona e, com carta no Cemitério, a pergunta do que a tiraria de lá." },
+    { "img": "placar.webp", "legenda": "O placar da comunidade: quanto os outros jogadores gostaram de cada carta do seu pacote nos últimos 90 dias, e para onde você a mandou." }
+  ]
+}

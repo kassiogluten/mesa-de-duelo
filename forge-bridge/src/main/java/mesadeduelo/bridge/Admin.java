@@ -49,6 +49,8 @@ import io.netty.handler.codec.http.QueryStringDecoder;
  *   GET    funil                   {semanas: [{semana, jogar, deck, partida-ia, partida-sala}]}: quem começa a jogar ({@link Funnel})
  *   GET    desempenho              {resultados: [...]}: os testes de desempenho da mesa, do mais novo ao mais antigo ({@link Benchmarks})
  *   DELETE desempenho/{id}         apaga um resultado
+ *   GET    opinioes                {total, placar, versoes, respostas}: o Pacote de opinião ({@link Opinions})
+ *   DELETE opinioes/{id}           apaga uma resposta
  *   GET    historico[/AAAA-MM]     {meses, mes, partidas}: as partidas concluídas do mês (o mais recente sem mês)
  *   GET    historico/AAAA-MM.jsonl o arquivo do mês, para baixar
  *   GET    ranking[/AAAA-MM]       {meses, mes, partidas, jogadores}: o ranking dos jogadores no mês, ou desde o começo sem mês
@@ -98,6 +100,8 @@ final class Admin {
     private volatile Funnel funnel;
     /** Resultados do teste de desempenho; null nos testes que não os usam. */
     private volatile Benchmarks benchmarks;
+    /** Respostas do Pacote de opinião; null nos testes que não as usam. */
+    private volatile Opinions opinions;
     /** Moderação do chat da partida; null com as contas desligadas. */
     private volatile ChatModeration chat;
     private final byte[] password;
@@ -129,6 +133,7 @@ final class Admin {
     void accounts(Accounts a) { accounts = a; }
     void funnel(Funnel f) { funnel = f; }
     void benchmarks(Benchmarks b) { benchmarks = b; }
+    void opinions(Opinions o) { opinions = o; }
     void chat(ChatModeration c) { chat = c; }
     void board(NoticeBoard b) { board = b; }
     /** O aviso do servidor e quantas conexões estão abertas. */
@@ -153,6 +158,7 @@ final class Admin {
                 return f == null ? Response.error(404, "Contagem de visitantes desligada.") : Response.json(200, f.json());
             }
             if (path.equals("desempenho") || path.startsWith("desempenho/")) return benchmarks(method, path.substring("desempenho".length()));
+            if (path.equals("opinioes") || path.startsWith("opinioes/")) return opinions(method, path.substring("opinioes".length()));
             if (path.equals("aviso")) return notice(method, body);
             if (path.equals("publicacoes") || path.startsWith("publicacoes/")) {
                 NoticeBoard b = board;
@@ -190,6 +196,16 @@ final class Admin {
         String id = rest.substring(1);
         if (!"DELETE".equals(method)) return Response.error(405, "Use DELETE.");
         return b.delete(id) ? Response.json(200, new JsonObject()) : Response.error(404, "Resultado " + id + " não encontrado.");
+    }
+
+    /** {@code rest} é "" (GET do resumo) ou "/{id}" (DELETE de uma resposta). */
+    private Response opinions(String method, String rest) {
+        Opinions o = opinions;
+        if (o == null) return Response.error(404, "Pacote de opinião desligado.");
+        if (rest.isEmpty()) return "GET".equals(method) ? Response.json(200, o.adminJson()) : Response.error(405, "Use GET.");
+        String id = rest.substring(1);
+        if (!"DELETE".equals(method)) return Response.error(405, "Use DELETE.");
+        return o.delete(id) ? Response.json(200, new JsonObject()) : Response.error(404, "Resposta " + id + " não encontrada.");
     }
 
     /** GET chat e PUT chat/{conta}/bloqueio {on}. */

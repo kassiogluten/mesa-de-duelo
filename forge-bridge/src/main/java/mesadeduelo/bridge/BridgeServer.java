@@ -34,7 +34,7 @@ import java.net.InetSocketAddress;
  * Servidor WebSocket em ws://HOST:PORTA/ws. No modo watch, quem conecta recebe na hora o último estado publicado
  * por {@link #broadcast}; no modo play cada conexão recebe só o que é endereçado a ela ({@link #send(Channel, String)}).
  * Na mesma porta: GET /metrics, GET /health e, no modo play, POST /api/relatos ({@link Feedback}), POST /api/funil ({@link Funnel}),
- * POST /api/desempenho ({@link Benchmarks}), GET /api/ranking ({@link PublicRanking}),
+ * POST /api/desempenho ({@link Benchmarks}), GET e POST /api/opinioes ({@link Opinions}), GET /api/ranking ({@link PublicRanking}),
  * os torneios ({@link Tournaments}), os dados das cartas ({@link CardDataCache}), a tela de detalhes do deck ({@link DeckApi}), a área de admin ({@link Admin}), GET /api/aviso
  * ({@link ServerNotice}, que também chega pelo WebSocket a quem conecta enquanto o aviso vale) e GET /api/avisos
  * ({@link NoticeBoard}: o estado do servidor, as publicações e os melhores horários para a tela inicial).
@@ -57,6 +57,8 @@ final class BridgeServer {
     private volatile Funnel funnel;
     /** Rota POST /api/desempenho; null no modo watch. */
     private volatile Benchmarks benchmarks;
+    /** Rotas GET e POST /api/opinioes (Pacote de opinião); null no modo watch. */
+    private volatile Opinions opinions;
     /** Rotas /api/torneios/; null no modo watch. */
     private volatile Tournaments tournaments;
     /** Rota POST /api/cartas; null no modo watch. */
@@ -87,6 +89,7 @@ final class BridgeServer {
     void accounts(Accounts a) { accounts = a; }
     void funnel(Funnel f) { funnel = f; }
     void benchmarks(Benchmarks b) { benchmarks = b; }
+    void opinions(Opinions o) { opinions = o; }
     void tournaments(Tournaments t) { tournaments = t; }
     void cardData(CardDataCache c) { cardData = c; }
     void deckApi(DeckApi d) { deckApi = d; }
@@ -118,6 +121,8 @@ final class BridgeServer {
                     if (n != null) ch.pipeline().addLast(n.new Handler());
                     Benchmarks bm = benchmarks;
                     if (bm != null) ch.pipeline().addLast(bm.new Handler());
+                    Opinions op = opinions;
+                    if (op != null) ch.pipeline().addLast(op.new Handler());
                     Tournaments t = tournaments;
                     if (t != null) ch.pipeline().addLast(t.new Handler());
                     CardDataCache d = cardData;

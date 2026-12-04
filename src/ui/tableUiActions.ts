@@ -19,6 +19,7 @@ import type { createTableSettings } from './tableSettings';
 import type { createTurnBuzz } from './turnBuzz';
 import type { createTurnNotice } from './turnNotice';
 import { undoButtonState } from './undo';
+import { consumeInvites } from '../opinion';
 
 export type UiAction = (t: HTMLElement, e: MouseEvent, ui: string) => void;
 export type UiTable = Record<string, UiAction>;
@@ -154,6 +155,13 @@ export function createUiActions(d: UiActionDeps) {
     'feedback': () => { d.setMenu(false); d.opts.onFeedback?.({ kind: 'sugestao' }); },
     'watchable': () => { d.setMenu(false); const client = d.client(); const listed = !!client?.state?.audience?.listed; client?.send({ type: 'watchable', on: !listed }); },
     'result-report': () => { d.opts.onFeedback?.({ kind: 'erro' }); },
+    'opinion-open': (t) => {
+      const s = d.state();
+      consumeInvites();
+      t.closest('.result-opinion')?.remove();
+      const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      void import('./opinionPack').then(m => m.openOpinionPack({ from: 'partida', format: s?.config?.format, bots: !!s?.players.some(p => p.ai), players: s?.players.length, touch }));
+    },
     'errors-report': () => { d.opts.onFeedback?.({ kind: 'erro', attach: true, diagnostics: d.errors.report() }); },
     'errors-download': () => { d.errors.download(); },
     'errors-clear': () => { d.errors.clear(); },

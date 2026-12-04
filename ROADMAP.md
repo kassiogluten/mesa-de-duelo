@@ -909,6 +909,7 @@ Sem custo de servidor (reconhecimento e conveniência):
 - **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
 - **Molduras, tapetes ou capas** de deck exclusivas.
 - **Bot com LLM** (item 163), se o custo por partida não couber para todos.
+- **Ouro de 1 dia para quem responde o Pacote de opinião** (pedido em 04/12/2026, a avaliar ao fazer este item): ver se compensa como incentivo, sem atrair respostas apressadas só pelo prêmio (por exemplo, só com o pacote inteiro respondido e no máximo uma vez por semana). Exigiria dar Ouro sem o admin (hoje decidido: só o admin marca) e ligar a resposta à conta: hoje ela vai anônima (sem conta, IP nem aparelho), então isso mudaria também a política de privacidade.
 
 Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
 
