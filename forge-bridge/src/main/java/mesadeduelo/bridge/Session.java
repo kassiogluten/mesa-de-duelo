@@ -440,8 +440,34 @@ final class Session {
     synchronized void stop() {
         lifecycle.requestStop();
         releaseQuestions();
+        HostedMatch m = match;
+        if (m != null) endGame(m.getGame());
         match = null;
         for (Seat seat : seats) { seat.gui = null; seat.me = null; }
+    }
+
+    /** Ninguém das pessoas sentadas continua no jogo (todas perderam ou desistiram); false se nenhuma for achada. */
+    private boolean nobodyLeft(forge.game.Game game) {
+        boolean found = false;
+        for (Seat seat : seats) {
+            if (!seat.taken || seat.registered == null) continue;
+            for (var p : game.getRegisteredPlayers()) if (p.getRegisteredPlayer() == seat.registered) {
+                found = true;
+                if (!p.hasLost()) return false;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Termina o jogo do Forge que ainda corre. O pedido de parar só é lido quando o jogo espera uma pessoa decidir; sem
+     * nenhuma pessoa no jogo (no Commander contra o computador, depois que ela perde ou desiste), os computadores seguiam
+     * jogando entre si para sempre, com a partida já fechada, e a CPU do servidor ficava no limite sem ninguém jogando
+     * (produção, 04/12/2026). É o que a tela do próprio Forge faz quando quem perdeu sai: fim de jogo pela thread do jogo.
+     */
+    static void endGame(forge.game.Game game) {
+        if (game == null || game.isGameOver()) return;
+        game.getAction().invoke(() -> { if (!game.isGameOver()) game.setGameOver(forge.game.GameEndReason.AllHumansLost); });
     }
 
     private void releaseQuestions() {
@@ -508,6 +534,13 @@ final class Session {
         HostedMatch m = match;
         var game = m == null ? null : m.getGame();
         if (game == null || aiDecks.isEmpty()) return;
+        // Todas as pessoas já perderam ou desistiram: o resto seria só computador contra computador, gastando CPU para
+        // ninguém (decidido em 04/12/2026). O jogo termina já, com a vitória dos computadores que sobraram.
+        if (!game.isGameOver() && nobodyLeft(game)) {
+            Log.of(this).info("Nenhuma pessoa no jogo: termina sem esperar os computadores");
+            endGame(game);
+            return;
+        }
         boolean waiting = false;
         for (Seat seat : seats) if (seat.taken && seat.pending() != null) { waiting = true; break; }
         pace.tick(game, game.getPhaseHandler().getTurn(), waiting, BotWeight.floor(server, BotWeight.tier(seats)), now);

@@ -7,6 +7,8 @@ import { mountAppHeader } from './appHeader';
 import { mountServerStatusStrip } from './serverStatusStrip';
 import { mountHomeShortcuts } from './homeShortcuts';
 import { openDeckPreview } from './deckPreview';
+import type { DeckTab } from '../deckView/view';
+import type { TipAction } from './homeTips';
 import { joinableRooms, watchableRooms } from './publicRooms';
 import { contagemTexto } from '../salas/view';
 import { confirmLeaveRoom, mountRoomLobby } from './roomLobby';
@@ -293,6 +295,20 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     for (const tile of root.querySelectorAll<HTMLButtonElement>('#roomDeckTiles [data-deck]')) tile.disabled = choosingDeck;
     if (focusedDeck) root.querySelector<HTMLElement>(`#roomDeckTiles [data-deck="${CSS.escape(focusedDeck)}"]`)?.focus({ preventScroll: true });
   }
+  /**
+   * Abre a tela de detalhes do deck (na aba `tab`), com Escolher e, nos prontos, Fazer a minha versão. Na sala, escolher
+   * senta com ele; na tela inicial, ele fica lembrado para a próxima Nova mesa.
+   */
+  function peekDeck(deck: DeckData, tab?: DeckTab) {
+    const f = waitingRoom?.config.format ?? (hasCommandZone(deck.format) ? deck.format! : 'commander');
+    const pick = (d: DeckData) => { if (waitingRoom) void chooseInRoom(d); else { save(PREFIXES.deck + f, d.id); refresh(); } };
+    // No Precon o deck vai como saiu da caixa: sem fazer a sua versão.
+    openDeckPreview(deck, { selected: deck.id === (waitingRoom ? roomDeckId : rememberedDeck(f)?.id), onPick: () => pick(deck), onCopy: deck.builtin && f !== 'precon' ? () => {
+      const copy: DeckData = { ...structuredClone(deck), id: crypto.randomUUID(), name: `${deck.name} — minha versão`, builtin: false, sourceTemplateId: deck.id };
+      const result = saveUserDecks([...loadUserDecks(), copy]); pick(copy);
+      if (!result.ok) setStatus(result.error, true);
+    } : undefined }, tab);
+  }
   /** Senta com o deck escolhido na sala (ou troca o de antes). */
   async function chooseInRoom(deck: DeckData) {
     if (!waitingRoom || choosingDeck || (deck.id === roomDeckId && mySeat()?.ready !== false)) return;
@@ -322,17 +338,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     const picked = target.closest<HTMLElement>('#roomDeckTiles [data-deck]')?.dataset.deck;
     if (picked && !busy && waitingRoom) { const deck = allDecks().find(d => d.id === picked); if (deck) void chooseInRoom(deck); return; }
     const peek = target.closest<HTMLElement>('[data-peek]')?.dataset.peek;
-    if (peek && !busy && waitingRoom) {
-      const deck = allDecks().find(d => d.id === peek); if (!deck) return;
-      // No Precon o deck vai como saiu da caixa: sem fazer a sua versão.
-      const asBoxed = waitingRoom.config.format === 'precon';
-      openDeckPreview(deck, { selected: deck.id === roomDeckId, onPick: () => void chooseInRoom(deck), onCopy: deck.builtin && !asBoxed ? () => {
-        const copy: DeckData = { ...structuredClone(deck), id: crypto.randomUUID(), name: `${deck.name} — minha versão`, builtin: false, sourceTemplateId: deck.id };
-        const result = saveUserDecks([...loadUserDecks(), copy]); void chooseInRoom(copy);
-        if (!result.ok) setStatus(result.error, true);
-      } : undefined });
-      return;
-    }
+    if (peek && !busy && waitingRoom) { const deck = allDecks().find(d => d.id === peek); if (deck) peekDeck(deck); return; }
     const action = target.closest<HTMLButtonElement>('[data-lobby]');
     if (!action || action.disabled) return;
     const what = action.dataset.lobby;
@@ -361,7 +367,15 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     } });
   // O estado do servidor vira um selo no topo; a sala mais perto de começar, o aviso em vigor e a novidade ficam ao lado das dicas.
   const strip = mountServerStatusStrip(root.querySelector<HTMLElement>('.home-top .home-news') ?? $('.home-top'), header.openAnnouncements);
-  const shortcuts = mountHomeShortcuts($('#sgSide'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews, openRoom: code => openCodeDialog(code, true) });
+  const shortcuts = mountHomeShortcuts($('#sgSide'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews, openRoom: code => openCodeDialog(code, true), onTip, tipsHost: $('#sgDicas') });
+  /** Os botões das dicas que não são links: o relato, e o seu deck (o da última mesa) na Visão geral (análise) ou nas Cartas (arte). */
+  function onTip(action: TipAction) {
+    if (action === 'feedback') { header.openFeedback(); return; }
+    if (busy || waitingRoom) return;
+    const deck = againTable()?.deck ?? rememberedDeck('commander');
+    if (deck) peekDeck(deck, action === 'deck-art' ? 'cards' : 'overview');
+    else opts.onDecks('library');
+  }
   refresh();
   const tour = createFirstVisitTour(root);
   const startTour = () => { if (!busy && !waitingRoom) tour.start(); };

@@ -244,7 +244,7 @@ const deckView = mountDeckView(document.querySelector('#scrDeck')!, {
   onChange: () => { lobby.refresh(); builder.refresh(); },
   onRouteChange: () => { if (session.screen === 'deck') router.sync(screenPath()); },
 });
-setDeckOpener((deck, actions) => { deckFrom = session.screen === 'decks' ? 'decks' : 'lobby'; deckView.openDeck(deck, actions); show('deck'); });
+setDeckOpener((deck, actions, tab) => { deckFrom = session.screen === 'decks' ? 'decks' : 'lobby'; deckView.openDeck(deck, actions, tab); show('deck'); });
 
 // Decks que chegaram da conta (outro aparelho, junção, lixeira) ou de outra aba: as telas se redesenham.
 addEventListener(EVENTS.decksSincronizados, () => { lobby.refresh(); builder.refresh(); deckView.refresh(); });

@@ -8,6 +8,26 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.273.0] - 2026-12-04
+
+### Novo
+
+- **Dicas da mesa na tela inicial.** Embaixo de Avisos e Novidades, um bloco de dicas mostra recursos que talvez você ainda não conheça: baixar a mesa no PC (no Windows e no Linux), o teste de desempenho, o Instagram que ensina a jogar com comandantes, como relatar um problema, como trocar a arte de cada carta, a análise do deck, rever as suas partidas e o ranking com os torneios. Cada visita começa por uma dica sorteada, e elas trocam sozinhas a cada poucos segundos (param com o mouse em cima). Dá para passar pelas setas, pelas bolinhas, pelas setas do teclado ou arrastando no celular, e cada dica tem o botão que leva direto ao recurso: Ver a análise e Abrir meu deck abrem o deck escolhido já na Visão geral ou nas Cartas. No celular em pé, as dicas aparecem logo depois das boas-vindas.
+
+### Mudou
+
+- **Instagram nas dicas, fora do topo.** O botão "Como jogar com comandantes" saiu do alto da tela inicial e de Meus decks: o Instagram que ensina a jogar com comandantes agora aparece nas dicas da tela inicial (e continua no contato do rodapé).
+
+## [0.272.0] - 2026-12-04
+
+### Mudou
+
+- **Partida contra vários computadores acaba quando você sai do jogo.** No Commander contra o computador, quando você perde ou desiste (e não sobra mais ninguém jogando), a partida vai direto para o resultado, com a vitória dos computadores, em vez de eles continuarem jogando entre si.
+
+### Corrigido
+
+- **Servidor lento mesmo com pouca gente jogando.** Numa partida contra vários computadores, quem perdia ou desistia e saía deixava os computadores jogando entre si, escondidos no servidor, por horas. Cada partida assim deixava todas as mesas mais lentas, mesmo de madrugada. Agora a partida termina de verdade quando é fechada.
+
 ## [0.271.0] - 2026-12-03
 
 ### Novo

@@ -4,7 +4,7 @@ import { pcPlatform } from '../baixar/platform';
 
 /** WhatsApp para contato, no formato do wa.me (país + DDD + número). */
 export const WHATSAPP = { label: '(33) 92000-1670', link: 'https://wa.me/5533920001670' };
-/** Instagram da mesa, que ensina a jogar com comandantes: o botão do topo da tela inicial e a linha de contato do rodapé. */
+/** Instagram da mesa, que ensina a jogar com comandantes: a dica da tela inicial e a linha de contato do rodapé. */
 export const INSTAGRAM = { handle: '@mesao.online', link: 'https://www.instagram.com/mesao.online/' };
 
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;

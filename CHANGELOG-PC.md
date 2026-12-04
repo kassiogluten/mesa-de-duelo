@@ -2,6 +2,16 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.272.0] - 2026-12-04
+
+### Mudou
+
+- **Partida contra vários computadores acaba quando você sai do jogo.** No Commander contra o computador, quando você perde ou desiste (e não sobra mais ninguém jogando), a partida vai direto para o resultado, com a vitória dos computadores, em vez de eles continuarem jogando entre si.
+
+### Corrigido
+
+- **Servidor lento mesmo com pouca gente jogando.** Numa partida contra vários computadores, quem perdia ou desistia e saía deixava os computadores jogando entre si, escondidos no servidor, por horas. Cada partida assim deixava todas as mesas mais lentas, mesmo de madrugada. Agora a partida termina de verdade quando é fechada.
+
 ## [0.271.0] - 2026-12-03
 
 ### Novo
