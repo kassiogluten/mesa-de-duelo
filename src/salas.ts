@@ -5,7 +5,9 @@ import './ui/appHeader.css';
 import './novidades.css';
 import './salas.css';
 import { ForgeClient, FORGE_URL, type PublicRoom } from './forge/client';
-import { contagemTexto, filtrosHTML, listaHTML, type FiltrosSalas, type Situacao } from './salas/view';
+import { cartasDasSalas, contagemTexto, filtrosHTML, listaHTML, type Arte, type FiltrosSalas, type Situacao } from './salas/view';
+import { cardInfo } from './cards';
+import { cacheGet, fetchByNames, loadCardCache } from './scryfall';
 import { mountContaMenu } from './ui/contaMenu';
 import { iniciarTema } from './ui/temas';
 
@@ -41,6 +43,24 @@ try { filtros = { ...filtros, ...JSON.parse(sessionStorage.getItem(FILTROS_KEY) 
 let salas: PublicRoom[] | null = null;
 let client: ForgeClient | null = null;
 let ultimaLista = '', ultimosFiltros = '';
+const pedidas = new Set<string>();
+
+const arte: Arte = carta => {
+  const sc = cacheGet(carta);
+  return { url: sc ? cardInfo(sc).artCrop : undefined, nome: sc?.pt?.name || carta };
+};
+
+/** As artes dos comandantes de quem já sentou: primeiro o que já está no aparelho, depois o que chegar do Scryfall. */
+let cacheCarregado: Promise<unknown> | null = null;
+async function carregarArtes(rooms: PublicRoom[]) {
+  const nomes = cartasDasSalas(rooms).filter(n => !pedidas.has(n));
+  if (!nomes.length) return;
+  nomes.forEach(n => pedidas.add(n));
+  await (cacheCarregado ??= loadCardCache().catch(() => {}));
+  const faltam = nomes.filter(n => !cacheGet(n));
+  if (faltam.length) await fetchByNames(faltam).catch(() => null);
+  desenhar();
+}
 
 /** O endereço do servidor que a tela inicial usa (o campo avançado de Outra pessoa), ou o padrão. */
 function enderecoDoServidor() {
@@ -66,7 +86,7 @@ function desenhar() {
     if (chave) filtrosEl.querySelector<HTMLElement>(chave)?.focus();
   }
   filtrosEl.hidden = !salas.length && !filtros.formato && !filtros.situacao;
-  const html = listaHTML(salas, filtros);
+  const html = listaHTML(salas, filtros, arte);
   if (html === ultimaLista) return;
   // A lista muda sozinha: quem estava com o foco num botão continua nele se a sala ainda está lá.
   const href = (document.activeElement as HTMLElement | null)?.closest<HTMLAnchorElement>('.sl-acao')?.getAttribute('href');
@@ -80,6 +100,7 @@ async function carregar() {
     salas = await (await conectar()).listRooms();
     lista.setAttribute('aria-busy', 'false');
     desenhar();
+    void carregarArtes(salas);
   } catch {
     client = null;
     lista.setAttribute('aria-busy', 'false');

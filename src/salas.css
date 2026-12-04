@@ -1,7 +1,7 @@
-/* Salas (salas.html, item 87): a moldura das Novidades em imagens, com os filtros e uma lista de cartões fáceis de tocar. */
+/* Salas (salas.html, item 87): a moldura das Novidades em imagens, com os filtros, os cartões das salas esperando e a grade das partidas ao vivo. */
 .sl-top { gap: 12px; }
 .sl-top .vis-back { margin-left: auto; }
-.sl-pagina { max-width: 900px; }
+.sl-pagina { max-width: 1040px; }
 .sl-resumo { margin: -6px 0 16px; color: var(--gold-light); font: 600 15px var(--body); min-height: 1.4em; }
 .sl-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0 0 8px; }
 .sl-filtros[hidden] { display: none; }
@@ -11,22 +11,87 @@
 .sl-situacao button:hover { color: var(--ink); }
 .sl-situacao button[aria-pressed='true'] { color: #281a05; background: var(--gold); }
 .sl-situacao button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.sl-titulo { margin: 26px 0 10px; font: 700 20px var(--display); color: var(--gold); }
-.sl-titulo small { margin-left: 6px; font: 600 14px var(--body); color: var(--muted); }
-.sl-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.sl-sala { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid #f2b54c40; }
-.sl-sala.viva { border-color: var(--line); }
-.sl-texto { flex: 1; display: grid; gap: 3px; min-width: 0; }
-.sl-texto strong { font: 700 17px/1.3 var(--body); overflow-wrap: anywhere; }
+
+.sl-titulo { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; font: 700 20px var(--display); color: var(--gold); }
+.sl-titulo small { font: 600 14px var(--body); color: var(--muted); }
+/* O ponto verde que pulsa: a sala está aberta agora. */
+.sl-pulso { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--heal); animation: sl-pulso 1.8s ease-out infinite; }
+@keyframes sl-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--heal) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+.sl-ao-vivo { display: inline-flex; align-items: center; gap: 6px; color: #ff9b86; font: 700 11px var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.sl-ao-vivo i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: sl-pulso-vermelho 1.8s ease-out infinite; }
+@keyframes sl-pulso-vermelho { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+
+/* Salas esperando: cartões com a arte do comandante de quem criou no alto e os lugares da mesa. */
+.sl-grade { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.sl-sala {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+  background: linear-gradient(165deg, var(--azul-1b2a48, #1b2a48), var(--surface) 60%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 38%, transparent), 0 14px 30px -20px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.sl-capa {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 12px; min-height: 92px; padding: 40px 16px 12px;
+  background: radial-gradient(ellipse at 80% 0%, var(--mat-center), var(--mat-mid) 75%) center / cover no-repeat;
+}
+.sl-sala.com-capa .sl-capa { min-height: 112px; background-position: center 30%; }
+/* Por cima da arte, um véu escuro de baixo para cima: o nome continua legível em qualquer ilustração. */
+.sl-capa::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 92%, transparent) 8%, color-mix(in srgb, var(--surface) 25%, transparent) 75%); }
+.sl-capa::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.sl-av {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #281a05;
+  background: linear-gradient(140deg, var(--gold-light), var(--gold-deep)) center / cover; font: 800 18px var(--display);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.sl-texto { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.sl-texto strong { font: 700 18px/1.25 var(--display); overflow-wrap: anywhere; text-shadow: 0 1px 6px #000a; }
 .sl-texto small { color: var(--muted); font-size: 13px; }
-.sl-acao { flex: none; min-width: 120px; display: inline-flex; justify-content: center; text-decoration: none; }
+.sl-capa .sl-comandante { color: var(--azul-d8dfec, #d8dfec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000c; }
+.sl-espera {
+  position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-deep) 70%, transparent); color: var(--heal); font: 600 12px var(--body); backdrop-filter: blur(4px);
+}
+.sl-corpo { display: grid; gap: 14px; padding: 4px 16px 16px; }
+.sl-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-selo { padding: 3px 9px; border-radius: 999px; background: #ffffff12; color: var(--azul-c9d1e2, #c9d1e2); font: 600 12px var(--body); }
+.sl-selo.bracket { background: color-mix(in srgb, var(--glow) 14%, transparent); color: var(--azul-a9d6ff, #a9d6ff); }
+.sl-mesa { display: flex; align-items: center; gap: 10px; }
+.sl-lugares { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sl-lugar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font: 800 14px var(--display); }
+.sl-lugar.ocupado { color: #281a05; background: linear-gradient(140deg, var(--gold-light), var(--gold-deep)) center / cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 70%, transparent); }
+.sl-lugar.com-arte { background-size: 260%; background-position: 50% 30%; }
+.sl-lugar.livre { border: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); color: var(--gold); animation: sl-respira 2.4s ease-in-out infinite; }
+@keyframes sl-respira { 50% { border-color: color-mix(in srgb, var(--gold) 22%, transparent); } }
+.sl-falta { margin-left: auto; color: var(--gold-light); font: 600 13px var(--body); white-space: nowrap; }
+.sl-sala .sl-acao { width: 100%; display: inline-flex; justify-content: center; text-decoration: none; }
+
+/* Partidas em andamento: grade compacta, cada uma um link para assistir. */
+.sl-vivos { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 8px; }
+.sl-vivo { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; transition: background .15s, box-shadow .15s; }
+.sl-vivo:hover { background: var(--azul-182540, #182540); box-shadow: inset 0 0 0 1px #ffffff30; }
+.sl-vivo:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sl-vivo .sl-texto strong { font: 600 14px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+.sl-vivo .sl-texto small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-olhos { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font: 600 12px var(--body); }
+.sl-olhos svg { width: 15px; height: 15px; fill: currentColor; }
+.sl-assistir { color: var(--gold); font: 700 13px var(--body); }
+.sl-vivo-lado { display: grid; justify-items: end; gap: 2px; flex: none; }
+.sl-vivo .sl-andamento { color: var(--gold-light); }
+/* As artes de quem joga, num quadrado 2×2 como os lugares da mesa (no duelo, na diagonal); quem está na vez com o contorno dourado. */
+.sl-rostos { display: grid; flex: none; grid-template-columns: repeat(2, 24px); grid-auto-rows: 24px; gap: 2px; }
+.sl-rostos.duelo { grid-template-columns: repeat(2, 25px); grid-auto-rows: 25px; gap: 0; }
+.sl-rostos.duelo .sl-rosto:nth-child(2) { grid-column: 2; grid-row: 2; }
+.sl-rosto {
+  display: grid; place-items: center; border-radius: 50%; font: 800 11px var(--display); color: #281a05;
+  background: linear-gradient(140deg, var(--gold-light), var(--gold-deep)) 50% 30% / 260%; box-shadow: 0 0 0 1.5px var(--surface);
+}
+.sl-rosto.na-vez { position: relative; z-index: 1; box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--gold), 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent); }
+.sl-rosto.mais { background: var(--azul-182540, #182540); color: var(--muted); font-size: 10px; }
+
 .sl-vazio { margin-top: 16px; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--line); }
 .sl-vazio p { margin: 0 0 8px; color: var(--muted); }
 .sl-vazio p strong { color: var(--ink); }
 .sl-vazio .arena-btn { display: inline-flex; margin-top: 6px; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .sl-pulso, .sl-ao-vivo i, .sl-lugar.livre { animation: none; } }
 @media (max-width: 560px) {
-  .sl-sala { flex-direction: column; align-items: stretch; }
-  .sl-acao { width: 100%; }
   .sl-filtro { flex-basis: 100%; }
   .sl-situacao { width: 100%; overflow-x: auto; }
   .sl-situacao button { flex: 1; padding: 6px 10px; }

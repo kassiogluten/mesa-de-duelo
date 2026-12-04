@@ -59,6 +59,10 @@
     --azul-121c2d: oklch(from #121c2d l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-111c30: oklch(from #111c30 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-131d30: oklch(from #131d30 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-182540: oklch(from #182540 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-1b2a48: oklch(from #1b2a48 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-a9d6ff: oklch(from #a9d6ff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-c9d1e2: oklch(from #c9d1e2 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-141d33: oklch(from #141d33 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-13203a: oklch(from #13203a l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-142137: oklch(from #142137 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));

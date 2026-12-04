@@ -107,6 +107,20 @@ Mesa montada no Laboratório (veja forge-bridge Lab.java): o jogador 1 é quem c
 | `counters?` | `Record<string, number>` |  |
 | `attachedTo?` | `{ player: number; index: number }` | Presa a outra permanente: jogador (0 ou 1) e posição no campo dele. |
 
+## PublicRoomSeat
+
+Um lugar ocupado numa sala da lista: quem sentou e, se já escolheu o deck, o comandante (ou a capa) e o bracket. Com a partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`).
+
+| Campo | Tipo | O que é |
+|---|---|---|
+| `seat` | `number` |  |
+| `name` | `string` |  |
+| `commander?` | `string` |  |
+| `cover?` | `string` |  |
+| `bracket?` | `number` |  |
+| `ai?` | `boolean` |  |
+| `active?` | `boolean` |  |
+
 ## PublicRoom
 
 | Campo | Tipo | O que é |
@@ -119,7 +133,10 @@ Mesa montada no Laboratório (veja forge-bridge Lab.java): o jogador 1 é quem c
 | `started` | `boolean` |  |
 | `spectators?` | `number` |  |
 | `brackets?` | `number[]` |  |
-| `computer?` | `boolean` |  |
+| `computer?` | `boolean` | Partida de um jogador contra o computador, aberta para assistir. |
+| `seats?` | `PublicRoomSeat[]` | Os lugares ocupados, e os computadores depois que a partida começa (servidores antigos não mandam). |
+| `turn?` | `number` | Com a partida começada: o turno em que ela está. |
+| `openSeconds?` | `number` | Há quantos segundos a sala foi aberta. |
 
 ## RoomInfo
 

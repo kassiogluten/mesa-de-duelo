@@ -17,7 +17,6 @@ import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.game.GameType;
 import forge.game.GameView;
-import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.FThreads;
@@ -225,6 +224,9 @@ final class Session {
     }
 
     boolean isRoom() { return room; }
+    /** Os decks e os nomes dos computadores da partida (a área de admin mostra). */
+    List<Deck> aiDecks() { return aiDecks; }
+    List<String> aiNames() { return aiNames; }
     boolean isPublic() { return room && publicRoom; }
     long createdAt() { return createdAt; }
     /**
@@ -265,55 +267,6 @@ final class Session {
         HostedMatch m = match;
         GameView gv = m == null ? null : m.getGameView();
         return gv != null && gv.isGameOver();
-    }
-
-    /**
-     * Resumo para a área de admin: quem está na partida, conectado ou não, e em que turno ela está.
-     * Só o que aparece na mesa de qualquer jogador; sem tokens, mãos nem decks.
-     */
-    JsonObject adminJson() {
-        JsonObject o = new JsonObject();
-        o.addProperty("code", code); o.addProperty("room", room);
-        // Dá para assistir: sala já começada (pública ou privada, pelo código) ou partida contra a IA na lista de salas.
-        o.addProperty("watchable", started() && (room || soloWatchable()));
-        o.addProperty("format", config.format()); o.addProperty("matchLength", config.matchLength()); o.addProperty("playerCount", config.playerCount());
-        o.addProperty("createdAt", java.time.Instant.ofEpochMilli(createdAt).toString());
-        if (recorder.playingSince > 0) o.addProperty("startedAt", java.time.Instant.ofEpochMilli(recorder.playingSince).toString());
-        o.addProperty("matchId", matchId);
-        o.addProperty("state", !started() ? "aguardando" : matchOver() ? "encerrada" : "sideboarding".equals(matchPhase) ? "entre jogos" : gameOver() ? "jogo encerrado" : "jogando");
-        o.addProperty("gameNumber", gameNumber);
-        HostedMatch m = match;
-        GameView gv = m == null ? null : m.getGameView();
-        if (gv != null) {
-            o.addProperty("turn", gv.getTurn());
-            if (gv.getPhase() != null) o.addProperty("phase", gv.getPhase().name());
-            if (gv.getPlayerTurn() != null) o.addProperty("activePlayer", gv.getPlayerTurn().getName());
-        }
-        JsonArray players = new JsonArray();
-        // O nome do jogador no Forge, para achar a vida dele; contra a IA, o admin vê o nome que ele usa, não "Você".
-        List<String> forgeNames = new ArrayList<>();
-        for (Seat seat : seats) {
-            if (!seat.taken) continue;
-            JsonObject p = new JsonObject();
-            p.addProperty("name", room || seat.nick == null ? seat.name : seat.nick); p.addProperty("ai", false); p.addProperty("seat", seat.index);
-            forgeNames.add(seat.name);
-            p.addProperty("connected", seat.channel != null); p.addProperty("conceded", seat.conceded);
-            if (seat.deck != null) p.addProperty("deck", seat.deck.getName());
-            players.add(p);
-        }
-        for (int i = 0; i < aiDecks.size(); i++) {
-            JsonObject p = new JsonObject();
-            p.addProperty("name", aiNames != null ? aiNames.get(i) : aiDecks.size() == 1 ? "Oponente" : "Oponente " + (i + 1));
-            p.addProperty("ai", true); p.addProperty("deck", aiDecks.get(i).getName());
-            players.add(p);
-            forgeNames.add(p.get("name").getAsString());
-        }
-        if (gv != null && gv.getPlayers() != null) for (PlayerView pv : gv.getPlayers()) for (int i = 0; i < players.size(); i++) {
-            JsonObject p = players.get(i).getAsJsonObject();
-            if (forgeNames.get(i).equals(pv.getName())) { p.addProperty("life", pv.getLife()); p.addProperty("lost", pv.getHasLost()); }
-        }
-        o.add("players", players);
-        return o;
     }
 
     // ---------- Partida ----------
@@ -602,29 +555,6 @@ final class Session {
             JsonObject p = new JsonObject(); p.addProperty("seat", seat.index); p.addProperty("name", seat.name); p.addProperty("connected", seat.channel != null); players.add(p);
         }
         r.add("players", players); return r;
-    }
-
-    /**
-     * Uma linha da lista de salas públicas. Só o que a mesa mostra a quem ainda não entrou: o código
-     * (que já é público nesta sala), o anfitrião, o formato, os lugares ocupados e, no Commander, os brackets. Nada de tokens ou decks.
-     */
-    JsonObject listingJson() {
-        JsonObject r = new JsonObject();
-        r.addProperty("code", code);
-        // Contra a IA, o nome que o jogador usa (na mesa ele é "Você"); a mesa mostra "Ana contra o computador".
-        r.addProperty("host", room ? seats[0].taken ? seats[0].name : "Jogador" : seats[0].nick != null ? seats[0].nick : "Jogador");
-        if (!room) r.addProperty("computer", true);
-        r.add("config", config.json());
-        r.addProperty("capacity", config.playerCount());
-        int players = 0;
-        JsonArray brackets = new JsonArray();
-        for (Seat seat : seats) if (seat.taken) { players++; if (seat.bracket > 0) brackets.add(seat.bracket); }
-        r.addProperty("players", room ? players : config.playerCount());
-        // No Commander, o bracket de cada lugar ocupado, para quem procura uma mesa de força parecida.
-        if (!brackets.isEmpty()) r.add("brackets", brackets);
-        r.addProperty("started", started());
-        r.addProperty("spectators", watchers.size());
-        return r;
     }
 
     static List<String> commanderNames(Deck deck) {

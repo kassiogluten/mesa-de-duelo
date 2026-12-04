@@ -6,7 +6,7 @@ import { cacheGet, fetchByNames, loadCardCache } from '../scryfall';
 import { adminError, adminFetch, adminSession, saveAdminSession } from './session';
 import { issueBody, issueTitle } from './reportSummary';
 import type { Item, Status, Stored } from './adminShared';
-import { historyHTML, liveMatchesHTML, type End, type LiveMatch, type PastMatch } from './adminMatches';
+import { historyHTML, liveCommanders, liveMatchesHTML, type End, type LiveMatch, type PastMatch } from './adminMatches';
 import { reportDetailHTML, reportListHTML, type ReportFilter } from './adminReports';
 import { funnelHTML, type FunnelWeek } from './adminFunnel';
 import { mountAdminNotice } from './adminNotice';
@@ -116,8 +116,24 @@ async function loadMatches() {
     if (response.status === 401) { clearInterval(matchesTimer); login('A sessão acabou. Entre de novo.'); return; }
     if (!response.ok) { section.innerHTML = `<p class="adm-error">${esc(await adminError(response))}</p>`; return; }
     const { partidas: matches, contas } = await response.json() as { partidas: LiveMatch[]; contas?: { total: number; aparelhos: number } };
-    section.innerHTML = liveMatchesHTML(matches, contas);
+    const render = () => { section.innerHTML = liveMatchesHTML(matches, contas, liveArt, ptName); };
+    render();
+    void loadLiveArt(matches, render);
   } catch { section.innerHTML = '<p class="adm-error">Não consegui falar com a ponte. Ela está no ar?</p>'; }
+}
+
+/** A arte recortada de um comandante das partidas vivas, se já está no cache. */
+/** O nome em português de uma carta do cache, para os comandantes das partidas e do histórico. */
+const ptName = (name: string) => cacheGet(name)?.pt?.name || name;
+const liveArt = (name: string) => { const sc = cacheGet(name); return (sc?.pt?.image_uris ?? sc?.image_uris)?.art_crop; };
+const liveAsked = new Set<string>();
+async function loadLiveArt(matches: LiveMatch[], render: () => void) {
+  try {
+    await (cardCache ??= loadCardCache());
+    const missing = liveCommanders(matches).filter(n => !cacheGet(n) && !liveAsked.has(n));
+    render();
+    if (missing.length) { missing.forEach(n => liveAsked.add(n)); await fetchByNames(missing); render(); }
+  } catch { /* sem artes: a lista continua com as iniciais */ }
 }
 addEventListener('hashchange', () => { if (root.querySelector('.adm-top')) syncTab(); });
 
@@ -154,14 +170,14 @@ async function loadHistory(month = '') {
 }
 
 function renderHistory() {
-  root.querySelector<HTMLElement>('#admHistorico')!.innerHTML = historyHTML({ month: historyMonth, months: historyMonths, end: historyEnd, past }, commanderThumbs);
+  root.querySelector<HTMLElement>('#admHistorico')!.innerHTML = historyHTML({ month: historyMonth, months: historyMonths, end: historyEnd, past }, commanderThumbs, ptName);
 }
 
 /** Miniaturas (arte recortada) dos comandantes de um jogador; "A + B" são dois parceiros. */
 function commanderThumbs(commander?: string) {
   return (commander?.split(' + ') ?? []).map(name => {
     const sc = cacheGet(name), art = (sc?.pt?.image_uris ?? sc?.image_uris)?.art_crop;
-    return art ? `<img class="adm-thumb" src="${esc(art)}" alt="" title="${esc(name)}" loading="lazy">` : `<span class="adm-thumb" title="${esc(name)}"></span>`;
+    return art ? `<img class="adm-thumb" src="${esc(art)}" alt="" title="${esc(ptName(name))}" loading="lazy">` : `<span class="adm-thumb" title="${esc(ptName(name))}"></span>`;
   }).join('');
 }
 

@@ -61,9 +61,10 @@ public class AdminTest {
 
     @Test public void listsLiveMatchesWithoutSecrets() throws IOException {
         Session waiting = Session.room("ABCD", null, "Ana", new forge.deck.Deck("Elfos"), new MatchConfig("commander", "bo1", 4));
-        JsonObject summary = waiting.adminJson();
+        JsonObject summary = AdminMatchView.json(waiting);
         assertEquals("aguardando", summary.get("state").getAsString());
         assertEquals(4, summary.get("playerCount").getAsInt());
+        assertFalse(summary.get("public").getAsBoolean()); assertEquals(0, summary.get("spectators").getAsInt());
         JsonObject ana = summary.getAsJsonArray("players").get(0).getAsJsonObject();
         assertEquals("Ana", ana.get("name").getAsString()); assertFalse(ana.get("connected").getAsBoolean()); assertEquals("Elfos", ana.get("deck").getAsString());
         assertFalse("no seat token in the summary", summary.toString().contains(waiting.seats[0].token));

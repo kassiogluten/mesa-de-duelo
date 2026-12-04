@@ -87,7 +87,13 @@ public class PublicRoomsTest {
             assertEquals(2, entry.get("capacity").getAsInt());
             assertEquals(1, entry.get("players").getAsInt());
             assertFalse(entry.get("started").getAsBoolean());
-            assertFalse("Nada de tokens ou decks na lista", entry.toString().contains("token") || entry.toString().contains("deck"));
+            // Quem já sentou, para a lista mostrar os lugares; e há quanto tempo a sala está aberta.
+            JsonArray seated = entry.getAsJsonArray("seats");
+            assertEquals(1, seated.size());
+            assertEquals("Ana", seated.get(0).getAsJsonObject().get("name").getAsString());
+            assertEquals(0, seated.get(0).getAsJsonObject().get("seat").getAsInt());
+            assertTrue(entry.get("openSeconds").getAsLong() >= 0);
+            assertFalse("Nada de tokens ou decks na lista",entry.toString().contains("token") || entry.toString().contains("deck"));
             assertFalse(listed.toString().contains(secret));
 
             // A sala privada continua acessível pelo código, como antes.
@@ -108,6 +114,18 @@ public class PublicRoomsTest {
             assertEquals(1, playing.size());
             assertTrue(playing.get(0).getAsJsonObject().get("started").getAsBoolean());
             assertEquals(2, playing.get(0).getAsJsonObject().get("players").getAsInt());
+            // Começada, a linha traz os dois lugares; o turno e de quem é a vez chegam quando o jogo já tem estado.
+            JsonArray playingSeats = playing.get(0).getAsJsonObject().getAsJsonArray("seats");
+            assertEquals(2, playingSeats.size());
+            assertEquals("Dora", playingSeats.get(1).getAsJsonObject().get("name").getAsString());
+            long until = System.currentTimeMillis() + 10_000;
+            JsonObject withTurn = playing.get(0).getAsJsonObject();
+            while (!withTurn.has("turn") && System.currentTimeMillis() < until) { Thread.sleep(100); withTurn = list(rooms, caio).get(0).getAsJsonObject(); }
+            assertTrue("o turno chega na lista", withTurn.has("turn"));
+            int active = 0;
+            for (var e : withTurn.getAsJsonArray("seats")) if (e.getAsJsonObject().has("active")) active++;
+            // Antes do primeiro turno (o mulligan) ninguém está na vez; depois, um lugar só.
+            assertTrue("no máximo um lugar na vez", active <= 1);
         } finally {
             for (EmbeddedChannel ch : new EmbeddedChannel[]{ana, bia, caio, visitor}) { rooms.onMessage(ch, "{\"type\":\"leave\"}"); ch.finishAndReleaseAll(); }
         }
@@ -204,6 +222,11 @@ public class PublicRoomsTest {
             assertTrue(entry.get("computer").getAsBoolean());
             assertTrue(entry.get("started").getAsBoolean());
             assertEquals("Ana", entry.get("host").getAsString());
+            // Os dois lados: o jogador com o nome dele (e não "Você") e o computador.
+            JsonArray soloSeats = entry.getAsJsonArray("seats");
+            assertEquals(2, soloSeats.size());
+            assertEquals("Ana", soloSeats.get(0).getAsJsonObject().get("name").getAsString());
+            assertTrue(soloSeats.get(1).getAsJsonObject().get("ai").getAsBoolean());
             String code = entry.get("code").getAsString();
             assertEquals(8, code.length());
 

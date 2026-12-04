@@ -1,8 +1,12 @@
-// Blocos de Avisos e de Novidades na tela inicial, ao lado da última partida: atalhos para os dois painéis do topo.
+// Blocos da tela inicial ao lado da última partida: a sala esperando jogadores (quando há), Avisos e Novidades.
 import { noticeBoard, readIds, unreadCount } from './noticeBoard';
 import { shortcutHTML } from './announcementsView';
 import { RELEASES, releaseTitle, shotsOf, shotSrc, newsUnseen } from './changelog';
 import { esc } from './cardtext';
+import { cardInfo } from '../cards';
+import type { PublicRoom } from '../forge/client';
+import { cacheGet, fetchByNames } from '../scryfall';
+import { atalhoSalasHTML, cartasDasSalas, esperando, type Arte } from '../salas/view';
 import { ICON_MEGAPHONE } from './icons';
 import './announcements.css';
 
@@ -25,24 +29,32 @@ function newsHTML() {
     <p class="atalho-foot"><span class="atalho-more">${esc(releaseTitle(release))}</span><button type="button" class="atalho-link" data-news-open>Ver todas ›</button></p>`;
 }
 
+const arte: Arte = carta => {
+  const sc = cacheGet(carta);
+  return { url: sc ? cardInfo(sc).artCrop : undefined, nome: sc?.pt?.name || carta };
+};
+
 /**
- * Monta os dois blocos no fim de `host` (o .home-intro). No celular deitado viram dois botões pequenos (CSS), no fim de
+ * Monta os blocos no fim de `host` (o .home-intro). No celular deitado viram dois botões pequenos (CSS), no fim de
  * `compactHost` (a faixa do estado do servidor), para não gastar mais uma linha da tela.
  */
-export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLElement; openAnnouncements(): void; openNews(): void }) {
+export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLElement; openAnnouncements(): void; openNews(): void; openRoom(code: string): void }) {
   const el = document.createElement('aside');
   el.className = 'home-shortcuts';
-  el.setAttribute('aria-label', 'Avisos e novidades');
-  el.innerHTML = `<section class="atalho atalho-avisos" hidden></section>
+  el.setAttribute('aria-label', 'Salas, avisos e novidades');
+  el.innerHTML = `<section class="atalho atalho-salas" aria-label="Salas esperando jogadores" hidden></section>
+    <section class="atalho atalho-avisos" hidden></section>
     <section class="atalho atalho-news">${newsHTML()}</section>`;
   host.append(el);
   const compact = document.createElement('div');
   compact.className = 'atalho-compact';
-  compact.innerHTML = `<button type="button" class="atalho-pill" data-avisos-open>${ICON_MEGAPHONE}<span>Avisos</span><span class="atalho-badge" hidden></span></button>
+  compact.innerHTML = `<a class="atalho-pill atalho-pill-salas" href="/salas" hidden><span>Salas</span><span class="atalho-badge"></span></a>
+    <button type="button" class="atalho-pill" data-avisos-open>${ICON_MEGAPHONE}<span>Avisos</span><span class="atalho-badge" hidden></span></button>
     <button type="button" class="atalho-pill" data-news-open><span>Novidades</span><span class="atalho-dot" ${newsUnseen() ? '' : 'hidden'}></span></button>`;
   opts.compactHost.append(compact);
   const avisos = el.querySelector<HTMLElement>('.atalho-avisos')!;
-  const badge = compact.querySelector<HTMLElement>('.atalho-badge')!;
+  const badge = compact.querySelector<HTMLElement>('[data-avisos-open] .atalho-badge')!;
+  const salas = el.querySelector<HTMLElement>('.atalho-salas')!, salasPill = compact.querySelector<HTMLAnchorElement>('.atalho-pill-salas')!;
   el.querySelector<HTMLElement>('.atalho-news')!.hidden = !RELEASES.length;
   noticeBoard.subscribe(data => {
     const read = readIds();
@@ -56,7 +68,10 @@ export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLE
   });
   const onClick = (e: MouseEvent) => {
     const target = e.target as Element;
-    if (target.closest('[data-avisos-open]')) { e.stopPropagation(); opts.openAnnouncements(); }
+    // Entrar na sala do bloco: o mesmo caminho do link da página Salas (entra direto, ou pede o nome antes).
+    const room = target.closest<HTMLElement>('[data-home-room]')?.dataset.homeRoom;
+    if (room) opts.openRoom(room);
+    else if (target.closest('[data-avisos-open]')) { e.stopPropagation(); opts.openAnnouncements(); }
     else if (target.closest('[data-news-open]')) {
       // O painel Novidades fecha com clique fora dele: este clique não pode chegar lá.
       e.stopPropagation();
@@ -66,5 +81,27 @@ export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLE
   };
   el.addEventListener('click', onClick);
   compact.addEventListener('click', onClick);
-  return el;
+  let rooms: PublicRoom[] = [];
+  const pedidas = new Set<string>();
+  const drawRooms = () => {
+    const html = atalhoSalasHTML(rooms, arte);
+    salas.hidden = !html;
+    if (salas.innerHTML !== html) salas.innerHTML = html;
+    const open = rooms.filter(esperando).length;
+    salasPill.hidden = !open;
+    salasPill.querySelector('.atalho-badge')!.textContent = String(open);
+    salasPill.setAttribute('aria-label', `Salas: ${open} ${open === 1 ? 'sala esperando' : 'salas esperando'} jogadores`);
+  };
+  return {
+    el,
+    /** A lista de salas públicas (a mesma da contagem no topo): mostra a sala mais perto de começar, com a arte do comandante. */
+    setRooms(next: PublicRoom[]) {
+      rooms = next;
+      drawRooms();
+      const faltam = cartasDasSalas(next).filter(n => !cacheGet(n) && !pedidas.has(n));
+      if (!faltam.length) return;
+      faltam.forEach(n => pedidas.add(n));
+      void fetchByNames(faltam).then(drawRooms).catch(() => {});
+    },
+  };
 }

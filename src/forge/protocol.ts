@@ -62,7 +62,18 @@ export interface LabPermanent {
   /** Presa a outra permanente: jogador (0 ou 1) e posição no campo dele. */
   attachedTo?: { player: number; index: number };
 }
-export interface PublicRoom { code: string; host: string; config: MatchConfig; capacity: number; players: number; started: boolean; spectators?: number; brackets?: number[]; /** Partida de um jogador contra o computador, aberta para assistir. */ computer?: boolean }
+/**
+ * Um lugar ocupado numa sala da lista: quem sentou e, se já escolheu o deck, o comandante (ou a capa) e o bracket. Com a
+ * partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`).
+ */
+export interface PublicRoomSeat { seat: number; name: string; commander?: string; cover?: string; bracket?: number; ai?: boolean; active?: boolean }
+export interface PublicRoom {
+  code: string; host: string; config: MatchConfig; capacity: number; players: number; started: boolean; spectators?: number; brackets?: number[];
+  /** Partida de um jogador contra o computador, aberta para assistir. */ computer?: boolean;
+  /** Os lugares ocupados, e os computadores depois que a partida começa (servidores antigos não mandam). */ seats?: PublicRoomSeat[];
+  /** Com a partida começada: o turno em que ela está. */ turn?: number;
+  /** Há quantos segundos a sala foi aberta. */ openSeconds?: number;
+}
 export interface RoomInfo { code: string; config: MatchConfig; available: boolean; started?: boolean; lab?: boolean; computer?: boolean; capacity?: number; players: {name: string; connected: boolean; seat?: number; playerId?: number; eliminated?: boolean}[]; rulesVersion: string; engineVersion: string }
 export interface FEvent {
   seq: number; stateVersion: number;

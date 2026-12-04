@@ -157,7 +157,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
     /** Partidas e salas vivas, para a área de admin (mais recentes primeiro). */
     JsonArray adminSessions() {
         JsonArray all = new JsonArray();
-        byCode.values().stream().map(Session::adminJson)
+        byCode.values().stream().map(AdminMatchView::json)
             .sorted(java.util.Comparator.comparing((JsonObject o) -> o.get("createdAt").getAsString()).reversed()).forEach(all::add);
         return all;
     }
@@ -407,7 +407,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         JsonArray rooms = new JsonArray();
         byCode.values().stream().filter(Session::listed)
             .sorted(java.util.Comparator.comparingLong(Session::createdAt)).limit(MAX_LISTED)
-            .map(Session::listingJson).forEach(rooms::add);
+            .map(RoomListing::json).forEach(rooms::add);
         return rooms;
     }
 

@@ -8,6 +8,16 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.270.0] - 2026-12-03
+
+### Novo
+
+- **Sala esperando na tela inicial.** Quando há sala pública esperando jogadores, a tela inicial mostra, acima de Avisos, um bloco com a sala mais perto de começar (a arte do comandante, o formato, o bracket e quantos faltam), com Entrar direto e Ver todas. No celular, vira o botão Salas na faixa do servidor, com quantas salas esperam.
+
+### Mudou
+
+- **Salas com cartões e lugares à vista.** Na página Salas, cada sala esperando jogadores virou um cartão com a arte do comandante de quem criou no alto, há quanto tempo ela está aberta, os selos de formato e bracket e os lugares da mesa: os ocupados com a arte do deck de cada um (quem ainda escolhe o deck aparece com a inicial), os livres tracejados e "Falta 1" ao lado, com o Entrar em destaque. Ao passar o mouse num lugar, aparecem o nome e o comandante. As partidas em andamento ficam numa grade compacta, com o selo Ao vivo: cada uma mostra as artes dos comandantes de quem joga (os computadores também), em que turno está, de quem é a vez (com o contorno dourado na arte) e quantas pessoas assistem.
+
 ## [0.269.0] - 2026-12-03
 
 ### Mudou

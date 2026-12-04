@@ -95,6 +95,21 @@
 .atalho-thumb { position: absolute; inset: 0 0 0 40%; z-index: -2; width: 60%; height: 100%; object-fit: cover; object-position: top; opacity: .6; }
 .atalho-news::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--azul-0d1626, #0d1626) 45%, color-mix(in srgb, var(--azul-0d1626, #0d1626) 55%, transparent)); }
 .atalho-compact { display: none; }
+/* Sala esperando jogadores: o bloco dourado no alto, com a arte do comandante de quem criou e o Entrar direto. */
+.atalho-salas { background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, var(--azul-0d1626, #0d1626)), var(--azul-0d1626, #0d1626) 70%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 10px 26px -16px color-mix(in srgb, var(--gold) 70%, transparent); }
+.atalho-pulso { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--heal); animation: atalho-pulso 1.8s ease-out infinite; }
+@keyframes atalho-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--heal) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.atalho-sala { display: flex; align-items: center; gap: 10px; margin-top: 4px; min-width: 0; }
+.atalho-av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #281a05; background: linear-gradient(140deg, var(--gold-light), var(--gold-deep)); font: 800 15px var(--display); box-shadow: 0 0 0 2px var(--azul-0d1626, #0d1626), 0 0 0 3px color-mix(in srgb, var(--gold) 60%, transparent); }
+.atalho-av.com-arte { background-size: 260%; background-position: 50% 30%; }
+.atalho-sala-texto { display: grid; min-width: 0; }
+.atalho-sala-texto strong { font: 600 15px/1.25 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atalho-sala-texto small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-intro .atalho-salas .atalho-foot { padding-top: 12px; }
+.atalho-entrar.arena-btn { flex: none; width: auto; min-width: 0; min-height: 34px; padding: 4px 20px; font-size: 14px; }
+.atalho-salas .atalho-link { white-space: nowrap; text-decoration: none; }
+.atalho-salas .atalho-link:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .atalho-pulso { animation: none; } }
 
 /* Tela média: os blocos descem para baixo da última partida, lado a lado. */
 @media (max-width: 960px) {
@@ -122,6 +137,12 @@
   .atalho-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--azul-070d19, #070d19); font: 700 11px/18px var(--body); }
   .atalho-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   :is(.atalho-badge, .atalho-dot)[hidden] { display: none; }
+  .atalho-pill-salas { color: var(--gold-light); text-decoration: none; border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+  .atalho-pill-salas[hidden] { display: none; }
+}
+/* Celular estreito com o botão Salas: do estado do servidor fica só a bolinha da cor (o nome continua para o leitor de tela). */
+@media (max-width: 440px) {
+  .status-strip:has(.atalho-pill-salas:not([hidden])) .status-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Página /avisos (a mesa no PC abre esta): o mesmo conteúdo do painel, numa coluna. */

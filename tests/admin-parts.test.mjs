@@ -23,7 +23,23 @@ test('report filter: pending, kind, who sent it and search', () => {
 test('matches tab: live matches and the month history', () => {
   assert.match(liveMatchesHTML([]), /Nenhuma partida na ponte agora/);
   const live = liveMatchesHTML([{ code: 'ABCD', room: true, format: 'pauper', matchLength: 'bo1', playerCount: 2, createdAt: new Date().toISOString(), matchId: 'm', state: 'jogando', gameNumber: 1, players: [{ name: 'Ana', ai: false, connected: true }, { name: 'IA', ai: true }] }], { total: 3, aparelhos: 1 });
-  assert.match(live, /1 jogando · 1 jogador conectado · 3 contas \(1 aparelho conectado\)/);
+  assert.match(live, /<span>Jogando<\/span><strong>1<\/strong><small>1 em rede · 0 contra a IA<\/small>/);
+  assert.match(live, /<span>Jogadores conectados<\/span><strong>1<\/strong>/);
+  assert.match(live, /<span>Contas conectadas<\/span><strong>3<\/strong><small>1 aparelho<\/small>/);
+  assert.match(live, /Jogando <small>1<\/small>[\s\S]*Sala ABCD<\/strong><small>sala privada<\/small>/);
+  // A arte do comandante no alto do cartão e no lugar de quem joga; a fase em português e de quem é a vez.
+  const art = name => name === 'Atraxa, Grand Unifier' ? 'https://img/atraxa.jpg' : undefined;
+  const commander = liveMatchesHTML([{ code: 'WXYZ', room: false, format: 'commander', matchLength: 'bo1', playerCount: 2, createdAt: new Date().toISOString(), matchId: 'm2', state: 'jogando', gameNumber: 1, turn: 4, phase: 'COMBAT_DECLARE_ATTACKERS', spectators: 2,
+    players: [{ name: 'Bia', ai: false, connected: true, commander: 'Atraxa, Grand Unifier', bracket: 3, life: 31, active: true }, { name: 'Oponente', ai: true, deck: 'Goblins', life: 4 }] }], undefined, art);
+  assert.match(commander, /adm-live has-art[\s\S]*background-image:url\('https:\/\/img\/atraxa\.jpg'\)/);
+  assert.match(commander, /Bia contra o computador<\/strong><small>contra a IA<\/small>/);
+  assert.match(commander, /<span>Turno 4<\/span><span>Atacantes<\/span><span class="watchers">2 assistindo<\/span>/);
+  assert.match(commander, /class=" active"[\s\S]*Bia <em class="turn">vez<\/em>[\s\S]*Atraxa, Grand Unifier · B3[\s\S]*>31</);
+  assert.match(commander, /class="adm-life low" title="Vida">4</);
+  // Com o cache, o comandante aparece com o nome em português.
+  const pt = name => name === 'Atraxa, Grand Unifier' ? 'Atraxa, Grande Unificadora' : name;
+  assert.match(liveMatchesHTML([{ code: 'PTPT', room: true, format: 'commander', matchLength: 'bo1', playerCount: 4, createdAt: new Date().toISOString(), matchId: 'm3', state: 'aguardando', gameNumber: 1,
+    players: [{ name: 'Bia', ai: false, connected: true, commander: 'Atraxa, Grand Unifier' }] }], undefined, undefined, pt), /<small>Atraxa, Grande Unificadora<\/small>/);
   const past = [{ id: '1', startedAt: '', endedAt: '2026-11-02T10:00:00Z', ms: 90000, format: 'pauper', length: 'bo1', mode: 'ia', winner: 0, end: 'concedida',
     players: [{ ai: false, deck: 'Elfos', colors: 'G', wins: 1 }, { ai: true, deck: 'Goblins', colors: 'R', wins: 0 }], games: [{ winner: 0, turns: 7, result: ['', 'Conceded'], mull: [1, 0] }] }];
   const html = historyHTML({ month: '2026-11', months: ['2026-11'], end: '', past }, () => '');

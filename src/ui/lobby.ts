@@ -697,7 +697,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     }});
   // Estado do servidor no alto e os blocos de Avisos e Novidades ao lado da última partida (somem com a sala de espera).
   const strip = mountServerStatusStrip($('.home-content'), header.openAnnouncements);
-  mountHomeShortcuts($('.home-intro'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews });
+  const shortcuts = mountHomeShortcuts($('.home-intro'), { compactHost: strip, openAnnouncements: header.openAnnouncements, openNews: header.openNews, openRoom: openRoomLink });
   refresh();
   fitSidebar();
   const tour = createFirstVisitTour(root);
@@ -709,9 +709,21 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     if (root.hidden || document.visibilityState !== 'visible') return;
     try { showRoomCount(await opts.onListRooms(netURL())); } catch { /* sem servidor: a contagem fica como estava */ }
   }
-  function showRoomCount(rooms: PublicRoom[]) { header.setRooms(joinableRooms(rooms).length, watchableRooms(rooms).length, contagemTexto(rooms)); }
+  function showRoomCount(rooms: PublicRoom[]) {
+    header.setRooms(joinableRooms(rooms).length, watchableRooms(rooms).length, contagemTexto(rooms));
+    shortcuts.setRooms(rooms);
+  }
   void countRooms();
   setInterval(() => void countRooms(), ROOM_COUNT_EVERY_MS);
+  /** Abre a sala pelo código, como o link de convite (e a página Salas): entra direto ou pede o nome antes. */
+  function openRoomLink(code: string) {
+    // 8 caracteres: uma partida contra o computador, que só dá para assistir (o link do admin, por exemplo).
+    if (!ROOM_CODE.test(code) && !WATCH_CODE.test(code)) { setStatus('O link da sala está incompleto. Peça o código para quem convidou você.', true); return; }
+    if (busy || waitingRoom) return;
+    mode = 'net'; netTab = 'join'; room = null;
+    $<HTMLInputElement>('#netCode').value = code;
+    findRoom(code, false, true);
+  }
   let loadingCards = false;
   /** Busca os dados das cartas dos decks; se falhar e faltar a arte ou as cores de algum deck, avisa com Tentar de novo. */
   function loadCards() {
@@ -726,14 +738,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   }
   // Os comandantes vêm primeiro: são as capas dos decks, e a lista inteira (milhares de cartas) demora a chegar.
   loadCards();
-  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), openRoomLink(code) {
-    // 8 caracteres: uma partida contra o computador, que só dá para assistir (o link do admin, por exemplo).
-    if (!ROOM_CODE.test(code) && !WATCH_CODE.test(code)) { setStatus('O link da sala está incompleto. Peça o código para quem convidou você.', true); return; }
-    if (busy || waitingRoom) return;
-    mode = 'net'; netTab = 'join'; room = null;
-    $<HTMLInputElement>('#netCode').value = code;
-    findRoom(code, false, true);
-  }, openCreateRoom() {
+  return { refresh, setStatus, setBusy, startTour, roomSay: (seat, key) => roomLobby.say(seat, key), openRoomLink, openCreateRoom() {
     if (busy || waitingRoom) return;
     mode = 'net'; netTab = 'create'; visibility = 'public'; room = null;
     refresh();

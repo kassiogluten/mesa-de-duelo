@@ -1,4 +1,13 @@
 {
+  "0.270.0": {
+    "Salas com cartões e lugares à vista": [
+      { "img": "0.270.0/salas-cartoes.webp", "legenda": "Salas esperando jogadores na página Salas: a arte do comandante de quem criou, há quanto tempo a sala está aberta, os lugares ocupados com a arte de cada deck e os livres tracejados." },
+      { "img": "0.270.0/salas-ao-vivo.webp", "legenda": "Partidas em andamento para assistir: as artes dos comandantes de quem joga, o turno, de quem é a vez e quantas pessoas assistem." }
+    ],
+    "Sala esperando na tela inicial": [
+      { "img": "0.270.0/salas-tela-inicial.webp", "legenda": "O bloco acima de Avisos com a sala mais perto de começar: comandante, formato, bracket, quantos faltam, Entrar e Ver todas." }
+    ]
+  },
   "0.269.0": {
     "Computador mais rápido com o servidor cheio": [
       { "img": "0.269.0/faixa-computador-leve.webp", "legenda": "Com o servidor cheio, a faixa da tela inicial avisa que o computador está mais rápido e um pouco mais fraco." },
