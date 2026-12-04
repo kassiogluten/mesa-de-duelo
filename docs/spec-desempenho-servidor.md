@@ -165,6 +165,14 @@ Fora desta spec, no item 165 do `ROADMAP.md` ("Peso dos bots em 3 níveis") e na
 
 Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala parada (só com a fila ligada, então a regra entra desligada até a fase 3) e a votação para tirar. Novidades nas duas mesas, prints e cenário no Laboratório para a votação. Depois do deploy, o admin publica o comunicado "Partidas paradas agora liberam espaço" (ver "Avisos para os jogadores").
 
+**Feita em 03/12/2026** (branch `desempenho-servidor`):
+
+- Servidor: `IdleSweeper` passa pelas partidas a cada 5 s (ou menos, com prazos curtos) no `publisher`. O relógio conta desde o último sinal da pessoa (`Seat.heardAt`: qualquer jogada, ação ou volta à partida; o `ping` do medidor de FPS, o `hello` e as `preferences`, que a mesa manda sozinha, não contam). Contra o computador, só enquanto a mesa espera uma decisão dela (`Seat.waitedNow`), e quem caiu fica com o prazo de reconexão (`mesa.grace`). A tela final conta desde o fim da série (`MatchRecorder.seriesEndedAt`) ou a última ação depois dele. O aviso vai no estado da partida (`idle: {closesInMs}`), e a contagem corre na mesa; `idle-ack` responde. Ao fechar, quem joga recebe `{type:"idle-closed", reason}` e quem assiste o `gone` de sempre (`Rooms.closeIdle`). Métrica `mesa.idle.closed` por caso. Prazos de teste em milissegundos (`IdleSweeper.deadlines`, `Rooms.sweepIdle`).
+- A sala parada ficou para a fase 3: sem a fila, a regra não tem como ligar.
+- Votação para tirar: o `SkipVoteController` conta as vezes puladas por votação de cada assento na partida (as do turno de quem caiu e as da vez de quem demora); a partir de 2, a votação seguinte é para tirar (`vote.remove`, `vote.skipped` no estado). Aprovada, a saída do assento é feita pelo publicador fora das travas da votação (`takeRemoval` → `Rooms.removeByVote`, na ordem Rooms → Session), como quem concede, e ele recebe `idle-closed` com `removido`. Teste de partida `test-skip-remove.mjs`.
+- Mesa do navegador: o "Ainda está aí?" na janela do centro (a mesma da votação, `voteDialog.ts`, com a contagem em `tableTopBar.ts`), a votação para tirar com o texto aprovado e a janela de partida encerrada no centro da tela inicial (`idleClosedDialog.ts`), com "Jogar de novo" quando faz sentido.
+- Sem cenário no Laboratório para a votação: ela depende de esperar a vez de alguém passar de 2 minutos três vezes, o que a mesa montada não reproduz.
+
 ### Fase 3: fila
 
 `Capacity`, `MatchQueue`, protocolo, telas nas duas mesas, área de admin, painel e alerta. Novidades nas duas mesas, com print da tela de espera. Depois do deploy, o admin publica o comunicado "Fila de espera quando a mesa estiver cheia" e fixa a informação "Como funciona a fila" (ver "Avisos para os jogadores").
@@ -218,7 +226,7 @@ Publicados pelo admin no painel de avisos (item 159), **só depois** do deploy d
 ## Decisões em aberto
 
 1. ~~Monte Carlo~~: resolvido em 03/12/2026 pelo peso dos bots em 3 níveis (item 165).
-2. **Visual da tela de espera, do "Ainda está aí?" e do aviso de fechamento**: com prévias, antes de construir.
+2. **Visual da tela de espera, do "Ainda está aí?" e do aviso de fechamento**: com prévias, antes de construir. Decidido em 03/12/2026 com prévias, para o "Ainda está aí?" e o fechamento: o "Ainda está aí?" numa janela no centro da mesa, no estilo da votação (escurece a mesa, toca o aviso), com "Continuar jogando"; o aviso de fechamento numa janela no centro da tela inicial, com "Voltar ao início" e "Jogar de novo" (só "Entendi" quando jogar de novo não faz sentido); e o texto da votação para tirar como proposto. A tela de espera da fila fica para a fase 3.
 
 ## Depois desta spec
 

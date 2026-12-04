@@ -1,0 +1,4 @@
+/* Janela de partida encerrada por inatividade, no centro da tela inicial (a caixa é a .vote-dialog da votação). */
+.idle-closed { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: #000a; animation: idle-closed-in .2s ease-out both; }
+@keyframes idle-closed-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .idle-closed { animation: none; } }

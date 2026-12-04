@@ -566,8 +566,11 @@ export interface ChatMessage { seat: number; id: number; text?: string; phrase?:
 /** O chat para este assento: se ele pode usar, se a moderação bloqueou, os assentos com conta e os que ele silenciou. */
 export interface ChatState { on: boolean; blocked: boolean; seats: number[]; muted: number[] }
 
-/** `slow`: a votação é para pular a vez de quem está demorando (conectado), não o turno de quem caiu. */
-export interface FSkipVote { target: number; name: string; yes: number; no: number; voters: number; needed: number; canVote: boolean; mine?: 'yes' | 'no'; slow?: boolean }
+/**
+ * `slow`: a votação é para pular a vez de quem está demorando (conectado), não o turno de quem caiu. `remove`: a vez dele
+ * já foi pulada `skipped` vezes nesta partida, e a votação é para tirá-lo da partida (sai como quem desiste).
+ */
+export interface FSkipVote { target: number; name: string; yes: number; no: number; voters: number; needed: number; canVote: boolean; mine?: 'yes' | 'no'; slow?: boolean; remove?: boolean; skipped?: number }
 /** `slow`: jogadores conectados que a mesa espera há mais de 2 minutos (dá para votar para pular a vez deles). */
 export interface FSkip { vote?: FSkipVote; skipping: number[]; slow?: number[] }
 
@@ -692,6 +695,8 @@ export interface FState {
   /** Em rede: votação para pular o turno de quem caiu e os jogadores com o turno já aprovado para pular. */
   skip?: FSkip;
   undo?: FUndo;
+  /** Contra o computador, a mesa espera sua jogada há 13 minutos: o "Ainda está aí?", com quanto falta para a partida terminar. */
+  idle?: { closesInMs: number };
   /** Para voltar a esta partida se a conexão cair: {type:"rejoin", code, token}. */
   session?: { code: string; token: string; room: boolean };
   decks: string[];
@@ -725,6 +730,9 @@ export interface FTargeting extends FTargets {
 /** Quem joga com a conta conectada: o token da sessão e o deck salvo, para a partida entrar em Minhas partidas. */
 export interface MatchOwner { conta?: string; deckId?: string }
 
+/** Por que a partida foi fechada: tela final parada, sem jogada contra o computador, sala parada (com a fila) ou tirado por votação. */
+export type IdleReason = 'tela-final' | 'ia-sem-jogada' | 'sala-parada' | 'removido';
+
 export type ClientMessage =
   | ({ type: 'start'; you: unknown; bracket?: number; opponent: unknown; opponents?: unknown[]; config: MatchConfig; /** O nome que o jogador usa, só para o histórico (na mesa ele é "Você"). */ name?: string; /** Estilo do computador (src/aiStyle.ts); sem ele, o equilibrado. */ aiStyle?: AiStyle } & MatchOwner)
   | ({ type: 'host'; name: string; /** null: cria a sala sem deck e escolhe lá dentro (room-deck). */ deck: unknown; config: MatchConfig; visibility?: RoomVisibility; code?: string; cover?: string; bracket?: number } & MatchOwner)
@@ -749,6 +757,8 @@ export type ClientMessage =
   | { type: 'similar-cards'; requestId: string; oracleId: string; candidates: string[]; limit?: number }
   | { type: 'sideboard'; id: number; deck: unknown } | { type: 'next-game'; id: number } | { type: 'sideboard-cancel'; id: number }
   | { type: 'rematch' } | { type: 'leave' } | { type: 'lab-close' } | { type: 'lab-restart' }
+  /** Resposta ao "Ainda está aí?" (qualquer jogada também responde). */
+  | { type: 'idle-ack' }
   | ({ type: 'preferences' } & Partial<FPreferences>)
   | { type: 'card'; id: number; gen?: number }
   | { type: 'block'; attacker: number; blocker: number; gen: number }
@@ -828,6 +838,8 @@ export type ServerMessage =
   | { type: 'error'; text: string; requestId?: string; reason?: string }
   | { type: 'diagnostic'; code?: string; action?: string; text?: string }
   | { type: 'gone'; text: string }
+  /** A partida foi fechada por inatividade (vagas paradas), ou você foi tirado dela por votação: a mesa volta ao início com o aviso. */
+  | { type: 'idle-closed'; reason: IdleReason }
   | { type: 'replaced'; text: string }
   /** Aviso do servidor para todos (manutenção): ao ser marcado ou retirado (null), e logo ao conectar enquanto vale. */
   | { type: 'server-notice'; notice: ServerNoticeData | null }

@@ -49,3 +49,35 @@ test('the slow player sees the vote against them and when the table passes for t
   assert.match(skipBarHTML(target), /Decida a sua jogada para encerrar a votação/);
   assert.match(skipBarHTML({ ...base(), skip: { skipping: [36] } }), /A mesa está passando a sua vez/);
 });
+
+test('after two skips the vote is to remove the absent player, in the bar and in the middle', async () => {
+  const { voteDialog } = await import('../src/ui/voteDialog.ts');
+  const vote = { target: 10, name: 'Ana', slow: true, remove: true, skipped: 2, yes: 0, no: 0, voters: 3, needed: 2, canVote: true };
+  const dialog = voteDialog({ skip: { skipping: [], slow: [10], vote } });
+  assert.equal(dialog.kind, 'skip');
+  assert.match(dialog.html, /Tirar Ana da partida\?[\s\S]*já foi pulada 2 vezes[\s\S]*sai da partida como quem desiste[\s\S]*Precisa de 2 votos entre 3 online/);
+  assert.match(dialog.html, /data-skip-vote="10" data-value="false">Não[\s\S]*data-skip-vote="10" data-value="true" data-vote-start>Sim, tirar/);
+  assert.match(skipBarHTML({ ...base(), skip: { skipping: [], slow: [10], vote: { ...vote, mine: 'yes' } } }), /Tirar Ana da partida\?/);
+  assert.match(skipBarHTML({ ...base(), skip: { skipping: [], vote: { ...vote, target: 36, name: 'Carla', canVote: false } } }), /Tirar você da partida\?/);
+});
+
+test('"are you still there?" opens in the middle with the countdown, and is not for spectators', async () => {
+  const { voteDialog, clockLeft } = await import('../src/ui/voteDialog.ts');
+  const dialog = voteDialog({ idle: { closesInMs: 107_000 } });
+  assert.equal(dialog.kind, 'idle');
+  assert.match(dialog.html, /Ainda está aí\?[\s\S]*A partida termina em <b data-idle-left>1:47<\/b>[\s\S]*data-idle-ack data-vote-start>Continuar jogando/);
+  assert.equal(voteDialog({ idle: { closesInMs: 1000 }, spectating: true }), null);
+  assert.equal(voteDialog({ idle: { closesInMs: 1000 }, gameOver: true }), null);
+  assert.equal(clockLeft(0), '0:00');
+  assert.equal(clockLeft(-5), '0:00');
+  assert.equal(clockLeft(61_001), '1:02');
+});
+
+test('the home dialog says why the match was closed, and offers to play again when it makes sense', async () => {
+  const { idleClosedHTML } = await import('../src/ui/idleClosedDialog.ts');
+  assert.match(idleClosedHTML('ia-sem-jogada'), /A partida ficou parada[\s\S]*15 minutos sem jogada[\s\S]*Voltar ao início[\s\S]*Jogar de novo/);
+  assert.match(idleClosedHTML('tela-final'), /A partida foi fechada[\s\S]*10 minutos parada[\s\S]*Jogar de novo/);
+  assert.match(idleClosedHTML('removido'), /Você saiu da partida por votação/);
+  assert.doesNotMatch(idleClosedHTML('removido'), /Jogar de novo/);
+  assert.match(idleClosedHTML('sala-parada'), /quem estava na fila[\s\S]*Entendi/);
+});

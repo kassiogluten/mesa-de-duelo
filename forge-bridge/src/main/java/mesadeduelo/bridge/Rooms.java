@@ -71,8 +71,12 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         return t;
     });
 
+    /** Vagas paradas: tela final esquecida e partida contra o computador sem ninguém jogando. */
+    private final IdleSweeper idle = new IdleSweeper(System::currentTimeMillis, this::closeIdle);
+
     Rooms() {
         publisher.scheduleWithFixedDelay(() -> Metrics.TICK.record(this::tick), 50, 50, TimeUnit.MILLISECONDS);
+        publisher.scheduleWithFixedDelay(() -> idle.sweep(java.util.List.copyOf(byCode.values())), IdleSweeper.SWEEP_MS, IdleSweeper.SWEEP_MS, TimeUnit.MILLISECONDS);
         registerMetrics();
     }
 
@@ -90,6 +94,9 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
             long before = meter != null ? MatchCpu.currentThreadCpu() : -1;
             try { s.tick(); } catch (RuntimeException e) { Metrics.TICK_ERRORS.increment(); e.printStackTrace(); }
             if (before >= 0) MatchCpu.SHARED.addExact(meter, MatchCpu.currentThreadCpu() - before);
+            // A votação para tirar passou: a saída do assento pega as travas na ordem Rooms → Session, fora do tick.
+            Integer removed = s.skips.takeRemoval();
+            if (removed != null) removeByVote(s, removed);
         }
     }
 
@@ -273,6 +280,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         String type = null;
         try {
             type = MatchConfig.string(msg, "type");
+            if (!IdleSweeper.NOT_PRESENCE.contains(type)) heard(ch);
             if (outdated.contains(ch) && ENTRY_TYPES.contains(type)) { Metrics.requestRejected(type, "desatualizada"); refuseOutdated(ch); return; }
             switch (type) {
                 case "validate-deck", "fetch-deck", "similar-cards" -> LobbyRequests.handle(ch, type, msg, requestId);
@@ -345,6 +353,8 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "leave" -> leave(ch);
                 case "lab-close" -> labClose(ch);
                 case "lab-restart" -> labRestart(ch);
+                // Resposta ao "Ainda está aí?": o sinal de vida já foi anotado antes do switch (heard).
+                case "idle-ack" -> { }
                 default -> {
                     Session s = byChannel.get(ch);
                     Seat seat = s == null ? null : s.seatOf(ch);
@@ -638,6 +648,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         }
         if (byChannel.get(ch) != s) leave(ch);
         seat.channel = ch;
+        seat.heardAt = System.currentTimeMillis();
         byChannel.put(ch, s);
         Log.of(s).info("%s: %s voltou", label(s), seat.name);
         if (s.isRoom()) {
@@ -663,6 +674,61 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         for (Seat each : s.seats) all &= each.rematch;
         if (all) s.start();
         else notifyOthers(s, seat, seat.name + " quer jogar de novo.");
+        s.markDirty();
+    }
+
+    /** Passa o vigia das vagas paradas agora (os testes não esperam o agendamento). */
+    void sweepIdle() { idle.sweep(java.util.List.copyOf(byCode.values())); }
+
+    /** A pessoa deste canal deu sinal de vida (para as vagas paradas). */
+    private void heard(Channel ch) {
+        Session s = byChannel.get(ch);
+        Seat seat = s == null ? null : s.seatOf(ch);
+        if (seat == null) return;
+        seat.heardAt = System.currentTimeMillis();
+        if (s.idleWarned) { s.idleWarned = false; s.markDirty(); }
+    }
+
+    /**
+     * Fecha uma partida parada ({@link IdleSweeper}): quem está nela recebe {type:"idle-closed", reason} e volta ao início
+     * com o aviso; quem assiste recebe o "gone" de sempre.
+     */
+    synchronized void closeIdle(Session s, String reason) {
+        if (byCode.get(s.code) != s) return;
+        Log.of(s).info("%s: fechada por inatividade (%s)", label(s), reason);
+        Metrics.idleClosed(reason);
+        String message = idleClosed(reason);
+        for (Seat seat : s.seats) if (seat.channel != null) {
+            byChannel.remove(seat.channel, s);
+            seat.send(message);
+            seat.channel = null;
+        }
+        close(s, null);
+    }
+
+    static String idleClosed(String reason) {
+        JsonObject o = new JsonObject();
+        o.addProperty("type", "idle-closed");
+        o.addProperty("reason", reason);
+        return o.toString();
+    }
+
+    /** A votação para tirar o ausente passou: ele sai como quem desiste, e a partida segue com quem ficou. */
+    private synchronized void removeByVote(Session s, int index) {
+        if (byCode.get(s.code) != s || index < 0 || index >= s.seats.length) return;
+        Seat seat = s.seats[index];
+        if (!seat.taken || seat.departed || seat.eliminated()) return;
+        Metrics.idleClosed("removido");
+        Log.of(s).info("%s: %s tirado da partida por votação", label(s), seat.name);
+        if (seat.channel != null) {
+            byChannel.remove(seat.channel, s);
+            seat.send(idleClosed("removido"));
+        }
+        seat.conceded = true;
+        s.abandon(seat);
+        seat.channel = null;
+        seat.rematch = false;
+        if (!s.anyoneConnected()) { close(s, seat); return; }
         s.markDirty();
     }
 

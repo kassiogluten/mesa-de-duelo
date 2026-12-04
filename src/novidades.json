@@ -1,4 +1,15 @@
 {
+  "0.271.0": {
+    "\"Ainda está aí?\" contra o computador": [
+      { "img": "0.271.0/ainda-esta-ai.webp", "legenda": "Depois de 13 minutos sem jogada, a janela no centro mostra quanto falta para a partida terminar." }
+    ],
+    "Partidas paradas liberam a vaga": [
+      { "img": "0.271.0/partida-encerrada.webp", "legenda": "Na tela inicial, a janela explica que a partida ficou parada e a vaga foi liberada, com Jogar de novo." }
+    ],
+    "Votação para tirar quem sumiu": [
+      { "img": "0.271.0/votacao-tirar.webp", "legenda": "Com a vez de Marina pulada 2 vezes, a votação passa a ser para tirá-la da partida." }
+    ]
+  },
   "0.270.0": {
     "Salas com cartões e lugares à vista": [
       { "img": "0.270.0/salas-cartoes.webp", "legenda": "Salas esperando jogadores na página Salas: a arte do comandante de quem criou, há quanto tempo a sala está aberta, os lugares ocupados com a arte de cada deck e os livres tracejados." },

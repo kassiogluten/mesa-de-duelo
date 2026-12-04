@@ -216,6 +216,9 @@ func _receive(text: String) -> void:
 			# A partida acabou para este assento ou outra janela o assumiu: não adianta tentar voltar.
 			session = {}
 			gave_up.emit(String(msg.get("text", "")))
+		"idle-closed":
+			# A partida foi fechada por inatividade (ou a pessoa saiu por votação): a tela inicial mostra o motivo.
+			session = {}
 	message.emit(msg)
 
 

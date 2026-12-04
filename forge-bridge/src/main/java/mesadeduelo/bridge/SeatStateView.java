@@ -389,6 +389,8 @@ final class SeatStateView {
         else state.add("audience", audienceJson());
         JsonObject skip = session.skips.json(seat);
         if (skip != null) state.add("skip", skip);
+        JsonObject idle = IdleSweeper.warning(session, seat, System.currentTimeMillis());
+        if (idle != null) state.add("idle", idle);
         JsonObject undoState = session.undo.json(seat);
         if (undoState != null) state.add("undo", undoState);
         JsonArray decks = new JsonArray();

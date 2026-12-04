@@ -4,7 +4,7 @@ import type { FState } from '../forge/client';
 import { syncMatchMenu } from './matchMenu';
 import { skipBarHTML } from './skipVote';
 import { undoBarHTML } from './undo';
-import { voteDialog } from './voteDialog';
+import { clockLeft, voteDialog } from './voteDialog';
 import type { TableCtx } from './tableContext';
 import type { createTurnBuzz } from './turnBuzz';
 
@@ -18,6 +18,21 @@ export function createTableTopBar(d: TopBarDeps) {
   let lastCombat = '';
   /** O voto aberto na janela do centro, para avisar (som e vibração) só quando chega um novo. */
   let lastVoteKey = '';
+  /** A contagem do "Ainda está aí?": o prazo local e o relógio que atualiza o texto a cada segundo. */
+  let idleTimer = 0;
+
+  function syncIdleClock(s: FState) {
+    window.clearInterval(idleTimer);
+    idleTimer = 0;
+    if (!s.idle) return;
+    const deadline = Date.now() + s.idle.closesInMs;
+    const tick = () => {
+      const el = root.querySelector<HTMLElement>('[data-idle-left]');
+      if (!el) { window.clearInterval(idleTimer); idleTimer = 0; return; }
+      el.textContent = clockLeft(deadline - Date.now());
+    };
+    idleTimer = window.setInterval(tick, 1000);
+  }
 
   /** A faixa do turno novo ou do combate extra. */
   function banner(s: FState) {
@@ -45,6 +60,7 @@ export function createTableTopBar(d: TopBarDeps) {
       if (vote.key !== lastVoteKey) { d.audio.cue('reminder', .45); d.turnBuzz.nudge(); }
     } else voteEl.hidden = true;
     lastVoteKey = vote?.key ?? '';
+    syncIdleClock(s);
     d.setHTML($('#fSkipBar'), skipBar);
     $('#fSkipBar').hidden = !skipBar;
     $('#fMatchBar').hidden = multiplayer || !$('#fMatchBar').hasChildNodes();

@@ -14,9 +14,12 @@ final class SkipVote {
     final int target;
     /** O alvo está conectado, mas a mesa o espera há mais de {@link SkipVoteController#SLOW_MS}. */
     final boolean slow;
+    /** A vez do alvo já foi pulada {@link SkipVoteController#REMOVE_AFTER} vezes: a votação é para tirá-lo da partida. */
+    final boolean remove;
     final Set<Integer> yes = new LinkedHashSet<>(), no = new LinkedHashSet<>();
 
-    SkipVote(int target, boolean slow) { this.target = target; this.slow = slow; }
+    SkipVote(int target, boolean slow) { this(target, slow, false); }
+    SkipVote(int target, boolean slow, boolean remove) { this.target = target; this.slow = slow; this.remove = remove; }
 
     /** Mais da metade dos que podem votar. */
     static int needed(int voters) { return voters / 2 + 1; }

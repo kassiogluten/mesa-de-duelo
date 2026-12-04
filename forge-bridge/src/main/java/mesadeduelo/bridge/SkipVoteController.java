@@ -46,6 +46,12 @@ final class SkipVoteController {
     }
     /** Aprovados por demora (conectados): a vez é pulada só até o fim do turno em que a votação passou, guardado aqui. */
     private final Map<Integer, Integer> slowUntilTurn = new HashMap<>();
+    /** Depois de quantas vezes puladas por votação na mesma partida a próxima votação passa a ser para tirar o ausente. */
+    static final int REMOVE_AFTER = 2;
+    /** Vezes (ou turnos) de cada assento já pulados por votação nesta partida. */
+    private final Map<Integer, Integer> skippedTimes = new HashMap<>();
+    /** Assento que a votação mandou tirar, à espera de o publicador fazer a saída ({@link #takeRemoval}). */
+    private Integer removal;
     /** Quem já passou de {@link #SLOW_MS}, para publicar o estado quando alguém entra ou sai da lista. */
     private Set<Integer> slowSeats = Set.of();
 
@@ -94,10 +100,13 @@ final class SkipVoteController {
                 voter.send(Session.toast("error", "Já há uma votação aberta. Espere ela terminar.")); return;
             }
             boolean opened = vote == null;
-            if (opened) vote = new SkipVote(target.index, slow);
+            if (opened) vote = new SkipVote(target.index, slow, skippedTimes.getOrDefault(target.index, 0) >= REMOVE_AFTER);
             vote.vote(voter.index, value);
             if (opened) for (Seat each : session.seats) if (each != voter)
-                each.send(Session.toast("toast", each == target ? voter.name + " abriu uma votação para pular a sua vez: a mesa espera você há mais de 2 minutos."
+                each.send(Session.toast("toast", vote.remove
+                    ? (each == target ? voter.name + " abriu uma votação para tirar você da partida: a sua vez já foi pulada " + REMOVE_AFTER + " vezes."
+                        : voter.name + " abriu uma votação para tirar " + target.name + " da partida.")
+                    : each == target ? voter.name + " abriu uma votação para pular a sua vez: a mesa espera você há mais de 2 minutos."
                     : voter.name + " abriu uma votação para pular " + (slow ? "a vez" : "o turno") + " de " + target.name + "."));
             settle();
         }
@@ -117,8 +126,17 @@ final class SkipVoteController {
         }
         SkipVote.Result r = vote.result(voters(vote.target));
         if (r == SkipVote.Result.OPEN) return;
+        boolean remove = vote.remove;
         vote = null;
+        if (remove) {
+            if (r == SkipVote.Result.APPROVED) {
+                removal = target.index;
+                session.broadcast(Session.toast("toast", "Aprovado: " + target.name + " saiu da partida, e o jogo segue com quem ficou."));
+            } else session.broadcast(Session.toast("toast", "A votação para tirar " + target.name + " da partida não passou."));
+            return;
+        }
         if (r == SkipVote.Result.APPROVED) {
+            skippedTimes.merge(target.index, 1, Integer::sum);
             approved.add(target.index);
             if (slow) {
                 HostedMatch m = session.match;
@@ -203,6 +221,16 @@ final class SkipVoteController {
         else if (seat.cancelEnabled) seat.onEdt(gen, IGameController::selectButtonCancel);
     }
 
+    /** O assento que a votação mandou tirar, uma vez só; null sem nenhum. */
+    Integer takeRemoval() {
+        synchronized (approved) { Integer r = removal; removal = null; return r; }
+    }
+
+    /** Partida nova (revanche): as vezes puladas recomeçam do zero. */
+    void resetCounts() {
+        synchronized (approved) { skippedTimes.clear(); removal = null; }
+    }
+
     /** Para a mesa: a votação aberta, como está e o voto deste assento; e quem já tem o turno aprovado para pular. */
     JsonObject json(Seat seat) {
         if (!session.isRoom()) return null;
@@ -216,6 +244,7 @@ final class SkipVoteController {
                 if (target.me != null) v.addProperty("target", target.me.getId());
                 v.addProperty("name", target.name);
                 if (vote.slow) v.addProperty("slow", true);
+                if (vote.remove) { v.addProperty("remove", true); v.addProperty("skipped", REMOVE_AFTER); }
                 v.addProperty("yes", vote.yes.size());
                 v.addProperty("no", vote.no.size());
                 v.addProperty("voters", voters.size());

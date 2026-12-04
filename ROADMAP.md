@@ -1033,13 +1033,13 @@ Decidido em 03/12/2026:
 
 Partidas e salas que ninguém está usando seguram memória e, com a fila, também vagas.
 
-- [ ] Tela final: 10 minutos sem ação na tela de resultado (sem revanche nem saída) fecham a partida, e a mesa volta ao início com aviso; ao terminar a série, soltar o jogo do Forge e guardar só o necessário para revanche, relato e histórico.
-- [ ] Contra o computador, sem jogada da pessoa: aos 13 minutos, aviso "Ainda está aí?" na mesa (qualquer clique responde); aos 15, a partida é encerrada como abandonada e a vaga é liberada.
-- [ ] Sala aguardando jogadores: só com a fila ligada (servidor cheio), a sala que não começou há mais de 10 minutos fecha, com aviso para quem estava nela. Fora disso, sem limite.
-- [ ] Em rede, jogador conectado mas sem jogar: hoje os outros já podem votar para pular a vez de quem demora mais de 2 minutos (`SkipVote`, "Demorando…" na mesa). Acrescentar a votação para **tirar** o ausente da partida, com a mesma regra da maioria dos conectados. A decidir ao fazer: quando ela aparece (por exemplo, depois de 2 vezes pulado na mesma partida, ou 5 minutos sem jogar), o que acontece com as cartas dele (sai como quem concede, como hoje ao sair da partida) e o texto do aviso para quem é tirado.
-- [ ] Métricas: quantas partidas e salas cada regra fechou, para ver se os prazos estão certos.
-- [ ] Novidades nas duas mesas, com print do aviso "Ainda está aí?", da votação para tirar e do aviso de partida fechada; cenário no Laboratório para a votação para tirar, se a mesa montada reproduzir.
-- [ ] Testes do servidor de cada prazo (com os prazos encurtados por propriedade, como o `MESA_SLOW_MS`).
+- [x] Tela final: 10 minutos sem ação na tela de resultado (sem revanche nem saída) fecham a partida, e a mesa volta ao início com aviso (feito em 03/12/2026; soltar o jogo do Forge ao fim da série fica para depois, porque a tela final quase não gasta CPU); ao terminar a série, soltar o jogo do Forge e guardar só o necessário para revanche, relato e histórico.
+- [x] Contra o computador, sem jogada da pessoa: aos 13 minutos, aviso "Ainda está aí?" na mesa (qualquer clique responde); aos 15, a partida é encerrada como abandonada e a vaga é liberada. Feito em 03/12/2026.
+- [ ] Sala aguardando jogadores: só com a fila ligada (servidor cheio), a sala que não começou há mais de 10 minutos fecha, com aviso para quem estava nela. Fora disso, sem limite. Fica para a fase 3, com a fila (o aviso `sala-parada` já existe nas duas mesas).
+- [x] Em rede, jogador conectado mas sem jogar: hoje os outros já podem votar para pular a vez de quem demora mais de 2 minutos (`SkipVote`, "Demorando…" na mesa). Acrescentar a votação para **tirar** o ausente da partida, com a mesma regra da maioria dos conectados. A decidir ao fazer: quando ela aparece (por exemplo, depois de 2 vezes pulado na mesma partida, ou 5 minutos sem jogar), o que acontece com as cartas dele (sai como quem concede, como hoje ao sair da partida) e o texto do aviso para quem é tirado. Feito em 03/12/2026: depois de 2 vezes pulado por votação na mesma partida, a votação seguinte é para tirar; sai como quem concede; quem é tirado vê "Você saiu da partida por votação: a mesa esperou demais pela sua vez."
+- [x] Métricas: quantas partidas e salas cada regra fechou, para ver se os prazos estão certos. Feito em 03/12/2026 (`mesa.idle.closed`, por caso).
+- [x] Novidades nas duas mesas, com print do aviso "Ainda está aí?", da votação para tirar e do aviso de partida fechada; cenário no Laboratório para a votação para tirar, se a mesa montada reproduzir. Feito em 03/12/2026, sem o cenário (a mesa montada não reproduz a espera de 2 minutos três vezes).
+- [x] Testes do servidor de cada prazo (com os prazos encurtados por propriedade, como o `MESA_SLOW_MS`). Feito em 03/12/2026 (`IdleSweeperTest`, e o teste de partida `test-skip-remove.mjs` para a votação).
 
 **3. Próximos passos (depois da medição, na ordem que ela apontar).**
 

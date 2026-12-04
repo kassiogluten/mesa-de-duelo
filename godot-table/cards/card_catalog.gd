@@ -194,6 +194,23 @@ func prefetch(entries: Array) -> void:
 	_prefetch_ready()
 
 
+## Os decks de um pedido de partida ou de sala (o seu e os do computador, quando escolhidos) começam a baixar as imagens
+## já, na sala e no mulligan, atrás das cartas à mostra: na primeira partida com um deck novo, a mão e o campo vêm do disco.
+func prefetch_decks(msg: Dictionary) -> void:
+	if not Txt.of(msg.get("type")) in ["start", "host", "join", "room-deck"]:
+		return
+	var decks: Array = [msg.get("you"), msg.get("deck"), msg.get("opponent")]
+	if msg.get("opponents") is Array:
+		decks.append_array(msg["opponents"])
+	for deck: Variant in decks:
+		if deck is Dictionary:
+			var entries: Array = []
+			for section: String in ["commanders", "cards"]:
+				if (deck as Dictionary).get(section) is Array:
+					entries.append_array((deck as Dictionary)[section])
+			prefetch(entries)
+
+
 ## As cartas do deck cujo endereço já se sabe vão para a fila (as outras esperam os dados).
 func _prefetch_ready() -> void:
 	var waiting: Array = []

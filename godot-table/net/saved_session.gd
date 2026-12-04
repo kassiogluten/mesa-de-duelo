@@ -43,8 +43,8 @@ static func clear() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-## Acompanha as mensagens da partida: a sala de espera e o estado guardam o assento; o fim da partida, o `gone` e o
-## `replaced` o esquecem (como o saveResume/clearResume do navegador).
+## Acompanha as mensagens da partida: a sala de espera e o estado guardam o assento; o fim da partida, o `gone`, o
+## `replaced` e o `idle-closed` o esquecem (como o saveResume/clearResume do navegador).
 static func track(msg: Dictionary) -> void:
 	match Txt.of(msg.get("type")):
 		"room":
@@ -63,5 +63,5 @@ static func track(msg: Dictionary) -> void:
 			else:
 				var config: Dictionary = msg.get("config", {}) if msg.get("config") is Dictionary else {}
 				save(Txt.of((seat as Dictionary).get("code")), Txt.of((seat as Dictionary).get("token")), bool((seat as Dictionary).get("room", false)), Txt.of(config.get("format")))
-		"gone", "replaced":
+		"gone", "replaced", "idle-closed":
 			clear()

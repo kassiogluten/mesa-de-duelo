@@ -380,11 +380,19 @@ func choose_deck(deck: Dictionary) -> void:
 	_fill_decks()
 
 
-## Alguma janela por cima (Meus decks, Novidades, Opções) fica com as teclas.
+## Alguma janela por cima (Meus decks, Novidades, Opções, partida encerrada) fica com as teclas.
 func _covered() -> bool:
 	if (_deck_screen and is_instance_valid(_deck_screen)) or _options.is_open():
 		return true
-	return not find_children("*", "NewsPanel", false, false).is_empty()
+	return not find_children("*", "NewsPanel", false, false).is_empty() or not find_children("*", "IdleClosedDialog", false, false).is_empty()
+
+
+## A partida foi fechada por inatividade (ou a pessoa saiu por votação): a janela do motivo no centro, com "Jogar de
+## novo" (o mesmo pedido do botão de jogar) quando dá para começar outra contra o computador com a escolha atual.
+func show_idle_closed(reason: String) -> IdleClosedDialog:
+	var dialog := IdleClosedDialog.new(reason, Callable() if _start.disabled else _on_play)
+	add_child(dialog)
+	return dialog
 
 
 ## As setas trocam de deck na fileira; Enter começa a partida.

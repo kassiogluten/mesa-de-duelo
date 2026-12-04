@@ -77,6 +77,8 @@ final class Session {
     final MatchRecorder recorder = new MatchRecorder(this);
     /** Peso dos bots desta partida e o teto do turno ({@link BotWeight}). */
     final BotWeight.Pace pace = new BotWeight.Pace();
+    /** O "Ainda está aí?" está no estado da partida ({@link IdleSweeper}). */
+    volatile boolean idleWarned;
     /** Os cliques e comandos do navegador. */
     final ClientActions actions = new ClientActions(this);
     /** As perguntas que seguram a thread do jogo até o navegador responder. */
@@ -279,6 +281,8 @@ final class Session {
         matchPhase = "playing"; gameNumber = 1; abandoned = false; conceder = null; seriesQuitter = null;
         recorder.reset();
         undo.clear();
+        skips.resetCounts();
+        idleWarned = false;
         HostedMatch m = new HostedMatch();
         MatchLifecycle life = new MatchLifecycle(game -> {
             if (match != m) return;
@@ -505,7 +509,6 @@ final class Session {
 
     void markDirty() { stateVersion.incrementAndGet(); dirty.set(true); }
 
-    /** Chamado pelo publicador de {@link Rooms} a cada 50 ms. */
     /** Aplica o peso dos bots (o do servidor, com o piso pelo nível de quem joga); partida sem computador não muda nada. */
     void paceBots(BotWeight.Weight server, long now) {
         HostedMatch m = match;
@@ -516,6 +519,7 @@ final class Session {
         pace.tick(game, game.getPhaseHandler().getTurn(), waiting, BotWeight.floor(server, BotWeight.tier(seats)), now);
     }
 
+    /** Chamado pelo publicador de {@link Rooms} a cada 50 ms. */
     void tick() {
         skips.tick();
         undo.tick();

@@ -35,6 +35,11 @@ final class MatchRecorder {
     /** Duração de cada jogo já terminado da partida atual, na ordem, para o histórico. */
     private final List<Long> gameDurations = new ArrayList<>();
 
+    /** Quando a série acabou (a tela final começou), 0 enquanto ela corre; as vagas paradas contam daqui. */
+    private volatile long seriesEndedAt;
+
+    long seriesEndedAt() { return seriesEndedAt; }
+
     /** CPU da partida atual ({@link MatchCpu}); null com a medição desligada. */
     private volatile MatchCpu.Meter cpu;
 
@@ -44,6 +49,7 @@ final class MatchRecorder {
     void reset() {
         recorded = false;
         gameDurations.clear();
+        seriesEndedAt = 0;
         closeCpu();
         cpu = MatchCpu.SHARED.open(session.config.format(), session.isRoom(), session.seats.length);
     }
@@ -84,7 +90,7 @@ final class MatchRecorder {
         session.stats.gameEnded(ended.getGame());
         if (ended.getMatch() != null) gameMetrics(ended.getMatch());
         gameDurations.add(gameMs);
-        if (ended.getMatch() != null && ended.getMatch().isMatchOver()) closeCpu();
+        if (ended.getMatch() != null && ended.getMatch().isMatchOver()) { seriesEndedAt = System.currentTimeMillis(); closeCpu(); }
         if (ended.getMatch() != null && ended.getMatch().isMatchOver()) record(ended.getMatch(), null, null, null);
         else if (session.abandoned) unfinished(session.conceder);
         if (startedAt > 0 && ended.getMatch() != null && ended.getMatch().isMatchOver()) { Metrics.matchEnded(session.config.format(), session.isRoom(), "concluida", startedAt); startedAt = 0; }

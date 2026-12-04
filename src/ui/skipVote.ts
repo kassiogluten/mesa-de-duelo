@@ -36,8 +36,10 @@ export function skipBarHTML(s: Pick<FState, 'room' | 'players' | 'you' | 'gameOv
   if (vote && !hideVote) {
     const mine = vote.mine;
     const what = vote.slow ? 'a vez' : 'o turno';
-    const title = vote.target === s.you ? `Pular a sua vez?` : `Pular ${what} de ${esc(vote.name)}?`;
-    rows.push(`<div class="skip-row vote" role="group" aria-label="${esc(`Votação para pular ${what} de ${vote.name}`)}">
+    const title = vote.remove ? (vote.target === s.you ? 'Tirar você da partida?' : `Tirar ${esc(vote.name)} da partida?`)
+      : vote.target === s.you ? `Pular a sua vez?` : `Pular ${what} de ${esc(vote.name)}?`;
+    const label = vote.remove ? `Votação para tirar ${vote.name} da partida` : `Votação para pular ${what} de ${vote.name}`;
+    rows.push(`<div class="skip-row vote" role="group" aria-label="${esc(label)}">
       <span class="skip-text"><strong>${title}</strong>
         <small>Sim ${vote.yes} · Não ${vote.no} · precisa de ${vote.needed} ${vote.needed === 1 ? 'voto' : 'votos'} entre ${vote.voters} online</small></span>
       ${vote.canVote ? `<span class="skip-actions">

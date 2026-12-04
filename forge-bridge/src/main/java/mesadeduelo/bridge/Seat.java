@@ -114,6 +114,8 @@ final class Seat {
     final Object waitLock = new Object();
     Object waitingOn;
     long waitingSince;
+    /** Último sinal de que a pessoa está ali (jogada, ação, volta à partida), para as vagas paradas ({@link IdleSweeper}). */
+    volatile long heardAt = System.currentTimeMillis();
 
     Seat(Session session, int index) { this.session = session; this.index = index; }
 

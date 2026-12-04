@@ -2,6 +2,14 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.271.0] - 2026-12-03
+
+### Novo
+
+- **"Ainda está aí?" contra o computador.** Quando a mesa espera a sua jogada há 13 minutos, uma janela no centro pergunta se você ainda está aí, com a contagem até a partida terminar. "Continuar jogando" (ou qualquer jogada) responde; sem resposta, a partida termina aos 15 minutos e a vaga vai para outra pessoa. Pensar numa jogada nunca fecha a partida antes do aviso.
+- **Partidas paradas liberam a vaga.** A tela do resultado que fica 10 minutos sem nenhuma ação (revanche, sair, chat) é fechada, e a partida contra o computador sem jogada termina aos 15 minutos. Na volta à tela inicial, uma janela explica o que aconteceu, com "Jogar de novo".
+- **Votação para tirar quem sumiu.** Em rede, quando a vez de alguém já foi pulada por votação 2 vezes na partida, a próxima votação é para tirar essa pessoa: com a maioria de quem está online, ela sai da partida como quem desiste, e o jogo segue com quem ficou.
+
 ## [0.269.0] - 2026-12-03
 
 ### Mudou

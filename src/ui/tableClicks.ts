@@ -146,6 +146,8 @@ export function attachTableClicks(d: ClickDeps) {
     if (question.clickDraft(t)) return;
     const undoChoice = t.closest<HTMLElement>('[data-undo]')?.dataset.undo;
     if (undoChoice) { client.send(undoChoice === 'cancel' ? { type: 'undo-cancel' } : { type: 'undo-vote', value: undoChoice === 'yes' }); return; }
+    // "Continuar jogando" no "Ainda está aí?": responde ao servidor e some na hora (o próximo estado confirma).
+    if (t.closest('[data-idle-ack]')) { client.send({ type: 'idle-ack' }); const vote = t.closest<HTMLElement>('#fVote'); if (vote) vote.hidden = true; return; }
     const skip = t.closest<HTMLElement>('[data-skip-vote]');
     if (skip) { client.send({ type: 'skip-vote', target: Number(skip.dataset.skipVote), value: skip.dataset.value !== 'false' }); return; }
     if (question.clickAnswer(t)) return;

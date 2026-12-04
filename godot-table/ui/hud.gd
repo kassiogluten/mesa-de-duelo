@@ -1,5 +1,5 @@
 # O HUD por cima da mesa 3D: retratos com vida, menu, relógios e histórico no alto, trilha de fases, caixa de ação com
-# os botões, avisos, faixas de turno e a carta ampliada.
+# os botões, avisos, faixas de turno, a carta ampliada e o "Ainda está aí?".
 class_name Hud
 extends Control
 
@@ -48,6 +48,8 @@ var hand_rect: Callable = func() -> Rect2: return Rect2()
 ## Onde fica na tela um ponto da mesa 3D (id de carta, "stack:<id>"); (-1, -1) se não está à mostra. A reserva de mana
 ## usa para a mana voar da permanente virada e até o que foi pago.
 var table_point: Callable = func(_key: Variant) -> Vector2: return Vector2(-1, -1)
+## "Ainda está aí?": contra o computador, a mesa espera a jogada há 13 minutos.
+var idle_prompt: IdlePrompt
 
 var _menu: MatchMenu
 var _history_button: Button
@@ -181,6 +183,11 @@ func _ready() -> void:
 	_between_button = _button("Seguir com o mesmo deck", true)
 	between_column.add_child(_between_button)
 
+	# "Ainda está aí?" (ui/idle_prompt.gd): numa camada própria, por cima das perguntas e do inspetor.
+	idle_prompt = IdlePrompt.new()
+	idle_prompt.action.connect(func(message: Dictionary) -> void: action.emit(message))
+	add_child(idle_prompt)
+
 
 func _process(delta: float) -> void:
 	_layout_right_column(delta)
@@ -232,6 +239,7 @@ func apply_state(state: Dictionary, blocker_name: String = "") -> void:
 		_update_portrait(raw as Dictionary, int((raw as Dictionary)["id"]) == you, selectable_players.has(int((raw as Dictionary)["id"])), active != null and int(active) == int((raw as Dictionary)["id"]), state)
 	# A tela do fim do jogo vê todos os estados (guarda os eventos para o destaque do jogo) e aparece no fim.
 	_result.apply_state(state)
+	idle_prompt.apply_state(state)
 
 
 ## A sala da partida em rede (para o botão de revanche da tela do fim do jogo).

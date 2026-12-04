@@ -141,6 +141,9 @@ func _start_match(start_message: Dictionary) -> void:
 	match_screen.finished.connect(_show_menu)
 	match_screen.report_requested.connect(_report.open)
 	match_screen.outdated.connect(_outdated.open)
+	match_screen.idle_closed.connect(func(reason: String) -> void:
+		_show_menu()
+		(_screen as MenuScreen).show_idle_closed(reason))
 	_swap(match_screen)
 
 

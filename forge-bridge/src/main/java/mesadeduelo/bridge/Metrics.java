@@ -81,6 +81,21 @@ final class Metrics {
                 .record(java.time.Duration.ofMillis(System.currentTimeMillis() - startedAtMillis));
     }
 
+    static final String[] IDLE_REASONS = {"tela-final", "ia-sem-jogada", "sala-parada", "removido"};
+
+    static {
+        for (String reason : IDLE_REASONS) idleCounter(reason);
+    }
+
+    private static Counter idleCounter(String reason) {
+        return Counter.builder("mesa.idle.closed").description("Partidas fechadas ou assentos tirados por inatividade, por caso (vagas paradas)")
+            .tags("reason", reason).register(REGISTRY);
+    }
+
+    static void idleClosed(String reason) {
+        for (String r : IDLE_REASONS) if (r.equals(reason)) { idleCounter(r).increment(); return; }
+    }
+
     static final Counter BOT_TURN_CAPPED = Counter.builder("mesa.bots.turn.capped")
         .description("Turnos em que o pensamento dos bots passou do teto (5 s) e o resto do turno foi no peso leve").register(REGISTRY);
     static void botTurnCapped() { BOT_TURN_CAPPED.increment(); }

@@ -6,6 +6,7 @@ import type { ForgeConnection } from './connection';
 import type { RecordingSession } from './recordingSession';
 import { clearResume, saveResume, type ForgeMatch } from './resume';
 import { serverNotice } from '../ui/serverNotice';
+import { showIdleClosed } from '../ui/idleClosedDialog';
 
 export type Screen = 'lobby' | 'game' | 'decks' | 'deck' | 'free' | 'lab';
 /** Assistindo à partida de uma sala: sem deck, sem assento e sem gravação; cair a conexão pede para assistir de novo. */
@@ -107,15 +108,21 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
   };
   client.onDiagnostic = d => { if (mine()) table.diagnostic(d); };
   client.onServerNotice = notice => serverNotice.set(notice);
-  client.onGone = text => {
-    // A ponte não conhece mais a partida (encerrada ou ponte reiniciada): esquece e volta ao início.
+  /** A ponte não conhece mais a partida (encerrada ou ponte reiniciada): esquece e volta ao início. */
+  const forgetMatch = () => {
     session.current = null; session.watching = null;
     clearResume();
     client.close();
     w.connection.forget(client);
     w.show('lobby');
     lobby.showRoom(null);
-    lobby.setStatus(text, true);
+  };
+  client.onGone = text => { forgetMatch(); lobby.setStatus(text, true); };
+  client.onIdleClosed = reason => {
+    forgetMatch();
+    lobby.setStatus('');
+    // "Jogar de novo" é o mesmo botão de jogar da tela inicial (o primeiro habilitado: o da última partida ou o do formulário).
+    showIdleClosed(reason, () => document.querySelector<HTMLButtonElement>('[data-lobby="start"]:not(:disabled)')?.click());
   };
   client.onClose = () => {
     if (!mine()) return;
