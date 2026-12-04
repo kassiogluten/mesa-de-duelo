@@ -1,4 +1,9 @@
 {
+  "0.278.0": {
+    "Arte nova do Monte sua mesa": [
+      { "img": "0.278.0/monte-sua-mesa.webp", "legenda": "O Monte sua mesa na tela inicial, com a taverna pintada de novo atrás de Nova mesa." }
+    ]
+  },
   "0.277.0": {
     "Seus decks recentes na tela inicial": [
       { "img": "0.277.0/seus-decks-recentes.webp", "legenda": "Os seus decks jogados ou editados por último, com o ▶ para abrir a mesa com cada um, o atalho Meus decks e, no lugar que sobra, Montar deck e Importar lista." }

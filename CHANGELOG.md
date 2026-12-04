@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.278.0] - 2026-12-04
+
+### Mudou
+
+- **Arte nova do Monte sua mesa.** A taverna da tela inicial ganhou uma pintura mais nítida: cartas viradas com o verso marrom, a ficha dourada no seu lugar e os símbolos de mana mais definidos sobre a mesa.
+
 ## [0.277.0] - 2026-12-04
 
 ### Novo

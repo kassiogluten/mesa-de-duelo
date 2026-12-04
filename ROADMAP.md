@@ -1230,3 +1230,23 @@ Todo deploy reconstrói e reinicia o servidor, o que derruba as partidas e salas
 - [ ] Horário: o mais vazio do painel de melhores horários (item 159), em UTC no `cron` do workflow.
 - [ ] Aviso antes: publicar um aviso do servidor alguns minutos antes do deploy ("A mesa vai reiniciar às 5h para atualizar"), pela área de admin, e esperar as partidas abertas acabarem ou um tempo máximo.
 - [ ] Decidir: deploy agendado (uma vez por dia, no horário vazio) ou **Automatic Deployment** do Coolify a cada push na `main` (mais simples, mas reinicia a qualquer hora). Recomendado o agendado, pelo motivo acima.
+
+## 167. Versão 1.0
+
+Pedido em 04/12/2026. A mesa já tem conteúdo de 1.0 (Commander e formatos de dois, salas com pessoas e bots, contas, construtor, decks prontos, chat, Laboratório, relatos), mas um lançamento traz gente nova, e o que falta é o que quebra com ela. A 1.0 sai quando todas as condições abaixo valerem. Como a regra do `CHANGELOG.md` sobe o **X** só quando algo deixa de funcionar como antes, a 1.0 é publicada à mão como marco: `npm run publicar-versao -- --x`, com um item de novidade próprio.
+
+- [ ] **Capacidade (item 165):** a fila de espera e o peso dos bots em 3 níveis no ar, e a medição mostrando o dobro das partidas de hoje (~24, contra a saturação em ~12 de 03/12/2026) sem o `tick` passar dos 50 ms.
+- [ ] **Limites contra abuso (item 19):** limite de partidas e salas por IP e de mensagens por conexão na ponte, com a mensagem em português para o jogador.
+- [ ] **Telas firmes:** a sala e a tela inicial (Saguão, Nova mesa) sem mudança grande por duas semanas seguidas; só correções e ajustes.
+- [ ] **Cópia de segurança:** contas, sessões, histórico e relatos com backup automático e uma restauração testada de verdade, num servidor limpo. Decidir junto se o item 66 (Postgres) entra antes ou depois da 1.0.
+- [ ] **Falhas conhecidas de regra (`TESTES.md`):** corrigir as que tocam o jogo, não a máquina de teste: "Timeout Bo3 next game" e a entrada que muda de número com "passar sozinho" desligado (`test-preferences`), a validação do sideboard no Bo3 (`test-protocol`), quem assiste não ver a janela de espera do Grisly Salvage (`test-reveal-choose`) e quem desistiu ainda receber a própria mão como espectador (`test-commander`).
+- [ ] **Lançamento:** aviso no painel de avisos (item 159), deploy fora do pico (item 166) e o item da 1.0 nas Novidades, com prints.
+
+## 168. Proteção contra texto malicioso (XSS) nos campos de texto
+
+Pedido em 04/12/2026. Não há banco SQL: a ponte grava tudo em JSON pelo Gson, então SQL injection não se aplica. No servidor, os códigos que viram nome de arquivo já são validados (torneios, decks públicos, mês do histórico, prints por UUID, contas por hash do Google), e nenhum comando do sistema é montado com texto de fora. O risco que sobra é no navegador: a mesa monta HTML com `innerHTML` em ~225 pontos, e a proteção é o `esc()` de `src/ui/cardtext.ts`. Os textos do jogador conferidos (apelidos, chat, nomes de deck, torneio e sala, erros) passam por ele, mas isso depende de ninguém esquecer: não há teste nem segunda barreira.
+
+- [ ] **Auditoria:** revisar um a um os pontos de `innerHTML`/`insertAdjacentHTML` e corrigir qualquer interpolação de texto vindo de jogador, do servidor ou da Scryfall sem `esc()` (inclusive em atributos, como `title="..."` e `aria-label="..."`).
+- [ ] **Teste:** um `tests/sem-html-solto.test.mjs`, como o `tests/storage.test.mjs`, que recuse `${...}` dentro de template de HTML sem `esc()` ou sem passar por uma função de HTML conhecida, com lista de exceções comentadas.
+- [ ] **CSP:** cabeçalho `Content-Security-Policy` no nginx que serve a mesa (`script-src 'self'` e as exceções do login do Google), primeiro em `Content-Security-Policy-Report-Only` para ver o que quebraria; conferir antes se o proxy do Coolify já manda algum.
+- [ ] **Limites no servidor:** conferir que todo texto livre que a ponte guarda e repassa aos outros (apelido, chat, nome de sala, deck e torneio, relatos) tem tamanho máximo e remove caracteres de controle.
