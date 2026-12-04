@@ -167,6 +167,10 @@ public class RoomBotsTest {
             assertFalse(room.get("public").getAsBoolean());
             assertEquals("privada, a sala sai da lista", 0, list(rooms, visitor).size());
 
+            // Cada um troca o próprio nome antes de começar.
+            rooms.onMessage(bia, "{\"type\":\"room-name\",\"name\":\"Beatriz\"}");
+            assertTrue(lastRoom(ana).getAsJsonArray("players").toString().contains("Beatriz"));
+
             // Com duas pessoas, a mesa não fica com menos de dois lugares; e só quem criou muda a mesa.
             rooms.onMessage(bia, "{\"type\":\"room-config\",\"config\":" + config(4) + "}");
             assertTrue(last(bia, "error").get("text").getAsString().contains("Só quem criou"));

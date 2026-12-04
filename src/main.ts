@@ -1,5 +1,5 @@
 // Entrada da página do jogo: monta a tela inicial, a mesa, os decks e a mesa livre e troca entre elas, cada uma com o seu endereço.
-import { EVENTS, NAMES } from './storage';
+import { EVENTS, KEYS, NAMES, save } from './storage';
 import './style.css';
 import './ui/imageLoading';
 import { setupPwa } from './ui/pwa';
@@ -218,6 +218,7 @@ const lobby = mountLobby(document.querySelector('#scrLobby')!, {
   onRoomSeat: (seat, choice) => connection.client?.send({ type: 'room-seat', seat, ...roomSeat(choice) }),
   onRoomBots: () => connection.client?.send({ type: 'room-bots' }),
   onRoomConfig: (config, visibility) => connection.client?.send({ type: 'room-config', config, visibility }),
+  onRoomName: name => connection.client?.send({ type: 'room-name', name }),
   onDecks: (action = 'library', format) => { builder.open({action, format}); show('decks'); },
   onEditDeck: deckId => { builder.open({action: 'edit', deckId}); show('decks'); },
 });
@@ -262,6 +263,8 @@ function enterForgeTable(client: ForgeClient, m: ForgeMatch | null) {
   forgeTable.attach(client, m ? [deckArt(m.deck), ...(m.opponents ?? [m.opp ?? null]).map(d => d ? deckArt(d) : undefined)] : []);
   // A partida começou (ou voltou depois de recarregar, que a aba já contou); assistir e o Laboratório não contam.
   if (m && !m.lab) countFunnel(m.net ? 'partida-sala' : 'partida-ia');
+  // Já jogou (criando a mesa ou entrando na de alguém): a tela inicial troca as boas-vindas pela última partida.
+  if (m && !m.lab) save(KEYS.played, '1');
   lobby.setStatus('');
   lobby.showRoom(null);
   show('game');

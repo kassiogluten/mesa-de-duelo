@@ -60,5 +60,11 @@
       "img": "saguao-estado.webp",
       "legenda": "O selo Tranquilo no alto da tela inicial, ao lado dos avisos."
     }
+  ],
+  "Rodapé novo": [
+    {
+      "img": "rodape.webp",
+      "legenda": "O rodapé da tela inicial: a marca, as cores de mana, os caminhos da mesa, o contato e o aviso da Wizards."
+    }
   ]
 }

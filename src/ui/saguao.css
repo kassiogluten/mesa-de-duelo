@@ -6,25 +6,30 @@
 .sg-row:first-child { grid-auto-rows: minmax(340px, auto); }
 
 /* Monte sua mesa: a ilustração por inteiro, o texto à esquerda (onde ela é mais escura) e os botões embaixo. */
-.sg-hero { position: relative; min-height: 340px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: #0b0a12; isolation: isolate; }
-.sg-hero .table-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+/* O texto e os botões ficam embaixo, à esquerda: o alto da imagem (o lampião e as cores de mana) fica livre. */
+.sg-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 340px; padding: 24px 28px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: #0b0a12; isolation: isolate; }
+.sg-hero .table-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; }
+/* O lado do texto um pouco mais escuro, para o título e os botões lerem bem sobre qualquer parte da imagem. */
+.sg-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #07060ce6 0%, #07060c99 34%, #07060c00 58%), linear-gradient(0deg, #07060cd9 0%, #07060c80 30%, #07060c00 55%); pointer-events: none; }
 .sg-live { position: absolute; top: 16px; left: 16px; padding: 4px 10px; border-radius: 999px; background: #000a; color: #8fd49b; font-size: 12px; font-weight: 700; }
 .sg-live[hidden] { display: none; }
-.sg-hero-text { position: absolute; top: 58px; left: 28px; max-width: min(340px, 48%); }
+.sg-hero-text { max-width: min(360px, 48%); }
 .sg-hero h2 { margin: 0 0 8px; font: 700 clamp(28px, 3vw, 36px)/1.1 var(--display); letter-spacing: -.02em; text-shadow: 0 2px 12px #000; }
 .sg-hero p { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 15px; line-height: 1.45; text-shadow: 0 1px 8px #000; }
 .sg-hero .sg-free { margin-top: 10px; color: var(--muted); font-size: 13.5px; }
 .sg-hero .link-btn { color: var(--gold-light); font-weight: 600; }
-.sg-hero-actions { position: absolute; left: 28px; bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.sg-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .sg-hero-actions .arena-btn { min-width: 0; min-height: 52px; padding-inline: 26px; }
 
 /* Sua última partida: a arte grande do deck, como antes, e o Jogar de novo. */
 .sg-last { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 340px; padding: 22px 24px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: var(--azul-101b2d, #101b2d); isolation: isolate; }
 .sg-last[hidden] { display: none; }
-.sg-last-art { position: absolute; inset: 0; z-index: -1; background: center 25% / cover no-repeat; }
+/* A arte do comandante ocupa o alto do cartão, com o rosto à vista (o recorte de arte das cartas é mais largo que alto). */
+.sg-last-art { position: absolute; inset: 0; z-index: -1; background: center 18% / cover no-repeat; }
 .sg-last-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--azul-070d19, #070d19) 67%, transparent) 50%, color-mix(in srgb, var(--azul-070d19, #070d19) 95%, transparent) 100%); }
 .sg-eyebrow { margin: 0; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .sg-last h2 { margin: 0; font: 700 clamp(24px, 2.4vw, 30px)/1.15 var(--display); overflow-wrap: anywhere; }
+.sg-last-commander { margin: 0 0 2px; color: var(--gold); font-size: 14px; font-weight: 600; }
 .sg-last-summary { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 14px; }
 .sg-again { min-height: 50px; margin-top: 12px; }
 
@@ -36,9 +41,11 @@
 .sg-welcome-decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sg-welcome-deck { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #ffffff1f; border-radius: 12px; background: #00000040; color: var(--ink); text-align: left; cursor: pointer; }
 .sg-welcome-deck.on { border-color: var(--gold); box-shadow: 0 0 0 2px #f2b54c66; }
-.sg-welcome-art { position: relative; height: 50px; background: linear-gradient(160deg, var(--azul-1d2c47, #1d2c47), var(--azul-0c1424, #0c1424)) center 25% / cover no-repeat; }
-.sg-welcome-art .tile-colors { position: absolute; left: 6px; bottom: 6px; }
-.sg-welcome-name { padding: 5px 8px 6px; font: 600 12.5px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-welcome-art { position: relative; height: 72px; background: linear-gradient(160deg, var(--azul-1d2c47, #1d2c47), var(--azul-0c1424, #0c1424)) center 25% / cover no-repeat; }
+.sg-welcome-art .tile-colors { left: auto; right: 6px; bottom: 6px; padding: 3px 5px; }
+.sg-welcome-art .tile-colors .pip { font-size: 12px; }
+.sg-welcome-name { padding: 6px 8px 0; font: 600 12.5px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-welcome-commander { padding: 1px 8px 7px; color: var(--gold); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-welcome-plan { min-height: 2.8em; margin: 6px 0 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
 
 /* Embaixo: as dicas na parte mais larga e, ao lado, os blocos pequenos; sem dicas, os blocos ficam lado a lado. */
@@ -82,8 +89,9 @@
 @media (max-width: 560px) {
   .saguao { gap: 12px; margin-top: 14px; }
   /* A ilustração vira uma faixa no alto do cartão, inteira, e o texto e os botões ficam embaixo dela. */
-  .sg-hero { display: flex; flex-direction: column; min-height: 0; padding-bottom: 16px; }
-  .sg-hero .table-art { position: relative; inset: auto; z-index: 0; width: 150%; height: auto; aspect-ratio: 760 / 330; margin: -10% 0 -2% -50%; }
+  .sg-hero { justify-content: flex-start; min-height: 0; padding: 0 0 16px; }
+  .sg-hero .table-art { position: relative; inset: auto; z-index: 0; width: 100%; height: 210px; object-position: 74% 55%; }
+  .sg-hero::before { background: linear-gradient(0deg, #07060c 0%, #07060c00 34%); height: 210px; bottom: auto; z-index: 1; }
   .sg-hero-text { position: relative; z-index: 1; }
   .sg-live { top: 10px; left: 10px; }
   .sg-hero-text, .sg-hero-actions { position: static; max-width: none; margin: 0 16px; }

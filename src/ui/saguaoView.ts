@@ -4,9 +4,12 @@ import type { MatchConfig, RoomVisibility } from '../forge/client';
 import type { AiStyle } from '../aiStyle';
 import { esc, pip } from './cardtext';
 import { deckArt, deckColors } from './deckStats';
+import { cacheGet } from '../scryfall';
 import { siteFooterHTML } from './siteFooter';
-import { TABLE_ART } from './tableArt';
 import './saguao.css';
+
+/** A ilustração do Monte sua mesa: a mesa de taverna sob o lampião, com os quatro lugares e as cinco cores de mana (pintada para a mesa, não é arte de carta). */
+const TABLE_ART = `<img class="table-art" src="${import.meta.env?.BASE_URL ?? '/'}saguao/mesa-taverna.webp" alt="" width="1832" height="859" decoding="async" fetchpriority="high">`;
 
 /** Um lugar da última mesa, para refazê-la: pessoa (espera alguém) ou bot, com o deck pronto pelo id. */
 export type LastSeat = { kind: 'person' } | { kind: 'bot'; deckId?: string; style?: AiStyle; bracket?: number };
@@ -54,11 +57,14 @@ export function lobbyHTML() {
     <section class="room-lobby" id="roomLobby" aria-label="Sala de espera" hidden></section></main>${siteFooterHTML()}</div>`;
 }
 
-/** Sua última partida: a arte grande do deck, o resumo da mesa e o Jogar de novo. */
+/** O comandante do deck pelo nome em português, quando a carta já chegou (com dois, os dois). */
+const commanderName = (deck: DeckData) => deck.commanders?.map(c => cacheGet(c.name)?.pt?.name || c.name).join(' + ') || '';
+
+/** Sua última partida: a arte grande do comandante (sem comandante, a capa do deck), o nome dele, o resumo da mesa e o Jogar de novo. */
 export function lastTableHTML(t: LastTable, deck: DeckData): string {
-  const art = deckArt(deck);
+  const art = deckArt(deck), commander = commanderName(deck);
   return `<span class="sg-last-art"${art ? ` style="background-image:url('${esc(art)}')"` : ''} aria-hidden="true"></span>
-    <div class="sg-last-text"><p class="sg-eyebrow">Sua última partida</p><h2>${esc(deck.name)}</h2><p class="sg-last-summary">${esc(tableSummary(t))}</p></div>
+    <div class="sg-last-text"><p class="sg-eyebrow">Sua última partida</p><h2>${esc(deck.name)}</h2>${commander ? `<p class="sg-last-commander">${esc(commander)}</p>` : ''}<p class="sg-last-summary">${esc(tableSummary(t))}</p></div>
     <button type="button" class="arena-btn primary big sg-again" data-lobby="again">▶ Jogar de novo</button>`;
 }
 
@@ -68,7 +74,9 @@ export function welcomeHTML(decks: { deck: DeckData; plan: string }[], selectedI
   return `<p class="sg-eyebrow">Bem-vindo à Mesa de Duelo</p><h2>Escolha seu primeiro deck</h2>
     <div class="sg-welcome-decks" role="group" aria-label="Decks para começar">${decks.map(({ deck }) => {
       const on = deck.id === chosen?.deck.id, art = deckArt(deck), colors = deckColors(deck);
-      return `<button type="button" class="sg-welcome-deck${on ? ' on' : ''}" data-welcome-deck="${esc(deck.id)}" aria-pressed="${on}"><span class="sg-welcome-art"${art ? ` style="background-image:url('${esc(art)}')"` : ''}>${colors.length ? `<span class="tile-colors">${colors.map(pip).join('')}</span>` : ''}</span><span class="sg-welcome-name">${esc(deck.name)}</span></button>`;
+      // A arte é a do comandante, e o nome dele vem embaixo do deck.
+      const commander = commanderName(deck);
+      return `<button type="button" class="sg-welcome-deck${on ? ' on' : ''}" data-welcome-deck="${esc(deck.id)}" aria-pressed="${on}"><span class="sg-welcome-art"${art ? ` style="background-image:url('${esc(art)}')"` : ''}>${colors.length ? `<span class="tile-colors">${colors.map(pip).join('')}</span>` : ''}</span><span class="sg-welcome-name">${esc(deck.name)}</span>${commander ? `<span class="sg-welcome-commander">${esc(commander)}</span>` : ''}</button>`;
     }).join('')}</div>
     <p class="sg-welcome-plan">${esc(chosen?.plan ?? '')}</p>
     <button type="button" class="arena-btn primary big sg-again" data-lobby="welcome-play">▶ Jogar com bots</button>`;

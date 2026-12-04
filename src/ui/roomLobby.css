@@ -115,21 +115,34 @@
 .sala-count button { width: 40px; height: 40px; border: 1px solid #ffffff24; border-radius: 10px; background: #ffffff08; color: var(--ink); font-size: 20px; cursor: pointer; }
 .sala-count button:disabled { opacity: .35; cursor: default; }
 
-.sala-bots { border: 1px solid #ffffff14; border-radius: 14px; background: color-mix(in srgb, var(--azul-0b1322, #0b1322) 69%, transparent); }
-.sala-bots summary { padding: 12px 16px; color: var(--gold-light); font-weight: 600; font-size: 14px; cursor: pointer; }
-.sala-bot-rows { display: grid; gap: 10px; padding: 0 16px 14px; }
-.sala-bot-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
-.sala-bot-name { min-width: 80px; padding-bottom: 8px; font: 600 15px var(--display); }
-.sala-bot-row label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
-.sala-bot-row select { min-height: 38px; max-width: 260px; padding: 4px 10px; border: 1px solid #ffffff1f; border-radius: 8px; background: #00000040; color: var(--ink); font: 500 13px var(--body); }
 
-/* Seu deck: a estante sobe por cima dos lugares; abre sozinha enquanto você ainda não escolheu. */
-.sala-drawer { display: none; }
-.room-lobby.decks-open .sala-drawer { position: fixed; inset: auto 0 0; z-index: 60; display: block; max-height: min(76vh, 720px); overflow: auto; padding: 0 max(16px, calc((100vw - 1120px) / 2)) 24px; border-top: 1px solid #f2b54c55; border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--azul-0a1120, #0a1120) 96%, transparent); box-shadow: 0 -30px 60px -10px #000c; animation: sala-drawer-in .22s ease-out; }
-.sala-drawer-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; height: 0; }
-.sala-drawer-bar .ghost-btn { margin-top: 14px; background: var(--azul-0a1120, #0a1120); }
-.sala-drawer-bar .ghost-btn { width: 38px; height: 38px; border: 1px solid #ffffff24; border-radius: 50%; }
-@keyframes sala-drawer-in { from { transform: translateY(40px); opacity: 0; } }
+/* Seu deck: uma janela por cima da sala, com os cards menores (cinco ou seis por linha) e a busca no alto. */
+.sala-decks-dialog { width: min(1180px, calc(100vw - 32px)); max-height: min(86vh, 860px); padding: 18px 22px 22px; overflow: auto; border: 1px solid #f2b54c55; border-radius: 18px; background: color-mix(in srgb, var(--azul-0a1120, #0a1120) 98%, transparent); color: var(--ink); box-shadow: 0 30px 80px #000c; }
+.sala-decks-dialog::backdrop { background: #000000b0; }
+.sala-decks-dialog[open] { animation: sala-drawer-in .2s ease-out; }
+.sala-decks-close { position: sticky; top: 0; z-index: 2; float: right; width: 38px; height: 38px; margin: -4px -6px 0 12px; border: 1px solid #ffffff24; border-radius: 50%; background: var(--azul-0a1120, #0a1120); }
+.room-lobby .sala-decks-dialog .deck-tiles { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.room-lobby .sala-decks-dialog .tile-art { aspect-ratio: 1.9; }
+.room-lobby .sala-decks-dialog .tile-info { padding: 9px 40px 10px 10px; gap: 4px; }
+.room-lobby .sala-decks-dialog .tile-name { font-size: 14.5px; line-height: 1.2; }
+.room-lobby .sala-decks-dialog .tile-meta { font-size: 12px; }
+@keyframes sala-drawer-in { from { transform: translateY(24px); opacity: 0; } }
+
+/* O balão de ajustes de um bot, preso ao card dele. */
+.sala-seat.pop-open { z-index: 5; }
+.sala-bot-pop { position: absolute; left: 8px; right: 8px; top: calc(100% - 10px); z-index: 10; display: grid; gap: 10px; padding: 14px; border: 1px solid #59b5ff66; border-radius: 14px; background: var(--azul-0c1424, #0c1424); box-shadow: 0 18px 40px #000b; animation: sala-pop-in .15s ease-out; }
+.sala-bot-pop::before { content: ''; position: absolute; top: -7px; left: 28px; width: 12px; height: 12px; border-left: 1px solid #59b5ff66; border-top: 1px solid #59b5ff66; background: inherit; transform: rotate(45deg); }
+.sala-bot-pop label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.sala-bot-pop select { min-height: 38px; width: 100%; padding: 4px 10px; border: 1px solid #ffffff1f; border-radius: 8px; background: #00000040; color: var(--ink); font: 500 13px var(--body); }
+.sala-pop-close { justify-self: end; min-height: 34px; padding: 4px 14px; border: 1px solid #ffffff24; border-radius: 999px; font-size: 13px; }
+@keyframes sala-pop-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* O seu nome: o lápis ao lado, e o campo no lugar dele enquanto você edita. */
+.sala-edit { margin-left: 6px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 14px; cursor: pointer; vertical-align: 1px; }
+.sala-edit:hover, .sala-edit:focus-visible { color: var(--gold-light); }
+.sala-rename { display: flex; align-items: center; gap: 6px; }
+.sala-rename .input-field { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; font: 600 15px var(--display); }
+.sala-rename .ghost-btn { min-height: 34px; padding: 4px 10px; border: 1px solid #ffffff24; border-radius: 8px; }
 
 .sala-foot { flex-wrap: wrap; }
 .sala-summary { margin: 0; padding: 5px 12px; border: 1px solid #ffffff1f; border-radius: 999px; background: #ffffff08; font-size: 13px; font-weight: 600; }
@@ -154,6 +167,5 @@
   .sala-actions { flex-wrap: wrap; width: 100%; }
   .sala-actions .arena-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
   .sala-actions [data-room=fill] { order: -1; flex-basis: 100%; }
-  .sala-bot-row select { max-width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .room-lobby.decks-open .sala-drawer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sala-decks-dialog[open], .sala-bot-pop { animation: none; } }

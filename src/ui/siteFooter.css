@@ -1,6 +1,29 @@
-.site-footer { position: relative; z-index: 1; width: min(1180px, 100%); margin: 48px auto 0; padding-top: 18px; border-top: 1px solid #ffffff14; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.site-footer p { margin: 0 0 8px; max-width: 90ch; }
-.site-footer strong { color: var(--azul-d8dfec, #d8dfec); font-weight: 600; }
-.site-footer a { color: var(--azul-d8dfec, #d8dfec); text-underline-offset: 2px; }
-.site-footer a:hover { color: var(--gold-light); }
-.site-footer .site-contact a { font-weight: 600; }
+/* O rodapé da tela inicial (a Taverna): madeira escura com a luz do lampião vindo de cima, a marca no centro, as cores de
+   mana, os caminhos da mesa, o contato em dourado e o aviso da Wizards embaixo. Desenho aprovado em docs/rodape.html (C). */
+/* Uma camada abaixo do conteúdo da tela inicial (z-index 1): o que sobe dele, como o balão de ajustes do bot, passa por cima do rodapé. */
+.site-footer { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; gap: 0; width: min(1180px, 100%); margin: 56px auto 0; padding: 44px 32px 28px; overflow: hidden; border-top: 1px solid #f2b54c40; border-radius: 22px 22px 0 0; background: linear-gradient(180deg, #1a1220 0%, #0d0a12 100%); color: #8f8578; text-align: center; isolation: isolate; }
+/* A luz do lampião, como na ilustração do Monte sua mesa. */
+.site-footer::before { content: ''; position: absolute; left: 50%; top: -130px; z-index: -1; width: min(680px, 120%); height: 260px; transform: translateX(-50%); background: radial-gradient(ellipse, #ffcf7a2e, transparent 70%); pointer-events: none; }
+.site-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--gold-light); font: 800 24px var(--display); text-decoration: none; }
+.site-brand .brand-mark { position: relative; width: 26px; height: 26px; border-radius: 7px; transform: rotate(45deg) scale(.9); box-shadow: 0 0 18px #f2b54c55, inset 0 0 0 2px #ffffff40; }
+.site-brand .brand-mark::after { content: ''; position: absolute; inset: 4px; border: 1px solid #ffffff30; border-radius: 4px; }
+.site-tag { margin: 10px 0 18px; color: #c9bfae; font-size: 14px; }
+.site-pips { display: flex; gap: 7px; margin-bottom: 22px; }
+.site-pips i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--pip); box-shadow: 0 0 8px var(--pip); }
+.site-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin-bottom: 22px; font-size: 14px; }
+.site-links :is(a, button) { padding: 2px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: #e7dccb; font: inherit; text-decoration: none; cursor: pointer; }
+.site-links :is(a, button):hover, .site-links :is(a, button):focus-visible { border-bottom-color: #f2b54c99; color: var(--gold-light); }
+.site-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 24px; }
+.site-social { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 15px; border: 1px solid #f2b54c33; border-radius: 999px; background: #f2b54c0d; color: #f6e2b8; font-size: 13px; font-weight: 600; text-decoration: none; }
+.site-social:hover, .site-social:focus-visible { border-color: #f2b54c80; background: #f2b54c1a; color: var(--gold-light); }
+.site-social svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.site-legal { max-width: 860px; margin: 0; padding-top: 16px; border-top: 1px solid #ffffff10; font-size: 11.5px; line-height: 1.65; }
+.site-legal a { color: #d9cdb8; text-underline-offset: 2px; }
+.site-legal a:hover { color: var(--gold-light); }
+
+@media (max-width: 560px) {
+  .site-footer { margin-top: 36px; padding: 32px 16px 22px; border-radius: 18px 18px 0 0; }
+  .site-brand { font-size: 21px; }
+  .site-tag { font-size: 13.5px; }
+  .site-links { gap: 8px 18px; }
+}

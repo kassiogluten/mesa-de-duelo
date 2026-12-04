@@ -5,7 +5,7 @@ import type { FRoom, MatchConfig, RoomSaying, RoomVisibility } from '../forge/cl
 import type { AiStyle } from '../aiStyle';
 import { cacheGet, fetchByNames } from '../scryfall';
 import { esc } from './cardtext';
-import { botSettingsHTML, chosenDeck, isHost, seatCountHTML, seatHTML, seatSlots, summaryText, tableControlsHTML, type BotDeckOption } from './roomSeatsView';
+import { chosenDeck, isHost, seatCountHTML, seatHTML, seatSlots, summaryText, tableControlsHTML, type BotDeckOption } from './roomSeatsView';
 import './roomLobby.css';
 import { finder } from './dom';
 
@@ -35,6 +35,8 @@ export interface RoomLobbyOptions {
   onConfig(config: MatchConfig, visibility: RoomVisibility): void;
   /** Os decks prontos que um bot pode usar no formato. */
   botDecks(format: DeckFormat): BotDeckOption[];
+  /** O seu nome na mesa, trocado no seu lugar. */
+  onRename(name: string): void;
 }
 
 export const SAYINGS: [RoomSaying, string][] = [['hello', 'Oi, pessoal!'], ['back', 'Já volto'], ['invite', 'Vou chamar mais gente'], ['glhf', 'Boa partida!']];
@@ -75,18 +77,17 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
   /** A estante "Seu deck" aberta por cima dos lugares; abre sozinha enquanto você não tem deck. */
   let decksOpen = false, myDeck = '';
-  /** Os ajustes dos bots abertos à mão continuam abertos quando a sala muda. */
-  let botsOpen = false;
+  /** O seu nome sendo editado e o lugar do bot com o balão de ajustes aberto (continuam assim quando a sala muda). */
+  let renaming = false, openBot: number | null = null;
   el.innerHTML = `<header class="room-lobby-head sala-head"><div class="sala-title"><p class="room-kicker" id="roomKicker"></p><h1 id="roomTitle"></h1></div>
       <div id="roomControls"></div>
       <div class="sala-invite"><span class="sala-code">Código <strong class="room-lobby-code" id="roomLobbyCode"></strong></span><button type="button" class="arena-btn secondary" data-room="copy">Convidar</button><button type="button" class="arena-btn secondary" data-room="share" hidden>Compartilhar</button><a class="arena-btn secondary" data-room="open-tab" target="_blank" rel="noopener" hidden>Abrir em outra aba</a></div>
       <input id="roomLinkField" class="input-field sala-link-field" readonly aria-label="Link de convite" tabindex="-1">
       <p class="room-share-help" id="roomShareHelp"></p></header>
     <div class="sala-table"><ol class="room-seat-grid sala-seats" id="roomSeatGrid" aria-label="Lugares da mesa"></ol><div id="roomCount"></div></div>
-    <div id="roomBots"></div>
     <div class="room-sayings" role="group" aria-labelledby="roomSayingsLabel"><span id="roomSayingsLabel">Mandar para a sala</span>${SAYINGS.map(([key, text]) => `<button type="button" class="ghost-btn" data-say="${key}">${esc(text)}</button>`).join('')}</div>
     <p class="sr-only" id="roomSaid" aria-live="polite"></p>
-    <div class="sala-drawer" id="roomDrawer"><div class="sala-drawer-bar"><button type="button" class="ghost-btn" data-room="decks-close" aria-label="Fechar a escolha do deck">✕</button></div><section class="room-decks" id="roomDecks" aria-labelledby="roomDecksTitle" hidden></section></div>
+    <dialog class="sala-decks-dialog" id="roomDrawer" aria-labelledby="roomDecksTitle"><button type="button" class="ghost-btn sala-decks-close" data-room="decks-close" aria-label="Fechar a escolha do deck">✕</button><section class="room-decks" id="roomDecks" aria-labelledby="roomDecksTitle" hidden></section></dialog>
     <footer class="room-lobby-foot sala-foot"><p class="sala-summary" id="roomSummary"></p><p class="room-progress" id="roomProgress"></p><p class="lobby-status" id="roomStatus" role="status" aria-live="polite"></p>
       <div class="sala-actions"><button type="button" class="arena-btn secondary" data-room="leave">Sair</button><button type="button" class="arena-btn secondary" data-room="fill" hidden></button><button type="button" class="arena-btn primary room-ready-btn" data-room="ready" aria-pressed="false" hidden>Pronto</button></div></footer>`;
   const $ = finder(el);
@@ -95,8 +96,19 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   /** Só troca o que mudou: redesenhar à toa fecharia os ajustes abertos e tiraria o foco de quem está escolhendo. */
   const setHTML = (selector: string, html: string) => { const node = $(selector); if (node.dataset.html !== html) { node.innerHTML = html; node.dataset.html = html; } };
   const bubbleOf = (seat: number) => { const s = said.get(seat); return s ? SAYINGS.find(([k]) => k === s.key)?.[1] : undefined; };
-  const drawSeats = (r: FRoom) => setHTML('#roomSeatGrid', seatSlots(r).map((slot, seat) => seatHTML(slot, seat, r, bubbleOf(seat))).join(''));
-  const setDecksOpen = (open: boolean) => { decksOpen = open; el.classList.toggle('decks-open', open); };
+  const drawSeats = (r: FRoom) => {
+    const ui = { renaming, openBot, botDecks: isHost(r) ? opts.botDecks(r.config.format) : [] };
+    setHTML('#roomSeatGrid', seatSlots(r).map((slot, seat) => seatHTML(slot, seat, r, bubbleOf(seat), ui)).join(''));
+  };
+  const drawer = $<HTMLDialogElement>('#roomDrawer');
+  const setDecksOpen = (open: boolean) => {
+    decksOpen = open;
+    if (open && !drawer.open && el.isConnected && !el.hidden) drawer.showModal();
+    if (!open && drawer.open) drawer.close();
+  };
+  drawer.addEventListener('close', () => { decksOpen = false; });
+  // Tocar fora da estante (no fundo escuro) fecha.
+  drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
 
   function render(next: FRoom | null) {
     const entering = !room && !!next;
@@ -104,11 +116,13 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     el.hidden = !next;
     if (!next) {
       for (const { timer } of said.values()) clearTimeout(timer);
-      said.clear(); setDecksOpen(false); myDeck = ''; botsOpen = false;
+      said.clear(); setDecksOpen(false); myDeck = ''; renaming = false; openBot = null;
       $('#roomStatus').textContent = '';
       return;
     }
-    const slots = seatSlots(next), host = isHost(next), newServer = next.bots !== undefined;
+    const slots = seatSlots(next), newServer = next.bots !== undefined;
+    // O balão fecha se o lugar deixou de ser bot (alguém entrou nele, ou voltou a ser de pessoa).
+    if (openBot !== null && !next.bots?.some(b => b.seat === openBot)) openBot = null;
     const mine = next.players.find((p, i) => (p.seat ?? i) === next.seat);
     const open = slots.filter(s => s.kind === 'open').length;
     const choosing = next.players.filter(p => p.ready === false).length;
@@ -121,7 +135,6 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     $('#roomKicker').textContent = next.lab ? 'Laboratório' : '';
     setHTML('#roomControls', next.lab ? '' : tableControlsHTML(next));
     setHTML('#roomCount', seatCountHTML(next));
-    setHTML('#roomBots', botSettingsHTML(next, host ? opts.botDecks(next.config.format) : [], botsOpen));
     $<HTMLAnchorElement>('[data-room=open-tab]').hidden = !next.lab;
     $<HTMLAnchorElement>('[data-room=open-tab]').href = roomLink(next.code);
     $('#roomLobbyCode').textContent = next.code;
@@ -152,8 +165,11 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
 
     // A estante abre sozinha enquanto você escolhe o deck e fecha quando ele chega ao seu lugar.
     const deckNow = mine && mine.ready !== false ? `${mine.commander ?? ''}|${mine.cover ?? ''}` : '';
-    if (!next.lab && !next.started && mine && !deckNow) setDecksOpen(true);
-    else if (deckNow !== myDeck && decksOpen) setDecksOpen(false);
+    // Só abre sozinha ao entrar sem deck ou quando o seu deck deixa de valer (o formato mudou): fechada à mão, fica
+    // fechada até você tocar em Escolher deck, mesmo que a sala mude (um lugar trocado para Pessoa, alguém que entra).
+    const lacking = !next.lab && !next.started && !!mine && !deckNow;
+    if (lacking && (entering || myDeck !== '')) setDecksOpen(true);
+    else if (deckNow && deckNow !== myDeck && decksOpen) setDecksOpen(false);
     myDeck = deckNow;
 
     const covers = [...next.players.map(p => p.cover), ...(next.bots ?? []).map(b => b.cover)];
@@ -216,6 +232,11 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
       if (room.bots !== undefined) opts.onFillBots();
       else { $<HTMLButtonElement>('[data-room=fill]').disabled = true; setStatus('Completando a mesa com computadores…', false); opts.onFillWithComputers(); }
     }
+    const botOpen = target.closest<HTMLElement>('[data-bot-open]');
+    if (botOpen && room) { const seat = Number(botOpen.dataset.botOpen); openBot = openBot === seat ? null : seat; drawSeats(room); el.querySelector<HTMLElement>('.sala-bot-pop select')?.focus(); return; }
+    // Tocar fora do balão fecha.
+    if (openBot !== null && room && !target.closest('.sala-bot-pop')) { openBot = null; drawSeats(room); }
+    if (action === 'rename' && room) { renaming = true; drawSeats(room); const field = el.querySelector<HTMLInputElement>('[data-rename] input'); field?.focus(); field?.select(); return; }
     const kind = target.closest<HTMLButtonElement>('[data-seat-kind]');
     if (kind && room && kind.getAttribute('aria-pressed') !== 'true') {
       const seat = Number(kind.dataset.seat);
@@ -249,8 +270,23 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     if (target.matches('[data-bot-style]')) { const seat = Number(target.dataset.botStyle); opts.onSeat(seat, botChoice(seat, { style: target.value as AiStyle })); }
     if (target.matches('[data-bot-bracket]')) { const seat = Number(target.dataset.botBracket); opts.onSeat(seat, botChoice(seat, { bracket: target.value ? Number(target.value) : undefined })); }
   });
-  el.addEventListener('toggle', e => { if ((e.target as HTMLElement).matches?.('.sala-bots')) botsOpen = (e.target as HTMLDetailsElement).open; }, true);
-  el.addEventListener('keydown', e => { if (e.key === 'Escape' && decksOpen && room && room.players.find(p => (p.seat ?? -1) === room!.seat)?.ready !== false) setDecksOpen(false); });
+  /** Guarda o nome digitado (vazio volta ao de antes) e sai da edição. */
+  function finishRename(save: boolean) {
+    if (!renaming || !room) return;
+    const name = el.querySelector<HTMLInputElement>('[data-rename] input')?.value.trim() ?? '';
+    renaming = false;
+    const mine = room.players.find(p => (p.seat ?? -1) === room!.seat);
+    if (save && name && name !== mine?.name) opts.onRename(name);
+    drawSeats(room);
+  }
+  el.addEventListener('submit', e => { if ((e.target as HTMLElement).matches('[data-rename]')) { e.preventDefault(); finishRename(true); } });
+  el.addEventListener('focusout', e => { if ((e.target as HTMLElement).closest('[data-rename]') && !(e.relatedTarget as HTMLElement | null)?.closest('[data-rename]')) finishRename(true); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && renaming) { e.preventDefault(); finishRename(false); } });
+  // O balão de ajustes do bot fecha com Esc e com um clique fora dele, em qualquer lugar da página (o topo, o rodapé).
+  const closeBot = () => { if (openBot === null || !room) return false; openBot = null; drawSeats(room); return true; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !renaming && closeBot()) el.querySelector<HTMLElement>('[data-bot-open]')?.focus(); });
+  // Pelo caminho do clique, que é o de quando ele aconteceu: o botão que abriu o balão já foi redesenhado e não está mais na página.
+  document.addEventListener('click', e => { if (!e.composedPath().includes(el)) closeBot(); });
   return { render, setStatus, decks: $('#roomDecks'), say(seat, key) {
     if (!room) return;
     const previous = said.get(seat);

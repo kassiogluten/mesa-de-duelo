@@ -1,6 +1,6 @@
 // Tela inicial (o Saguão, item 158): Nova mesa, Entrar com código, Jogar de novo e a mesa livre, e a sala de espera de cada partida.
 import { EVENTS, KEYS, PREFIXES, load, save } from '../storage';
-import { allDecks, hasCommandZone, isPrecon, readyDeckFits, loadUserDecks, saveUserDecks, type DeckData, type DeckFormat } from '../decks';
+import { allDecks, DECK_FORMATS, hasCommandZone, isPrecon, readyDeckFits, loadUserDecks, saveUserDecks, type DeckData, type DeckFormat } from '../decks';
 import { FORGE_URL, RequestError, type MatchConfig, type DeckValidation, type RoomInfo, type FRoom, type PublicRoom, type RoomSaying, type RoomVisibility } from '../forge/client';
 import { cacheGet, fetchByNames, fetchPrintings } from '../scryfall';
 import { mountAppHeader } from './appHeader';
@@ -14,7 +14,7 @@ import { contagemTexto } from '../salas/view';
 import { confirmLeaveRoom, mountRoomLobby } from './roomLobby';
 import { chosenDeck, seatSlots } from './roomSeatsView';
 import type { AiStyle } from '../aiStyle';
-import { missingCardData } from './deckStats';
+import { deckArt, missingCardData } from './deckStats';
 import { validateDeckLocal } from './deckRules';
 import { matchesQuery } from './deckFilters';
 import { ROOM_DECKS_SHELF, roomDeckTilesHTML, roomDecksHelp, type TileContext } from './lobbyView';
@@ -73,6 +73,8 @@ export interface LobbyOptions {
   onRoomBots(): void;
   /** Só o anfitrião: formato, duração, lugares e pública ou privada. */
   onRoomConfig(config: MatchConfig, visibility: RoomVisibility): void;
+  /** O seu nome na sala de espera. */
+  onRoomName(name: string): void;
   onDecks(action?: DeckAction, format?: DeckFormat): void;
   onEditDeck(deckId: string): void;
 }
@@ -113,6 +115,7 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     onFillBots: () => opts.onRoomBots(),
     onConfig: (config, visibility) => opts.onRoomConfig(config, visibility),
     botDecks,
+    onRename: name => { save(KEYS.name, name); prefsChanged(); opts.onRoomName(name); },
   });
   // Na sala de espera os avisos (alguém voltou, erro do servidor) aparecem nela.
   const setStatus = (message: string, error = false) => { $('#status').textContent = message; $('#status').classList.toggle('error', error); roomLobby.setStatus(message, error); };
@@ -122,9 +125,16 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   /** A mesa que o Jogar de novo refaz: a última que você começou, ou, para quem já jogou antes, você e bots com o deck lembrado. */
   function againTable(): { table: LastTable; deck: DeckData } | null {
     const last = lastTable();
-    const table = last ?? (load(KEYS.played) ? newTable(null, rememberedDeck('commander')?.id ?? '') : null);
+    const table = last ?? (load(KEYS.played) ? playedTable() : null);
     const deck = table && allDecks().find(d => d.id === table.deckId && fitsIn(d, table.config.format));
     return table && deck ? { table, deck } : null;
+  }
+  /** Quem já jogou, mas nunca criou uma mesa (só entrou na de alguém): você e bots, com o deck lembrado (o de Commander primeiro). */
+  function playedTable(): LastTable | null {
+    const f = (['commander', ...DECK_FORMATS.filter(x => x !== 'commander')] as DeckFormat[]).find(x => rememberedDeck(x));
+    if (!f) return null;
+    const count = hasCommandZone(f) ? 4 : 2;
+    return newTable({ config: { format: f, matchLength: 'bo1', playerCount: count }, visibility: 'private', seats: [], deckId: '' }, rememberedDeck(f)!.id);
   }
   /** Quem criou a sala tocou em Começar: a mesa fica guardada para o Jogar de novo. */
   function rememberTable() {
@@ -245,10 +255,20 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   }
 
   // ---------- Desenho ----------
+  /** Os decks da última partida cujas cartas já foram pedidas, para não pedir de novo a cada redesenho. */
+  const artRequested = new Set<string>();
   function renderLast() {
     const el = $('#sgLast'), again = againTable();
     el.classList.toggle('welcome', !again);
-    if (again) { el.innerHTML = lastTableHTML(again.table, again.deck); return; }
+    if (again) {
+      el.innerHTML = lastTableHTML(again.table, again.deck);
+      // Deck que chegou depois (da conta, de outra aba, ou montado agora): sem os dados do comandante não há arte; busca e redesenha.
+      if (!deckArt(again.deck) && !artRequested.has(again.deck.id)) {
+        artRequested.add(again.deck.id);
+        void fetchByNames([...(again.deck.commanders ?? []), ...again.deck.cards].map(c => c.name)).then(renderLast).catch(() => {});
+      }
+      return;
+    }
     const decks = welcomeDecks(allDecks());
     el.innerHTML = decks.length ? welcomeHTML(decks, welcomeId) : '';
     el.hidden = !decks.length;
@@ -339,6 +359,9 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
     if (picked && !busy && waitingRoom) { const deck = allDecks().find(d => d.id === picked); if (deck) void chooseInRoom(deck); return; }
     const peek = target.closest<HTMLElement>('[data-peek]')?.dataset.peek;
     if (peek && !busy && waitingRoom) { const deck = allDecks().find(d => d.id === peek); if (deck) peekDeck(deck); return; }
+    // Como jogar, no rodapé: o mesmo tour do menu ⋯.
+    // No quadro seguinte: o mesmo clique, chegando ao documento, fecharia o tour que acabou de abrir.
+    if (target.closest('[data-footer-tour]')) { requestAnimationFrame(startTour); return; }
     const action = target.closest<HTMLButtonElement>('[data-lobby]');
     if (!action || action.disabled) return;
     const what = action.dataset.lobby;

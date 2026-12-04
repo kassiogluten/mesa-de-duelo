@@ -118,7 +118,7 @@ export const KEYS = {
   netTab: 'mesa:netTab',
   /** Endereço do servidor escolhido à mão. Tela inicial (contra outra pessoa) e Salas. */
   forgeUrl: 'mesa:forgeUrl',
-  /** '1' depois da primeira partida: some com as boas-vindas e mostra o atalho de jogar de novo. Tela inicial. */
+  /** '1' depois da primeira partida (criando a mesa ou entrando na de alguém): some com as boas-vindas e mostra a última partida. Tela inicial. */
   played: 'mesa:played',
   /** A última mesa que você criou e começou (formato, lugares de pessoa e de bot, deck), para o Jogar de novo. Tela inicial. */
   lastTable: 'mesa:lastTable',

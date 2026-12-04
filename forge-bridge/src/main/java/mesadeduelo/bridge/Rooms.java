@@ -332,6 +332,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "room-seat" -> roomBots(ch, msg);
                 case "room-bots" -> roomBots(ch, null);
                 case "room-config" -> roomConfig(ch, msg);
+                case "room-name" -> roomName(ch, name(msg));
                 case "room-ready" -> roomReady(ch, !msg.has("on") || msg.get("on").getAsBoolean());
                 case "room-say" -> say(ch, MatchConfig.string(msg, "key"));
                 case "chat", "chat-mute", "chat-state" -> {
@@ -633,6 +634,16 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         if (s == null) return;
         RoomBots.configure(s, s.seatOf(ch), MatchConfig.parse(msg.get("config")), msg.has("visibility") ? publicRoom(msg) : s.isPublic());
         Log.of(s).info("Sala %s: %s, %d lugares, %s", s.code, s.config.format(), s.config.playerCount(), s.isPublic() ? "pública" : "privada");
+        broadcastRoom(s);
+        s.markDirty();
+    }
+
+    /** {type:"room-name", name}: troca o nome do próprio lugar na sala de espera (a Nova mesa entra com o nome guardado ou "Jogador"). */
+    private synchronized void roomName(Channel ch, String name) {
+        Session s = byChannel.get(ch);
+        Seat seat = s == null ? null : s.seatOf(ch);
+        if (seat == null || !s.isRoom() || s.isLab() || s.started() || name.equals(seat.name)) return;
+        seat.name = name;
         broadcastRoom(s);
         s.markDirty();
     }
