@@ -12,12 +12,14 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Partida fechada não pode deixar o jogo do Forge rodando: no Commander contra 3 computadores, depois que a pessoa
- * desiste, só os computadores jogam, e o pedido de parar (lido quando o jogo espera uma pessoa) nunca era lido. O jogo
- * seguia sozinho, gastando CPU, depois de a partida sumir (produção, 04/12/2026).
+ * Nenhum jogo do Forge fica rodando sem pessoa: no Commander contra 3 computadores, depois que a pessoa desistia, só os
+ * computadores jogavam, e o pedido de parar (lido quando o jogo espera uma pessoa) nunca era lido. O jogo seguia sozinho,
+ * gastando CPU, mesmo depois de a partida fechar (produção, 04/12/2026).
  */
 public class GhostGameTest {
     @BeforeClass public static void engine() { BridgeRulesTest.engine(); }
+
+    private static final String START = "{\"type\":\"start\",\"config\":{\"format\":\"commander\",\"matchLength\":\"bo1\",\"playerCount\":4},\"you\":\"commander-zumbis\"}";
 
     private static JsonObject session(EmbeddedChannel ch) throws InterruptedException {
         long until = System.currentTimeMillis() + 20_000;
@@ -40,20 +42,40 @@ public class GhostGameTest {
         return test.getAsBoolean();
     }
 
-    @Test public void leavingAfterConcedingStopsTheComputersGame() throws Exception {
+    /** Começa o Commander contra 3 computadores e devolve a sessão, com o jogo do Forge já criado. */
+    private static Session start(Rooms rooms, EmbeddedChannel ch) throws InterruptedException {
+        rooms.onMessage(ch, START);
+        Session s = rooms.session(session(ch).get("code").getAsString());
+        assertNotNull(s);
+        assertTrue("o jogo do Forge começa", waitFor(() -> s.match != null && s.match.getGame() != null, 20_000));
+        return s;
+    }
+
+    @Test public void whenNoPersonIsLeftTheGameEndsWithTheComputersWinning() throws Exception {
         Rooms rooms = new Rooms();
         EmbeddedChannel ch = new EmbeddedChannel();
         try {
-            rooms.onMessage(ch, "{\"type\":\"start\",\"config\":{\"format\":\"commander\",\"matchLength\":\"bo1\",\"playerCount\":4},\"you\":\"commander-zumbis\"}");
-            String code = session(ch).get("code").getAsString();
-            Session s = rooms.session(code);
-            assertNotNull(s);
-            assertTrue("o jogo do Forge começa", waitFor(() -> s.match != null && s.match.getGame() != null, 20_000));
+            Session s = start(rooms, ch);
             Game game = s.match.getGame();
             rooms.onMessage(ch, "{\"type\":\"concede\"}");
-            assertTrue("a pessoa sai do jogo", waitFor(() -> game.getRegisteredPlayers().get(0).hasLost(), 20_000)); // o Forge põe as pessoas antes dos computadores
-            assertFalse("com 3 computadores, o jogo continua entre eles", game.isGameOver());
+            assertTrue("sem pessoa no jogo, ele termina sem esperar os computadores", waitFor(game::isGameOver, 15_000));
+            var winner = game.getOutcome().getWinningPlayer();
+            assertNotNull("vence um computador, não é empate", winner);
+            assertNotSame(s.seats[0].registered, winner);
+            assertTrue("a série acaba e a mesa vai para o resultado", waitFor(s::matchOver, 10_000));
+        } finally {
+            rooms.onMessage(ch, "{\"type\":\"leave\"}");
+            ch.finishAndReleaseAll();
+        }
+    }
 
+    @Test public void closingTheMatchEndsTheForgeGame() throws Exception {
+        Rooms rooms = new Rooms();
+        EmbeddedChannel ch = new EmbeddedChannel();
+        try {
+            Session s = start(rooms, ch);
+            Game game = s.match.getGame();
+            String code = s.code;
             rooms.onMessage(ch, "{\"type\":\"leave\"}");
             assertNull("a partida fecha", rooms.session(code));
             assertTrue("o jogo do Forge termina junto com a partida", waitFor(game::isGameOver, 15_000));
