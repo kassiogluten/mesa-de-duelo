@@ -57,7 +57,8 @@ final class Session {
     volatile Seat[] seats;
     /** Decks dos computadores: os da partida contra a IA ou os que completaram a sala ({@link #fillWithComputers}). */
     private volatile List<Deck> aiDecks;
-    final MatchConfig config;
+    /** Formato, duração e lugares; na sala de espera, o anfitrião ainda pode mudar ({@link RoomBots#configure}). */
+    volatile MatchConfig config;
     final AtomicLong stateVersion = new AtomicLong();
     final VisibleEvents events = new VisibleEvents(this::markDirty, stateVersion::get);
     /** Os números de cada jogador (dano, remoções, anulações...) para o fim do jogo e o histórico. */
@@ -218,6 +219,7 @@ final class Session {
     List<Deck> aiDecks() { return aiDecks; }
     List<String> aiNames() { return aiNames; }
     boolean isPublic() { return room && publicRoom; }
+    void publicRoom(boolean on) { publicRoom = on; }
     long createdAt() { return createdAt; }
     /**
      * Entra na lista de salas públicas, com alguém conectado: com lugar, para entrar, ou já com a partida

@@ -96,3 +96,7 @@
   .sl-situacao { width: 100%; overflow-x: auto; }
   .sl-situacao button { flex: 1; padding: 6px 10px; }
 }
+/* Lugar de bot numa sala que ainda não começou (item 158): o robô, ou a arte do deck escolhido para ele. */
+.sl-lugar.bot { background: color-mix(in srgb, var(--glow) 14%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--glow) 45%, transparent); color: var(--azul-9fd4ff, #9fd4ff); }
+.sl-lugar.bot.com-arte { box-shadow: 0 0 0 2px color-mix(in srgb, var(--glow) 70%, transparent); }
+.sl-lugar.bot svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }

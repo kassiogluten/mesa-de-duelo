@@ -219,6 +219,11 @@ const lobby = mountLobby(document.querySelector('#scrLobby')!, {
   onSay: key => connection.client?.send({ type: 'room-say', key }),
   onFillWithComputers: () => connection.client?.send({ type: 'fill-computers' }),
   onReady: on => connection.client?.send({ type: 'room-ready', on }),
+  onRoomSeat: (seat, choice) => connection.client?.send(choice.kind === 'person' ? { type: 'room-seat', seat, kind: 'person' }
+    : { type: 'room-seat', seat, kind: 'bot', ...(choice.style ? { style: choice.style } : {}),
+      ...(choice.deck ? { deck: aiDeck(choice.deck), bracket: deckBracket(choice.deck) } : choice.bracket ? { bracket: choice.bracket } : {}) }),
+  onRoomBots: () => connection.client?.send({ type: 'room-bots' }),
+  onRoomConfig: (config, visibility) => connection.client?.send({ type: 'room-config', config, visibility }),
   onDecks: (action = 'library', format) => { builder.open({action, format}); show('decks'); },
   onEditDeck: deckId => { builder.open({action: 'edit', deckId}); show('decks'); },
 });

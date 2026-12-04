@@ -159,6 +159,7 @@
     --azul-c3c9d6: oklch(from #c3c9d6 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-c3cddd: oklch(from #c3cddd l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-9fd3ff: oklch(from #9fd3ff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-9fd4ff: oklch(from #9fd4ff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-c9d0de: oklch(from #c9d0de l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-9fd8ff: oklch(from #9fd8ff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-c7d2e4: oklch(from #c7d2e4 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
@@ -189,6 +190,8 @@
     --azul-e6eeff: oklch(from #e6eeff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-e8edf5: oklch(from #e8edf5 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
     --azul-f3f6ff: oklch(from #f3f6ff l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-0b1322: oklch(from #0b1322 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
+    --azul-0a1120: oklch(from #0a1120 l calc(c * var(--tema-c, 1)) calc(h + var(--tema-h)));
   }
   :root[data-tema='esmeralda'] { --tema-h: -105; --mat-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 160px 160px; }
   :root[data-tema='violeta'] { --tema-h: 30; --mat-textura: radial-gradient(circle, #ffffff05 1.2px, transparent 1.8px) 0 0 / 18px 18px; }

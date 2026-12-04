@@ -761,6 +761,8 @@ export type ClientMessage =
   | ({ type: 'room-seat'; seat: number } & RoomSeatChoice)
   /** Só o anfitrião: os lugares vagos ganham bots com deck sorteado; a partida não começa sozinha (item 158). */
   | { type: 'room-bots' }
+  /** Só o anfitrião, antes de começar: formato, duração, lugares e pública ou privada; mudando o formato, todos escolhem o deck de novo (item 158). */
+  | { type: 'room-config'; config: MatchConfig; visibility?: RoomVisibility }
   | { type: 'validate-deck'; requestId: string; format: DeckFormat; deck: unknown }
   | { type: 'lookup-room'; requestId: string; code: string }
   | { type: 'list-rooms'; requestId: string }

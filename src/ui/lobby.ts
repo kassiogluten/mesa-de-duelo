@@ -10,6 +10,7 @@ import { openDeckPreview } from './deckPreview';
 import { joinableRooms, watchableRooms } from './publicRooms';
 import { contagemTexto } from '../salas/view';
 import { confirmLeaveRoom, mountRoomLobby } from './roomLobby';
+import type { AiStyle } from '../aiStyle';
 import { deckArt, deckColors, missingCardData } from './deckStats';
 import { deckBracket, isBracket, type Bracket } from '../brackets';
 import { validateDeckLocal } from './deckRules';
@@ -68,8 +69,14 @@ export interface LobbyOptions {
   onSay(key: RoomSaying): void;
   /** Na sala de espera, o anfitrião completa os lugares vazios com computadores. */
   onFillWithComputers(): void;
-  /** Pronto (ou não) na sala de espera. */
+  /** Pronto (ou não) na sala de espera; o do anfitrião é o Começar. */
   onReady(on: boolean): void;
+  /** Só o anfitrião: pessoa ou bot num lugar (item 158), com o deck pronto escolhido para o bot. */
+  onRoomSeat(seat: number, choice: { kind: 'person' } | { kind: 'bot'; deck?: DeckData; style?: AiStyle; bracket?: number }): void;
+  /** Só o anfitrião: os lugares vagos ganham bots. */
+  onRoomBots(): void;
+  /** Só o anfitrião: formato, duração, lugares e pública ou privada. */
+  onRoomConfig(config: MatchConfig, visibility: RoomVisibility): void;
   onDecks(action?: DeckAction, format?: DeckFormat): void;
   onEditDeck(deckId: string): void;
 }
@@ -129,7 +136,15 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   const $ = finder(root);
   mountDeckLayout($('#deckLayoutControl'), $('.deck-collection'), KEYS.deckLayoutHome);
   const motion = createHomeMotion(root);
-  const roomLobby = mountRoomLobby($('#roomLobby'), {onSay: key => opts.onSay(key), onFillWithComputers: () => opts.onFillWithComputers(), onReady: on => opts.onReady(on), onLeave: () => { opts.onCancelRoom(); waitingRoom = null; refresh(); }});
+  const roomLobby = mountRoomLobby($('#roomLobby'), {onSay: key => opts.onSay(key), onFillWithComputers: () => opts.onFillWithComputers(), onReady: on => opts.onReady(on), onLeave: () => { opts.onCancelRoom(); waitingRoom = null; refresh(); },
+    onSeat: (seat, choice) => {
+      if (choice.kind === 'person') { opts.onRoomSeat(seat, choice); return; }
+      const { deckId, ...rest } = choice;
+      opts.onRoomSeat(seat, { ...rest, ...(deckId ? { deck: allDecks().find(d => d.id === deckId) } : {}) });
+    },
+    onFillBots: () => opts.onRoomBots(),
+    onConfig: (config, visibility) => opts.onRoomConfig(config, visibility),
+    botDecks: f => allDecks().filter(d => d.builtin && fitsIn(d, f)).map(d => ({ id: d.id, name: d.name }))});
   $('#netName').setAttribute('value', load(KEYS.name) ?? '');
   // O nome veio da conta (outro aparelho, ou o primeiro nome do Google): atualiza o campo, se ninguém estiver digitando.
   addEventListener(EVENTS.prefsSincronizadas, () => {
@@ -746,7 +761,15 @@ export function mountLobby(root: HTMLElement, opts: LobbyOptions): Lobby {
   }, showRoom(nextRoom) {
     preflight++;
     if (!nextRoom) { roomDeckId = ''; roomQuery = ''; choosingDeck = false; }
+    const formatChanged = !!nextRoom && !!waitingRoom && !nextRoom.lab && nextRoom.config.format !== waitingRoom.config.format;
     waitingRoom = nextRoom;
+    // O anfitrião mudou o formato: todos escolhem de novo; quem já tem um deck lembrado para o formato senta com ele.
+    if (formatChanged && mySeat()?.ready === false) {
+      const remembered = load(PREFIXES.deck + nextRoom!.config.format);
+      const deck = allDecks().find(d => d.id === remembered && fitsIn(d, nextRoom!.config.format));
+      roomDeckId = '';
+      if (deck) queueMicrotask(() => void chooseInRoom(deck));
+    }
     // A partida começou (ou a sala acabou) com a pergunta de sair aberta: não há mais de onde sair.
     if (!nextRoom) document.querySelector<HTMLDialogElement>('dialog.room-leave')?.close();
     if (nextRoom && !nextRoom.lab) { mode = 'net'; format = nextRoom.config.format; matchLength = nextRoom.config.matchLength; playerCount = nextRoom.config.playerCount ?? nextRoom.capacity ?? 2; }

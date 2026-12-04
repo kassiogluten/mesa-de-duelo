@@ -1,14 +1,15 @@
-import { cardInfo } from '../cards';
-import { FORMAT_LABEL, type DeckFormat } from '../decks';
-import type { FRoom, RoomSaying } from '../forge/client';
+// Sala de espera (item 158): a mesa antes de começar, com os lugares de pessoas e bots, os ajustes do anfitrião, o convite e o Começar.
+import type { DeckFormat } from '../decks';
+import { hasCommandZone } from '../decks';
+import type { FRoom, MatchConfig, RoomSaying, RoomVisibility } from '../forge/client';
+import type { AiStyle } from '../aiStyle';
 import { cacheGet, fetchByNames } from '../scryfall';
 import { esc } from './cardtext';
-import { bracketLabel, isBracket } from '../brackets';
-import { bracketTitle } from './deckStats';
+import { botSettingsHTML, chosenDeck, isHost, seatCountHTML, seatHTML, seatSlots, summaryText, tableControlsHTML, type BotDeckOption } from './roomSeatsView';
 import './roomLobby.css';
 import { finder } from './dom';
 
-/** Lobby da sala em rede: o que se vê depois de criar ou entrar, até a mesa encher e a partida começar. */
+/** Lobby da sala em rede: o que se vê depois de criar ou entrar, até a partida começar. */
 export interface RoomLobby {
   render(room: FRoom | null): void;
   /** Balão de mensagem pronta sobre o lugar de quem mandou. */
@@ -17,13 +18,23 @@ export interface RoomLobby {
   /** Onde a tela inicial desenha a prateleira "Seu deck", para escolher ou trocar o deck sem sair da sala. */
   readonly decks: HTMLElement;
 }
+/** Pessoa ou bot num lugar; o deck do bot pelo id do deck pronto (a tela inicial manda o deck). */
+export type SeatChoice = { kind: 'person' } | { kind: 'bot'; deckId?: string; style?: AiStyle; bracket?: number };
 export interface RoomLobbyOptions {
   onSay(key: RoomSaying): void;
   onLeave(): void;
-  /** O anfitrião completa os lugares vazios com computadores e a partida começa. */
+  /** Servidores antigos (sem lugares de bot): completa os lugares vazios com computadores e a partida começa. */
   onFillWithComputers(): void;
-  /** Pronto (ou não) no próprio lugar: a partida começa com a mesa cheia e todos prontos. */
+  /** Pronto (ou não) no próprio lugar; o do anfitrião é o Começar. */
   onReady(on: boolean): void;
+  /** Só o anfitrião: pessoa ou bot num lugar vago ou de bot. */
+  onSeat(seat: number, choice: SeatChoice): void;
+  /** Só o anfitrião: os lugares vagos ganham bots. */
+  onFillBots(): void;
+  /** Só o anfitrião: formato, duração, lugares e pública ou privada. */
+  onConfig(config: MatchConfig, visibility: RoomVisibility): void;
+  /** Os decks prontos que um bot pode usar no formato. */
+  botDecks(format: DeckFormat): BotDeckOption[];
 }
 
 export const SAYINGS: [RoomSaying, string][] = [['hello', 'Oi, pessoal!'], ['back', 'Já volto'], ['invite', 'Vou chamar mais gente'], ['glhf', 'Boa partida!']];
@@ -31,9 +42,6 @@ export const SAYINGS: [RoomSaying, string][] = [['hello', 'Oi, pessoal!'], ['bac
 const SAID_MS = 6000;
 /** Igual ao intervalo mínimo da ponte: antes disso, outro clique seria ignorado lá. */
 const SAY_EVERY_MS = 1500;
-const formatName = (f: DeckFormat) => FORMAT_LABEL[f];
-const ptName = (name: string) => cacheGet(name)?.pt?.name || name;
-const artOf = (name: string | undefined) => { const sc = name ? cacheGet(name) : null; return sc ? cardInfo(sc).artCrop : undefined; };
 /** Link de convite: abre a tela inicial já na sala (veja o "?sala=" em main.ts). */
 export const roomLink = (code: string) => `${location.origin}/?sala=${encodeURIComponent(code)}`;
 
@@ -65,92 +73,133 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
   const said = new Map<number, { key: RoomSaying; timer: ReturnType<typeof setTimeout> }>();
   const requested = new Set<string>();
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-  el.innerHTML = `<header class="room-lobby-head"><p class="room-kicker" id="roomKicker"></p><h1>Sala <strong class="room-lobby-code" id="roomLobbyCode"></strong></h1><p class="room-progress" id="roomProgress"></p></header>
-    <section class="room-share" aria-labelledby="roomShareTitle"><h2 id="roomShareTitle">Chame quem falta</h2>
-      <div class="room-link-row"><input id="roomLinkField" class="input-field" readonly aria-label="Link de convite"><button type="button" class="arena-btn primary" data-room="copy">Copiar link</button><button type="button" class="arena-btn secondary" data-room="share" hidden>Compartilhar</button><a class="arena-btn secondary" data-room="open-tab" target="_blank" rel="noopener" hidden>Abrir em outra aba</a></div>
-      <p class="room-share-help" id="roomShareHelp"></p></section>
-    <ol class="room-seat-grid" id="roomSeatGrid" aria-label="Lugares da mesa"></ol>
+  /** A estante "Seu deck" aberta por cima dos lugares; abre sozinha enquanto você não tem deck. */
+  let decksOpen = false, myDeck = '';
+  /** Os ajustes dos bots abertos à mão continuam abertos quando a sala muda. */
+  let botsOpen = false;
+  el.innerHTML = `<header class="room-lobby-head sala-head"><div class="sala-title"><p class="room-kicker" id="roomKicker"></p><h1 id="roomTitle"></h1></div>
+      <div id="roomControls"></div>
+      <div class="sala-invite"><span class="sala-code">Código <strong class="room-lobby-code" id="roomLobbyCode"></strong></span><button type="button" class="arena-btn secondary" data-room="copy">Convidar</button><button type="button" class="arena-btn secondary" data-room="share" hidden>Compartilhar</button><a class="arena-btn secondary" data-room="open-tab" target="_blank" rel="noopener" hidden>Abrir em outra aba</a></div>
+      <input id="roomLinkField" class="input-field sala-link-field" readonly aria-label="Link de convite" tabindex="-1">
+      <p class="room-share-help" id="roomShareHelp"></p></header>
+    <div class="sala-table"><ol class="room-seat-grid sala-seats" id="roomSeatGrid" aria-label="Lugares da mesa"></ol><div id="roomCount"></div></div>
+    <div id="roomBots"></div>
     <div class="room-sayings" role="group" aria-labelledby="roomSayingsLabel"><span id="roomSayingsLabel">Mandar para a sala</span>${SAYINGS.map(([key, text]) => `<button type="button" class="ghost-btn" data-say="${key}">${esc(text)}</button>`).join('')}</div>
     <p class="sr-only" id="roomSaid" aria-live="polite"></p>
-    <footer class="room-lobby-foot"><p class="lobby-status" id="roomStatus" role="status" aria-live="polite"></p><button type="button" class="arena-btn secondary" data-room="leave">Sair da sala</button><button type="button" class="arena-btn secondary" data-room="fill" hidden></button><button type="button" class="arena-btn primary room-ready-btn" data-room="ready" aria-pressed="false" hidden>Pronto</button></footer>
-    <section class="room-decks" id="roomDecks" aria-labelledby="roomDecksTitle" hidden></section>`;
+    <div class="sala-drawer" id="roomDrawer"><div class="sala-drawer-bar"><button type="button" class="ghost-btn" data-room="decks-close" aria-label="Fechar a escolha do deck">✕</button></div><section class="room-decks" id="roomDecks" aria-labelledby="roomDecksTitle" hidden></section></div>
+    <footer class="room-lobby-foot sala-foot"><p class="sala-summary" id="roomSummary"></p><p class="room-progress" id="roomProgress"></p><p class="lobby-status" id="roomStatus" role="status" aria-live="polite"></p>
+      <div class="sala-actions"><button type="button" class="arena-btn secondary" data-room="leave">Sair</button><button type="button" class="arena-btn secondary" data-room="fill" hidden></button><button type="button" class="arena-btn primary room-ready-btn" data-room="ready" aria-pressed="false" hidden>Pronto</button></div></footer>`;
   const $ = finder(el);
   $('[data-room=share]').hidden = typeof navigator.share !== 'function';
 
-  function seatsHTML(r: FRoom) {
-    const capacity = r.capacity ?? r.config.playerCount ?? 2;
-    return Array.from({length: capacity}, (_, seat) => {
-      const player = r.players.find((p, i) => (p.seat ?? i) === seat);
-      if (!player) return `<li class="room-seat open"><span class="seat-art" aria-hidden="true"><span class="seat-plus">+</span></span><span class="seat-info"><strong class="seat-name">Lugar livre</strong><span class="seat-state">Aguardando jogador…</span></span></li>`;
-      const art = artOf(player.cover), me = seat === r.seat, bubble = said.get(seat);
-      const tags = [seat === 0 ? 'Anfitrião' : '', me ? 'Você' : ''].filter(Boolean);
-      const commander = player.commander?.split(' + ').map(ptName).join(' + ');
-      // Pontes antigas não mandam ready: lá todo mundo entrava com deck.
-      const choosing = player.ready === false;
-      const confirmed = !choosing && player.confirmed === true;
-      const state = !player.connected ? 'Reconectando…' : choosing ? (me ? 'Escolha seu deck abaixo' : 'Escolhendo o deck…')
-        : confirmed ? '✓ Pronto' : player.confirmed === false ? (me ? 'Toque em Pronto para começar' : 'Ainda não está pronto') : 'Na sala';
-      return `<li class="room-seat${me ? ' me' : ''}${player.connected ? '' : ' away'}${choosing ? ' choosing' : ''}${confirmed ? ' confirmed' : ''}"><span class="seat-art"${art ? ` style="background-image:url('${esc(art)}')"` : ''} aria-hidden="true"></span><span class="seat-info">${tags.length ? `<span class="seat-tags">${tags.map(t => `<span>${t}</span>`).join('')}</span>` : ''}<strong class="seat-name">${esc(player.name)}</strong>${commander ? `<span class="seat-commander">${esc(commander)}</span>` : ''}${isBracket(player.bracket) ? `<span class="deck-bracket seat-bracket" title="${esc(bracketTitle(player.bracket))}">${bracketLabel(player.bracket)}</span>` : ''}<span class="seat-state">${state}</span></span>${bubble ? `<span class="seat-bubble">${esc(SAYINGS.find(([k]) => k === bubble.key)?.[1] ?? '')}</span>` : ''}</li>`;
-    }).join('');
-  }
+  /** Só troca o que mudou: redesenhar à toa fecharia os ajustes abertos e tiraria o foco de quem está escolhendo. */
+  const setHTML = (selector: string, html: string) => { const node = $(selector); if (node.dataset.html !== html) { node.innerHTML = html; node.dataset.html = html; } };
+  const bubbleOf = (seat: number) => { const s = said.get(seat); return s ? SAYINGS.find(([k]) => k === s.key)?.[1] : undefined; };
+  const drawSeats = (r: FRoom) => setHTML('#roomSeatGrid', seatSlots(r).map((slot, seat) => seatHTML(slot, seat, r, bubbleOf(seat))).join(''));
+  const setDecksOpen = (open: boolean) => { decksOpen = open; el.classList.toggle('decks-open', open); };
+
   function render(next: FRoom | null) {
     const entering = !room && !!next;
     room = next;
     el.hidden = !next;
     if (!next) {
-      for (const {timer} of said.values()) clearTimeout(timer);
-      said.clear(); $('#roomStatus').textContent = '';
+      for (const { timer } of said.values()) clearTimeout(timer);
+      said.clear(); setDecksOpen(false); myDeck = ''; botsOpen = false;
+      $('#roomStatus').textContent = '';
       return;
     }
-    const capacity = next.capacity ?? next.config.playerCount ?? 2, full = next.players.length >= capacity;
+    const slots = seatSlots(next), host = isHost(next), newServer = next.bots !== undefined;
+    const mine = next.players.find((p, i) => (p.seat ?? i) === next.seat);
+    const open = slots.filter(s => s.kind === 'open').length;
     const choosing = next.players.filter(p => p.ready === false).length;
     // Pontes antigas não mandam confirmed: lá a partida começava sozinha, sem Pronto.
     const usesReady = !next.lab && next.players.some(p => p.confirmed !== undefined);
-    const waiting = usesReady ? next.players.filter(p => p.ready !== false && !p.confirmed).length : 0;
-    const mine = next.players.find((p, i) => (p.seat ?? i) === next.seat);
-    $('#roomKicker').textContent = next.lab ? 'Sala de teste · Laboratório' : `${next.public ? 'Sala pública' : 'Sala privada'} · ${formatName(next.config.format)} · ${next.config.matchLength === 'bo3' ? 'Melhor de três' : 'Partida única'}`;
-    $('#roomShareTitle').textContent = next.lab ? 'Chame o outro lado' : 'Chame quem falta';
+    const waiting = usesReady ? next.players.filter(p => p !== mine && p.ready !== false && !p.confirmed).length : 0;
+
+    const hostName = next.players.find((p, i) => (p.seat ?? i) === 0)?.name;
+    $('#roomTitle').textContent = next.lab ? 'Sala de teste' : next.seat === 0 ? 'Sua mesa' : `Mesa de ${hostName ?? 'quem criou'}`;
+    $('#roomKicker').textContent = next.lab ? 'Laboratório' : '';
+    setHTML('#roomControls', next.lab ? '' : tableControlsHTML(next));
+    setHTML('#roomCount', seatCountHTML(next));
+    setHTML('#roomBots', botSettingsHTML(next, host ? opts.botDecks(next.config.format) : [], botsOpen));
     $<HTMLAnchorElement>('[data-room=open-tab]').hidden = !next.lab;
     $<HTMLAnchorElement>('[data-room=open-tab]').href = roomLink(next.code);
     $('#roomLobbyCode').textContent = next.code;
-    $('#roomProgress').textContent = full
-      ? choosing ? `Mesa completa. A partida começa quando ${choosing === 1 ? 'o último jogador escolher o deck' : 'todos escolherem o deck'}${usesReady ? ' e tocar em Pronto' : ''}.`
-        : waiting ? `Mesa completa. A partida começa quando ${waiting === 1 ? 'o último jogador tocar' : 'todos tocarem'} em Pronto.` : 'Mesa completa. A partida vai começar.'
-      : `${next.players.length} de ${capacity} jogadores. A partida começa quando a mesa encher e todos ${usesReady ? 'tocarem em Pronto' : 'tiverem deck'}.`;
-    // Só o anfitrião, e não na sala de teste: os lugares vazios viram computadores com decks prontos do formato.
-    const free = capacity - next.players.length, fill = $<HTMLButtonElement>('[data-room=fill]');
-    fill.hidden = full || next.seat !== 0 || !!next.lab;
-    // Os computadores só entram com todos os humanos já com deck e prontos; tocar aqui já é o Pronto do anfitrião.
-    const othersWaiting = next.players.filter(p => p !== mine && p.ready !== false && usesReady && !p.confirmed).length;
-    fill.disabled = choosing > 0 || othersWaiting > 0;
-    fill.title = choosing ? 'Espere todos escolherem o deck.' : othersWaiting ? 'Espere todos tocarem em Pronto.' : '';
-    const ready = $<HTMLButtonElement>('[data-room=ready]'), on = !!mine?.confirmed;
-    ready.hidden = !usesReady || !mine;
-    ready.disabled = mine?.ready === false;
-    ready.title = mine?.ready === false ? 'Escolha seu deck antes.' : on ? 'Toque de novo se ainda não quiser começar.' : '';
-    ready.setAttribute('aria-pressed', String(on));
-    ready.textContent = on ? '✓ Pronto' : 'Pronto';
-    fill.textContent = free === 1 ? 'Completar com um computador e começar' : `Completar com ${free} computadores e começar`;
     $<HTMLInputElement>('#roomLinkField').value = roomLink(next.code);
     $('#roomShareHelp').textContent = next.lab
       ? `Para jogar pelos dois lados, abra o link numa outra aba: ela entra como Jogador 2. Ou mande o link (ou o código ${next.code}) para outra pessoa. A mesa começa como você montou assim que o Jogador 2 entrar.`
-      : `Quem abrir o link vai direto para a sala. Ou passe o código ${next.code}, para digitar em Entrar numa sala.${next.public ? ' A sala também aparece na lista de salas públicas.' : ''}`;
-    $('#roomSeatGrid').innerHTML = seatsHTML(next);
-    const missing = next.players.map(p => p.cover).filter((name): name is string => !!name && !cacheGet(name) && !requested.has(name));
+      : open ? `Quem abrir o convite vai direto para a sala, ou digita o código ${next.code} em Entrar com código.${next.public ? ' A sala também aparece na lista de Salas.' : ''}` : '';
+    $('#roomSummary').textContent = next.lab ? '' : summaryText(next);
+    $('#roomProgress').textContent = progressText(next, open, choosing, waiting, usesReady);
+    drawSeats(next);
+
+    // Completar: com lugares de bot, os vagos ganham bots e a partida espera o Começar; servidor antigo, como antes.
+    const fill = $<HTMLButtonElement>('[data-room=fill]');
+    fill.hidden = !open || next.seat !== 0 || !!next.lab;
+    if (newServer) { fill.disabled = false; fill.title = ''; fill.textContent = 'Completar com bots'; }
+    else {
+      fill.disabled = choosing > 0 || waiting > 0;
+      fill.title = choosing ? 'Espere todos escolherem o deck.' : waiting ? 'Espere todos tocarem em Pronto.' : '';
+      fill.textContent = open === 1 ? 'Completar com um computador e começar' : `Completar com ${open} computadores e começar`;
+    }
+    const ready = $<HTMLButtonElement>('[data-room=ready]'), on = !!mine?.confirmed;
+    ready.hidden = !usesReady || !mine;
+    const startsIt = next.seat === 0 && newServer;
+    ready.disabled = mine?.ready === false || (startsIt && open > 0 && !on);
+    ready.title = mine?.ready === false ? 'Escolha seu deck antes.' : startsIt && open > 0 ? 'Há lugares vagos: espere alguém entrar ou complete com bots.' : on ? 'Toque de novo se ainda não quiser começar.' : '';
+    ready.setAttribute('aria-pressed', String(on));
+    ready.textContent = startsIt ? (on ? (waiting ? 'Esperando os outros…' : '✓ Começando') : '▶ Começar') : on ? '✓ Pronto' : 'Pronto';
+
+    // A estante abre sozinha enquanto você escolhe o deck e fecha quando ele chega ao seu lugar.
+    const deckNow = mine && mine.ready !== false ? `${mine.commander ?? ''}|${mine.cover ?? ''}` : '';
+    if (!next.lab && !next.started && mine && !deckNow) setDecksOpen(true);
+    else if (deckNow !== myDeck && decksOpen) setDecksOpen(false);
+    myDeck = deckNow;
+
+    const covers = [...next.players.map(p => p.cover), ...(next.bots ?? []).map(b => b.cover)];
+    const missing = covers.filter((name): name is string => !!name && !cacheGet(name) && !requested.has(name));
     if (missing.length) {
       for (const name of missing) requested.add(name);
-      void fetchByNames(missing).then(() => { if (room) $('#roomSeatGrid').innerHTML = seatsHTML(room); }).catch(() => {});
+      void fetchByNames(missing).then(() => { if (room) drawSeats(room); }).catch(() => {});
     }
-    if (entering) { scrollTo({top: 0}); $('[data-room=copy]').focus({preventScroll: true}); }
+    if (entering) { scrollTo({ top: 0 }); $('[data-room=copy]').focus({ preventScroll: true }); }
   }
+
+  function progressText(r: FRoom, open: number, choosing: number, waiting: number, usesReady: boolean) {
+    if (r.lab) return `${r.players.length} de ${r.capacity ?? 2} lados na sala.`;
+    if (open) return r.seat === 0 && r.bots !== undefined
+      ? `${open === 1 ? 'Um lugar vago' : `${open} lugares vagos`}: espere alguém entrar ou complete com bots.`
+      : `Esperando ${open === 1 ? 'mais uma pessoa' : `mais ${open} pessoas`} entrar.`;
+    if (choosing) return `A partida começa quando ${choosing === 1 ? 'o último jogador escolher' : 'todos escolherem'} o deck.`;
+    if (waiting && usesReady) return r.seat === 0 ? `Esperando ${waiting === 1 ? 'mais uma pessoa ficar pronta' : `${waiting} pessoas ficarem prontas`}.` : 'A partida começa quando quem criou a sala tocar em Começar.';
+    return r.seat === 0 ? 'Mesa completa: toque em Começar.' : 'Mesa completa: a partida começa quando quem criou a sala tocar em Começar.';
+  }
+
+  /** Muda a mesa inteira (formato, lugares, pública, duração), a partir do que a sala tem agora. */
+  function configure(change: Partial<MatchConfig> & { visibility?: RoomVisibility }) {
+    if (!room) return;
+    const { visibility, ...config } = change;
+    const format = config.format ?? room.config.format;
+    const count = config.playerCount ?? room.capacity ?? room.config.playerCount ?? 2;
+    const next: MatchConfig = { ...room.config, ...config, format, ...(hasCommandZone(format) ? { matchLength: 'bo1', playerCount: count } : { playerCount: 2 }) };
+    opts.onConfig(next, visibility ?? (room.public ? 'public' : 'private'));
+  }
+
+  function botChoice(seat: number, change: { deckId?: string; style?: AiStyle; bracket?: number }): SeatChoice {
+    const bot = room?.bots?.find(b => b.seat === seat);
+    const deckId = 'deckId' in change ? change.deckId : chosenDeck(bot, room ? opts.botDecks(room.config.format) : []);
+    const bracket = 'bracket' in change ? change.bracket : bot?.bracket;
+    return { kind: 'bot', ...(deckId ? { deckId } : {}), style: change.style ?? bot?.style, ...(bracket ? { bracket } : {}) };
+  }
+
   async function copy() {
     if (!room) return;
     const link = roomLink(room.code), button = $('[data-room=copy]');
     try { await navigator.clipboard.writeText(link); }
-    catch { $<HTMLInputElement>('#roomLinkField').select(); setStatus('Não deu para copiar daqui: o link ficou selecionado para você copiar.', true); return; }
+    catch { const field = $<HTMLInputElement>('#roomLinkField'); field.classList.add('shown'); field.select(); setStatus('Não deu para copiar daqui: o link ficou selecionado para você copiar.', true); return; }
     button.textContent = 'Link copiado';
     clearTimeout(copiedTimer);
-    copiedTimer = setTimeout(() => { button.textContent = 'Copiar link'; }, 2000);
+    copiedTimer = setTimeout(() => { button.textContent = 'Convidar'; }, 2000);
   }
   function setStatus(message: string, error: boolean) { $('#roomStatus').textContent = message; $('#roomStatus').classList.toggle('error', error); }
   el.addEventListener('click', e => {
@@ -158,10 +207,26 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
     const action = target.closest<HTMLElement>('[data-room]')?.dataset.room;
     if (action === 'copy') void copy();
     // Quem fecha a janela de compartilhar sem escolher não precisa de aviso.
-    if (action === 'share' && room) void navigator.share({title: 'Mesa de Duelo', text: `Vem jogar na sala ${room.code}`, url: roomLink(room.code)}).catch(() => {});
+    if (action === 'share' && room) void navigator.share({ title: 'Mesa de Duelo', text: `Vem jogar na sala ${room.code}`, url: roomLink(room.code) }).catch(() => {});
     if (action === 'leave') opts.onLeave();
+    if (action === 'decks') setDecksOpen(!decksOpen);
+    if (action === 'decks-close') setDecksOpen(false);
     if (action === 'ready' && room) { const b = $<HTMLButtonElement>('[data-room=ready]'); if (!b.disabled) opts.onReady(b.getAttribute('aria-pressed') !== 'true'); }
-    if (action === 'fill') { ($('[data-room=fill]') as HTMLButtonElement).disabled = true; setStatus('Completando a mesa com computadores…', false); opts.onFillWithComputers(); }
+    if (action === 'fill' && room) {
+      if (room.bots !== undefined) opts.onFillBots();
+      else { $<HTMLButtonElement>('[data-room=fill]').disabled = true; setStatus('Completando a mesa com computadores…', false); opts.onFillWithComputers(); }
+    }
+    const kind = target.closest<HTMLButtonElement>('[data-seat-kind]');
+    if (kind && room && kind.getAttribute('aria-pressed') !== 'true') {
+      const seat = Number(kind.dataset.seat);
+      opts.onSeat(seat, kind.dataset.seatKind === 'bot' ? botChoice(seat, {}) : { kind: 'person' });
+    }
+    const count = target.closest<HTMLButtonElement>('[data-room-count]');
+    if (count && room && !count.disabled) configure({ playerCount: (room.capacity ?? room.config.playerCount ?? 2) + Number(count.dataset.roomCount) });
+    const visibility = target.closest<HTMLButtonElement>('[data-room-visibility]');
+    if (visibility && room && visibility.getAttribute('aria-pressed') !== 'true') configure({ visibility: visibility.dataset.roomVisibility as RoomVisibility });
+    const length = target.closest<HTMLButtonElement>('[data-room-length]');
+    if (length && room && !length.disabled && length.getAttribute('aria-pressed') !== 'true') configure({ matchLength: length.dataset.roomLength as MatchConfig['matchLength'] });
     const say = target.closest<HTMLButtonElement>('[data-say]');
     if (say && !say.disabled) {
       opts.onSay(say.dataset.say as RoomSaying);
@@ -170,13 +235,29 @@ export function mountRoomLobby(el: HTMLElement, opts: RoomLobbyOptions): RoomLob
       setTimeout(() => { for (const b of buttons) b.disabled = false; }, SAY_EVERY_MS);
     }
   });
+  el.addEventListener('change', e => {
+    const target = e.target as HTMLSelectElement;
+    if (!room) return;
+    if (target.matches('[data-room-format]')) {
+      const format = target.value as DeckFormat;
+      configure({ format, ...(hasCommandZone(format) ? { playerCount: room.capacity ?? 4 } : {}) });
+    }
+    if (target.matches('[data-bot-deck]')) {
+      const seat = Number(target.dataset.botDeck);
+      opts.onSeat(seat, botChoice(seat, { deckId: target.value || undefined }));
+    }
+    if (target.matches('[data-bot-style]')) { const seat = Number(target.dataset.botStyle); opts.onSeat(seat, botChoice(seat, { style: target.value as AiStyle })); }
+    if (target.matches('[data-bot-bracket]')) { const seat = Number(target.dataset.botBracket); opts.onSeat(seat, botChoice(seat, { bracket: target.value ? Number(target.value) : undefined })); }
+  });
+  el.addEventListener('toggle', e => { if ((e.target as HTMLElement).matches?.('.sala-bots')) botsOpen = (e.target as HTMLDetailsElement).open; }, true);
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && decksOpen && room && room.players.find(p => (p.seat ?? -1) === room!.seat)?.ready !== false) setDecksOpen(false); });
   return { render, setStatus, decks: $('#roomDecks'), say(seat, key) {
     if (!room) return;
     const previous = said.get(seat);
     if (previous) clearTimeout(previous.timer);
-    said.set(seat, {key, timer: setTimeout(() => { said.delete(seat); if (room) $('#roomSeatGrid').innerHTML = seatsHTML(room); }, SAID_MS)});
-    $('#roomSeatGrid').innerHTML = seatsHTML(room);
+    said.set(seat, { key, timer: setTimeout(() => { said.delete(seat); if (room) drawSeats(room); }, SAID_MS) });
+    drawSeats(room);
     const name = room.players.find((p, i) => (p.seat ?? i) === seat)?.name;
     $('#roomSaid').textContent = `${seat === room.seat ? 'Você' : name ?? 'Alguém'}: ${SAYINGS.find(([k]) => k === key)?.[1] ?? ''}`;
-  }};
+  } };
 }

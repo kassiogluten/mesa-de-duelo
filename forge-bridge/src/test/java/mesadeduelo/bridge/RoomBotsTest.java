@@ -149,4 +149,31 @@ public class RoomBotsTest {
             assertEquals(4, started.getAsJsonArray("seats").size());
         } finally { close(rooms, ana, bia); }
     }
+
+    @Test public void hostChangesTheTableBeforeStarting() throws Exception {
+        Rooms rooms = new Rooms();
+        EmbeddedChannel ana = new EmbeddedChannel(), bia = new EmbeddedChannel(), visitor = new EmbeddedChannel();
+        try {
+            String code = host(rooms, ana, 4, "[" + BOT + "," + BOT + "," + BOT + "]").get("code").getAsString();
+            rooms.onMessage(bia, "{\"type\":\"join\",\"code\":\"" + code + "\",\"name\":\"Bia\",\"deck\":" + GREEN + "}");
+            assertEquals("Bia toma o lugar do último bot", 3, lastRoom(bia).get("seat").getAsInt());
+
+            // Três lugares: o lugar 4 some, e Bia passa para o primeiro lugar de bot que fica.
+            rooms.onMessage(ana, "{\"type\":\"room-config\",\"config\":" + config(3) + ",\"visibility\":\"private\"}");
+            JsonObject room = lastRoom(bia);
+            assertEquals(3, room.get("capacity").getAsInt());
+            assertEquals(1, room.get("seat").getAsInt());
+            assertEquals(1, room.getAsJsonArray("bots").size());
+            assertFalse(room.get("public").getAsBoolean());
+            assertEquals("privada, a sala sai da lista", 0, list(rooms, visitor).size());
+
+            // Com duas pessoas, a mesa não fica com menos de dois lugares; e só quem criou muda a mesa.
+            rooms.onMessage(bia, "{\"type\":\"room-config\",\"config\":" + config(4) + "}");
+            assertTrue(last(bia, "error").get("text").getAsString().contains("Só quem criou"));
+            rooms.onMessage(ana, "{\"type\":\"room-config\",\"config\":" + config(4) + "}");
+            room = lastRoom(ana);
+            assertEquals(4, room.get("capacity").getAsInt());
+            assertEquals("o lugar novo chega com bot", 2, room.getAsJsonArray("bots").size());
+        } finally { close(rooms, ana, bia, visitor); }
+    }
 }

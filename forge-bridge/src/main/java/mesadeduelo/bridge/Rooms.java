@@ -331,6 +331,7 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "fill-computers" -> fillWithComputers(ch);
                 case "room-seat" -> roomBots(ch, msg);
                 case "room-bots" -> roomBots(ch, null);
+                case "room-config" -> roomConfig(ch, msg);
                 case "room-ready" -> roomReady(ch, !msg.has("on") || msg.get("on").getAsBoolean());
                 case "room-say" -> say(ch, MatchConfig.string(msg, "key"));
                 case "chat", "chat-mute", "chat-state" -> {
@@ -624,6 +625,16 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         broadcastRoom(s);
         if (s.startable()) s.start();
         else s.markDirty();
+    }
+
+    /** {type:"room-config", config, visibility?}: o anfitrião muda formato, duração, lugares ou o tipo da sala antes de começar. */
+    private synchronized void roomConfig(Channel ch, JsonObject msg) {
+        Session s = byChannel.get(ch);
+        if (s == null) return;
+        RoomBots.configure(s, s.seatOf(ch), MatchConfig.parse(msg.get("config")), msg.has("visibility") ? publicRoom(msg) : s.isPublic());
+        Log.of(s).info("Sala %s: %s, %d lugares, %s", s.code, s.config.format(), s.config.playerCount(), s.isPublic() ? "pública" : "privada");
+        broadcastRoom(s);
+        s.markDirty();
     }
 
     /** Tira o espectador da sala; false se a conexão não era de um espectador. */

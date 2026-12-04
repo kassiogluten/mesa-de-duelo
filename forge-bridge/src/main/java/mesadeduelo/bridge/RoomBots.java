@@ -69,6 +69,43 @@ final class RoomBots {
         return added;
     }
 
+    /**
+     * O anfitrião muda a sala antes de começar: formato, duração, quantos lugares e pública ou privada. Os lugares das
+     * pessoas sentadas ficam (com menos lugares, quem estava num lugar que some vai para um vago ou de bot que fica); os
+     * lugares novos chegam com bot, como a mesa padrão. Mudando o formato, todos escolhem o deck de novo e os bots voltam
+     * ao deck sorteado, porque os decks de antes podem não valer no formato novo.
+     */
+    static void configure(Session s, Seat host, MatchConfig next, boolean publicRoom) {
+        check(s, host);
+        Seat[] old = s.seats;
+        int people = 0;
+        for (Seat seat : old) if (seat.taken) people++;
+        if (next.playerCount() < people)
+            throw new IllegalArgumentException("Há " + people + " pessoas na sala: a mesa precisa de pelo menos " + people + " lugares.");
+        boolean formatChanged = !next.format().equals(s.config.format());
+        Seat[] seats = new Seat[next.playerCount()];
+        java.util.ArrayDeque<Seat> moving = new java.util.ArrayDeque<>();
+        for (Seat seat : old) {
+            if (seat.index < seats.length) seats[seat.index] = seat;
+            else if (seat.taken) moving.add(seat);
+        }
+        for (int i = 0; i < seats.length; i++) {
+            if (seats[i] == null) { seats[i] = new Seat(s, i); seats[i].bot = Slot.DEFAULT; }
+            if (!moving.isEmpty() && !seats[i].taken) {
+                Seat person = moving.poll();
+                person.index = i;
+                seats[i] = person;
+            }
+        }
+        if (formatChanged) for (Seat seat : seats) {
+            if (seat.taken) { seat.deck = null; seat.confirmed = false; seat.cover = null; seat.bracket = 0; }
+            if (seat.bot != null) seat.bot = new Slot(null, seat.bot.style(), next.commander() ? seat.bot.bracket() : 0);
+        }
+        s.seats = seats;
+        s.config = next;
+        s.publicRoom(publicRoom);
+    }
+
     private static void check(Session s, Seat host) {
         if (host == null || !s.isRoom() || s.isLab()) throw new IllegalArgumentException("Os bots só ficam nas salas.");
         if (host.index != 0) throw new IllegalArgumentException("Só quem criou a sala escolhe os bots.");

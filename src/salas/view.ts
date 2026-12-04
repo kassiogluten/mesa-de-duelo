@@ -1,6 +1,7 @@
 import type { PublicRoom, PublicRoomSeat } from '../forge/client';
 import { esc } from '../ui/cardtext';
 import { bracketsLabel } from '../ui/publicRooms';
+import { ICON_ROBOT } from '../ui/icons';
 
 /*
  * Página Salas (/salas, item 87): as salas públicas esperando jogadores, em cartões com a arte do comandante de quem
@@ -38,9 +39,13 @@ const semPartidas = (r: PublicRoom) => r.config.format === 'commander' || r.conf
 const duracao = (r: PublicRoom) => semPartidas(r) ? '' : r.config.matchLength === 'bo3' ? 'Melhor de três' : 'Partida única';
 const inicial = (nome: string) => esc([...nome.trim()][0]?.toUpperCase() ?? '?');
 
-/** "Falta 1" / "Faltam 3". */
+/** Lugares de bot da sala que ainda não começou (item 158): quem entra pode tomar um deles. */
+const botsEsperando = (r: PublicRoom) => r.started ? 0 : (r.seats ?? []).filter(p => p.ai).length;
+
+/** "Falta 1" / "Faltam 3", só os lugares vazios; sem nenhum, mas com bot, dá para entrar no lugar dele. */
 export function faltaTexto(r: PublicRoom) {
-  const n = Math.max(0, r.capacity - r.players);
+  const n = Math.max(0, r.capacity - r.players - botsEsperando(r));
+  if (!n && botsEsperando(r)) return 'Entre no lugar de um bot';
   return n === 1 ? 'Falta 1' : `Faltam ${n}`;
 }
 
@@ -66,7 +71,12 @@ const nomeDoComandante = (p: PublicRoomSeat, arte: Arte) => p.commander?.split('
 function lugaresHTML(r: PublicRoom, arte: Arte) {
   const sentados = r.seats ?? [];
   const lugares = Array.from({ length: r.capacity }, (_, i) => {
-    const p = sentados[i];
+    // Pelo número do lugar: com bots, os lugares das pessoas e dos bots se intercalam.
+    const p = sentados.some(s => s.ai) ? sentados.find(s => s.seat === i) : sentados[i];
+    if (p?.ai) {
+      const carta = cartaDoLugar(p), url = carta ? arte(carta).url : undefined, comandante = nomeDoComandante(p, arte);
+      return `<li class="sl-lugar bot${url ? ' com-arte' : ''}" title="${esc(['Bot', comandante].filter(Boolean).join(' · '))}"${url ? ` style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : ICON_ROBOT}</li>`;
+    }
     if (!p) return i < r.players ? '<li class="sl-lugar ocupado"></li>' : '<li class="sl-lugar livre" aria-hidden="true"><span>+</span></li>';
     const carta = cartaDoLugar(p), url = carta ? arte(carta).url : undefined, comandante = nomeDoComandante(p, arte);
     const titulo = [p.name, comandante || (p.cover || p.commander ? '' : 'escolhendo o deck')].filter(Boolean).join(' · ');
@@ -77,7 +87,7 @@ function lugaresHTML(r: PublicRoom, arte: Arte) {
 
 /** Quem já sentou, para o leitor de tela: "Marina com Atraxa, Rafa escolhendo o deck". */
 function sentadosTexto(r: PublicRoom, arte: Arte) {
-  return (r.seats ?? []).map(p => { const c = nomeDoComandante(p, arte); return c ? `${p.name} com ${c}` : p.cover || p.commander ? p.name : `${p.name} escolhendo o deck`; }).join(', ');
+  return (r.seats ?? []).map(p => { const c = nomeDoComandante(p, arte); const n = p.ai ? 'bot' : p.name; return c ? `${n} com ${c}` : p.ai ? 'bot com deck aleatório' : p.cover || p.commander ? n : `${n} escolhendo o deck`; }).join(', ');
 }
 
 function cartaoEsperando(r: PublicRoom, arte: Arte): string {
