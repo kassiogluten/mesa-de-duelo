@@ -43,7 +43,7 @@ export function idleClosedHTML(reason: IdleReason) {
   </section>`;
 }
 
-/** Mostra a janela por cima da tela inicial; `playAgain` começa uma partida contra o computador com a escolha atual. */
+/** Mostra a janela por cima da tela inicial; `playAgain` é o Jogar de novo da tela inicial (refaz a última mesa). */
 export function showIdleClosed(reason: IdleReason, playAgain: () => void) {
   document.querySelector('.idle-closed')?.remove();
   const el = document.createElement('div');

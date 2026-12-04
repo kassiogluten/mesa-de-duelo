@@ -1,0 +1,97 @@
+/* O Saguão (item 158): Monte sua mesa com a ilustração, a última partida com a arte grande, as dicas e, ao lado, a sala
+   mais perto de começar, o aviso em vigor e a novidade. Desenho aprovado na rodada 4 de docs/configurar-partida.html. */
+.saguao { display: grid; gap: 18px; margin: 22px 0 28px; }
+.saguao[hidden] { display: none; }
+.sg-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; }
+.sg-row:first-child { grid-auto-rows: minmax(340px, auto); }
+
+/* Monte sua mesa: a ilustração por inteiro, o texto à esquerda (onde ela é mais escura) e os botões embaixo. */
+.sg-hero { position: relative; min-height: 340px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: #0b0a12; isolation: isolate; }
+.sg-hero .table-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.sg-live { position: absolute; top: 16px; left: 16px; padding: 4px 10px; border-radius: 999px; background: #000a; color: #8fd49b; font-size: 12px; font-weight: 700; }
+.sg-live[hidden] { display: none; }
+.sg-hero-text { position: absolute; top: 58px; left: 28px; max-width: min(340px, 48%); }
+.sg-hero h2 { margin: 0 0 8px; font: 700 clamp(28px, 3vw, 36px)/1.1 var(--display); letter-spacing: -.02em; text-shadow: 0 2px 12px #000; }
+.sg-hero p { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 15px; line-height: 1.45; text-shadow: 0 1px 8px #000; }
+.sg-hero .sg-free { margin-top: 10px; color: var(--muted); font-size: 13.5px; }
+.sg-hero .link-btn { color: var(--gold-light); font-weight: 600; }
+.sg-hero-actions { position: absolute; left: 28px; bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.sg-hero-actions .arena-btn { min-width: 0; min-height: 52px; padding-inline: 26px; }
+
+/* Sua última partida: a arte grande do deck, como antes, e o Jogar de novo. */
+.sg-last { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 340px; padding: 22px 24px; overflow: hidden; border: 1px solid #ffffff18; border-radius: 20px; background: var(--azul-101b2d, #101b2d); isolation: isolate; }
+.sg-last[hidden] { display: none; }
+.sg-last-art { position: absolute; inset: 0; z-index: -1; background: center 25% / cover no-repeat; }
+.sg-last-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--azul-070d19, #070d19) 67%, transparent) 50%, color-mix(in srgb, var(--azul-070d19, #070d19) 95%, transparent) 100%); }
+.sg-eyebrow { margin: 0; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sg-last h2 { margin: 0; font: 700 clamp(24px, 2.4vw, 30px)/1.15 var(--display); overflow-wrap: anywhere; }
+.sg-last-summary { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 14px; }
+.sg-again { min-height: 50px; margin-top: 12px; }
+
+/* Quem ainda não jogou: os quatro decks para começar no lugar da última partida. */
+.sg-last.welcome { justify-content: flex-start; background: linear-gradient(160deg, var(--azul-1d2c47, #1d2c47), var(--azul-0c1424, #0c1424)); }
+.sg-last.welcome { padding: 18px 20px; gap: 4px; }
+.sg-last.welcome h2 { margin-bottom: 6px; font-size: 20px; }
+.sg-last.welcome .sg-again { min-height: 46px; margin-top: 8px; }
+.sg-welcome-decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sg-welcome-deck { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #ffffff1f; border-radius: 12px; background: #00000040; color: var(--ink); text-align: left; cursor: pointer; }
+.sg-welcome-deck.on { border-color: var(--gold); box-shadow: 0 0 0 2px #f2b54c66; }
+.sg-welcome-art { position: relative; height: 50px; background: linear-gradient(160deg, var(--azul-1d2c47, #1d2c47), var(--azul-0c1424, #0c1424)) center 25% / cover no-repeat; }
+.sg-welcome-art .tile-colors { position: absolute; left: 6px; bottom: 6px; }
+.sg-welcome-name { padding: 5px 8px 6px; font: 600 12.5px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-welcome-plan { min-height: 2.8em; margin: 6px 0 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
+
+/* Embaixo: as dicas na parte mais larga e, ao lado, os blocos pequenos; sem dicas, os blocos ficam lado a lado. */
+.sg-row2 { align-items: start; }
+.sg-dicas:empty { display: none; }
+.sg-row2:has(.sg-dicas:empty) { grid-template-columns: 1fr; }
+.sg-side .home-shortcuts { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sg-row2:has(.sg-dicas:empty) .home-shortcuts { flex-direction: row; }
+.sg-row2:has(.sg-dicas:empty) .atalho { flex: 1 1 0; }
+.sg-status:empty, .sg-cards-error[hidden] { display: none; }
+.sg-status, .sg-cards-error { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Estado do servidor: um selo no topo, que abre o painel de avisos. */
+.home-top .status-strip { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; margin: 0; padding: 0 12px; border-radius: 999px; font-size: 12.5px; }
+.home-top .status-strip .status-line, .home-top .status-strip .status-colon { display: none; }
+.home-top .status-strip .status-more { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+
+/* As janelas de Entrar com código e da mesa livre. */
+.sg-dialog { width: min(420px, calc(100vw - 32px)); }
+.sg-code-form { display: grid; gap: 14px; }
+.sg-code-form h2 { margin: 0; font: 700 22px var(--display); }
+.sg-code-form label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.sg-code-form .input-field { min-height: 44px; font-size: 15px; }
+.sg-code-input { letter-spacing: .14em; text-transform: uppercase; }
+.sg-dialog-help { margin: 0; color: var(--muted); font-size: 14px; }
+.sg-dialog-status:empty { display: none; }
+.sg-dialog-status { margin: 0; color: var(--muted); font-size: 13.5px; }
+.sg-dialog-status.error { color: #ffb3a3; }
+.sg-code-form footer { display: flex; justify-content: flex-end; gap: 10px; }
+.sg-code-form footer .arena-btn { min-width: 0; padding-inline: 20px; }
+
+@media (max-width: 900px) {
+  .sg-row { grid-template-columns: 1fr; }
+  .sg-last { min-height: 220px; }
+  .sg-row2 .home-shortcuts, .sg-row2:has(.sg-dicas:empty) .home-shortcuts { flex-direction: column; }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  /* No celular, Avisos e Novidades viram os dois botões pequenos ao lado do estado do servidor. */
+  .sg-side .home-shortcuts { display: none; }
+}
+@media (max-width: 560px) {
+  .saguao { gap: 12px; margin-top: 14px; }
+  /* A ilustração vira uma faixa no alto do cartão, inteira, e o texto e os botões ficam embaixo dela. */
+  .sg-hero { display: flex; flex-direction: column; min-height: 0; padding-bottom: 16px; }
+  .sg-hero .table-art { position: relative; inset: auto; z-index: 0; width: 150%; height: auto; aspect-ratio: 760 / 330; margin: -10% 0 -2% -50%; }
+  .sg-hero-text { position: relative; z-index: 1; }
+  .sg-live { top: 10px; left: 10px; }
+  .sg-hero-text, .sg-hero-actions { position: static; max-width: none; margin: 0 16px; }
+  .sg-hero-text { margin-top: 4px; }
+  .sg-hero h2 { font-size: 26px; text-shadow: none; }
+  .sg-hero p { text-shadow: none; }
+  .sg-hero p:not(.sg-free) { display: none; }
+  .sg-hero-actions { margin-top: 14px; }
+  .sg-hero-actions .arena-btn { flex: 1 1 100%; }
+  .sg-row:first-child { grid-auto-rows: auto; }
+}

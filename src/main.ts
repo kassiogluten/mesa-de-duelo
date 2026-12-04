@@ -1,16 +1,15 @@
 // Entrada da página do jogo: monta a tela inicial, a mesa, os decks e a mesa livre e troca entre elas, cada uma com o seu endereço.
-import { EVENTS, KEYS, NAMES, load } from './storage';
-import { DEFAULT_AI_STYLE, isAiStyle } from './aiStyle';
+import { EVENTS, NAMES } from './storage';
 import './style.css';
 import './ui/imageLoading';
 import { setupPwa } from './ui/pwa';
 import { type DeckData } from './decks';
 import { deckBracket } from './brackets';
 import { mountDeckBuilder } from './ui/deckbuilder';
-import { ForgeClient, FORGE_URL, type MatchConfig, type ClientMessage, type LabScenario } from './forge/client';
+import { ForgeClient, FORGE_URL, type MatchConfig, type ClientMessage, type LabScenario, type RoomSeatChoice } from './forge/client';
 import { createForgeTableView } from './ui/forgeTable';
 import { screenWake } from './ui/screenWake';
-import { deckArt, mountLobby } from './ui/lobby';
+import { deckArt, mountLobby, type SeatChoice } from './ui/lobby';
 import { enterLandscape, mountRotateGate } from './ui/landscape';
 import { hideCardPreview } from './ui/cardInspector';
 import { createFreeTableView, loadFreeTable } from './ui/freeTable';
@@ -24,7 +23,7 @@ import { iniciarSincronia } from './ui/contaMenu';
 import { noticeBoard } from './ui/noticeBoard';
 import { mountLab } from './ui/lab';
 import { clearResume, loadResume, saveResume, type ForgeMatch } from './app/resume';
-import { aiDeck, forgeDeck, LAB_DECK, matchOwner, NO_DECK, playerName, seatDeck } from './app/matchDecks';
+import { aiDeck, forgeDeck, LAB_DECK, NO_DECK, seatDeck } from './app/matchDecks';
 import { createRecordingSession } from './app/recordingSession';
 import { createForgeConnection } from './app/connection';
 import { bindMatchClient, type MatchSession, type Screen } from './app/matchWiring';
@@ -108,7 +107,6 @@ const router = createRouter({
   requestLeave: () => { if (session.screen === 'game') forgeTable.requestExit(); else if (session.screen === 'free') freeTable.requestExit(); },
   navigate: openRoute,
 });
-let lastMatch: [DeckData, DeckData | null, MatchConfig, (DeckData | null)[]?] | null = null;
 let pendingStart: { resolve(): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> } | null = null;
 function finishStart(error?: string) {
   if (!pendingStart) return;
@@ -182,7 +180,6 @@ const forgeTable = createForgeTableView(document.querySelector('#scrGame')!, {
     const forge = connection.client;
     if (forge?.connected && session.current) forge.send({ type: 'rematch' });
     else if (session.current?.token) void reconnect();
-    else if (lastMatch) void startMatch(...lastMatch);
   },
 });
 // Brincadeira na partida, para quem joga e para quem assiste: de vez em quando, um inseto passa por um canto da tela
@@ -199,9 +196,8 @@ const freeTable = createFreeTableView(document.querySelector('#scrFree')!, {
 });
 
 const lobby = mountLobby(document.querySelector('#scrLobby')!, {
-  onPlay: async (you, opp, config, opponents) => { void enterLandscape(); await startMatch(you, opp, config, opponents); },
   onFreePlay: (you, format) => { void enterLandscape(); leaveForge(); freeTable.open(you, format); show('free'); },
-  onHost: async (you, name, url, config, visibility, code) => { void enterLandscape(); await startNetMatch(you ?? NO_DECK, url, { type: 'host', name, ...seatDeck(you), config, visibility, ...(code ? { code } : {}) }, config); },
+  onHost: async (you, name, url, config, visibility, code, seats) => { void enterLandscape(); await startNetMatch(you ?? NO_DECK, url, { type: 'host', name, ...seatDeck(you), config, visibility, ...(code ? { code } : {}), ...(seats ? { seats: seats.map(roomSeat) } : {}) }, config); },
   onJoin: async (you, name, code, url) => { void enterLandscape(); await startNetMatch(you ?? NO_DECK, url, { type: 'join', code, name, ...seatDeck(you) }); },
   onChooseRoomDeck: async deck => {
     const forge = connection.client;
@@ -219,9 +215,7 @@ const lobby = mountLobby(document.querySelector('#scrLobby')!, {
   onSay: key => connection.client?.send({ type: 'room-say', key }),
   onFillWithComputers: () => connection.client?.send({ type: 'fill-computers' }),
   onReady: on => connection.client?.send({ type: 'room-ready', on }),
-  onRoomSeat: (seat, choice) => connection.client?.send(choice.kind === 'person' ? { type: 'room-seat', seat, kind: 'person' }
-    : { type: 'room-seat', seat, kind: 'bot', ...(choice.style ? { style: choice.style } : {}),
-      ...(choice.deck ? { deck: aiDeck(choice.deck), bracket: deckBracket(choice.deck) } : choice.bracket ? { bracket: choice.bracket } : {}) }),
+  onRoomSeat: (seat, choice) => connection.client?.send({ type: 'room-seat', seat, ...roomSeat(choice) }),
   onRoomBots: () => connection.client?.send({ type: 'room-bots' }),
   onRoomConfig: (config, visibility) => connection.client?.send({ type: 'room-config', config, visibility }),
   onDecks: (action = 'library', format) => { builder.open({action, format}); show('decks'); },
@@ -288,15 +282,11 @@ async function requestMatch(client: ForgeClient, match: ForgeMatch, message: Cli
     client.send(message);
   });
 }
-async function startMatch(you: DeckData, opp: DeckData | null, config: MatchConfig, opponents?: (DeckData | null)[]) {
-  const client = await requireForge(FORGE_URL);
-  lastMatch = [you, opp, config, opponents];
-  lobby.setStatus('Preparando a mesa…');
-  forgeTable.warmEffects();
-  await requestMatch(client, {url: FORGE_URL, deck: you, opp: opp ?? undefined, opponents, config, net: false}, {type: 'start', you: forgeDeck(you), bracket: deckBracket(you), opponent: opp ? aiDeck(opp) : null, ...(opponents ? { opponents: opponents.map(d => d ? aiDeck(d) : null) } : {}), config, aiStyle: chosenAiStyle(), ...playerName(), ...matchOwner(you)});
+/** Pessoa ou bot num lugar da sala, como o servidor espera: o deck do bot com o bracket dele. */
+function roomSeat(choice: SeatChoice): RoomSeatChoice {
+  if (choice.kind === 'person') return { kind: 'person' };
+  return { kind: 'bot', ...(choice.style ? { style: choice.style } : {}), ...(choice.deck ? { deck: aiDeck(choice.deck), bracket: deckBracket(choice.deck) } : choice.bracket ? { bracket: choice.bracket } : {}) };
 }
-/** O estilo do computador escolhido na tela inicial (ou vindo da conta). */
-function chosenAiStyle() { const v = load(KEYS.aiStyle); return isAiStyle(v) ? v : DEFAULT_AI_STYLE; }
 async function startNetMatch(you: DeckData, url: string, message: ClientMessage, config?: MatchConfig, lab = false) {
   const client = await requireForge(url);
   lobby.setStatus(message.type === 'host' ? 'Criando a sala…' : 'Entrando na sala…');

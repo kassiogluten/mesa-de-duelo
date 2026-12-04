@@ -83,11 +83,11 @@
   border-radius: 14px; background: var(--azul-0d1626, #0d1626); box-shadow: inset 0 0 0 1px #ffffff14;
 }
 .atalho[hidden] { display: none; }
-.home-intro .atalho-eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+:is(.home-intro, .sg-side) .atalho-eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--gold); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .atalho-eyebrow small { margin-left: auto; color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
 .atalho-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 600 16px/1.25 var(--display); overflow-wrap: anywhere; }
-.home-intro .atalho-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
-.home-intro .atalho-foot { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding-top: 8px; font-size: 13px; }
+:is(.home-intro, .sg-side) .atalho-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
+:is(.home-intro, .sg-side) .atalho-foot { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding-top: 8px; font-size: 13px; }
 .atalho-more { color: var(--muted); }
 .atalho-link { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--gold); font: 600 13px var(--body); cursor: pointer; }
 .atalho-link:hover { text-decoration: underline; }
@@ -105,7 +105,7 @@
 .atalho-sala-texto { display: grid; min-width: 0; }
 .atalho-sala-texto strong { font: 600 15px/1.25 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .atalho-sala-texto small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-intro .atalho-salas .atalho-foot { padding-top: 12px; }
+:is(.home-intro, .sg-side) .atalho-salas .atalho-foot { padding-top: 12px; }
 .atalho-entrar.arena-btn { flex: none; width: auto; min-width: 0; min-height: 34px; padding: 4px 20px; font-size: 14px; }
 .atalho-salas .atalho-link { white-space: nowrap; text-decoration: none; }
 .atalho-salas .atalho-link:hover { text-decoration: underline; }

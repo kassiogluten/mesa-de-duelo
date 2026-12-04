@@ -1,4 +1,4 @@
-// Tour da primeira visita: três balões sobre a tela inicial (escolher o deck, ajustar a partida, Jogar).
+// Tour da tela inicial (menu ⋯, Como jogar): três balões sobre o Saguão (Nova mesa, Entrar com código, Jogar de novo).
 import { KEYS, save } from '../storage';
 import { esc } from './cardtext';
 import './firstVisitTour.css';
@@ -11,14 +11,14 @@ interface TourStep {
 }
 
 const STEPS: TourStep[] = [
-  { target: ['.ready-shelf', '.deck-collection'], title: 'Escolha um deck',
-    text: () => 'Toque num deck pronto para jogar com ele. Os decks que você montar ficam em Meus decks.' },
-  { target: ['.match-setup', '.match-sidebar'], title: 'Ajuste a partida',
-    text: () => 'Escolha o formato, contra quem jogar e quantos jogadores sentam à mesa.' },
-  { target: ['.match-ready'], title: 'Jogar',
-    text: root => root.querySelector<HTMLButtonElement>('#startMatch')?.disabled
-      ? 'Aqui fica o deck escolhido. O botão Jogar acende quando houver um deck que sirva no formato.'
-      : 'Aqui fica o deck escolhido. Toque em Jogar para começar a partida.' },
+  { target: ['.sg-hero'], title: 'Monte sua mesa',
+    text: () => 'Nova mesa abre a sala com você e bots nos outros lugares. Lá você escolhe o deck, troca bots por pessoas e convida quem quiser.' },
+  { target: ['.sg-hero-actions [data-lobby=code]'], title: 'Entrar com código',
+    text: () => 'Recebeu um código ou um convite? Entre na sala de quem chamou. As salas abertas a todos ficam em Salas, no topo.' },
+  { target: ['.sg-last'], title: 'Jogar de novo',
+    text: root => root.querySelector('[data-lobby=again]')
+      ? 'Sua última mesa fica aqui: um toque monta tudo igual e começa.'
+      : 'Escolha um destes decks e jogue com bots num toque. Os decks que você montar ficam em Meus decks.' },
 ];
 /** Distância do balão até a área destacada e da beira da tela. */
 const GAP = 14, MARGIN = 12;

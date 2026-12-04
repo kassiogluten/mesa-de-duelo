@@ -120,6 +120,8 @@ export const KEYS = {
   forgeUrl: 'mesa:forgeUrl',
   /** '1' depois da primeira partida: some com as boas-vindas e mostra o atalho de jogar de novo. Tela inicial. */
   played: 'mesa:played',
+  /** A última mesa que você criou e começou (formato, lugares de pessoa e de bot, deck), para o Jogar de novo. Tela inicial. */
+  lastTable: 'mesa:lastTable',
   /** '1' depois que o tour da tela inicial abriu (pelo menu ⋯, Como jogar; na primeira visita quem guia são as boas-vindas). Tela inicial. */
   tour: 'mesa:tour',
   /** Exibição dos decks da tela inicial: grade (com as colunas) ou lista (JSON). Tela inicial. */

@@ -122,7 +122,7 @@ export function bindMatchClient(client: ForgeClient, w: MatchWiring) {
     forgetMatch();
     lobby.setStatus('');
     // "Jogar de novo" é o mesmo botão de jogar da tela inicial (o primeiro habilitado: o da última partida ou o do formulário).
-    showIdleClosed(reason, () => document.querySelector<HTMLButtonElement>('[data-lobby="start"]:not(:disabled)')?.click());
+    showIdleClosed(reason, () => document.querySelector<HTMLButtonElement>('[data-lobby="again"]:not(:disabled)')?.click());
   };
   client.onClose = () => {
     if (!mine()) return;
