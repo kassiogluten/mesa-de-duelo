@@ -138,11 +138,19 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
     private volatile java.util.function.Consumer<JsonObject> history = ignored -> { };
     void history(java.util.function.Consumer<JsonObject> sink) { history = sink; }
 
-    /** Quem joga com a conta conectada: o id da conta e o deck salvo dela (o id do deck no navegador, igual ao da conta). */
-    record Owner(String account, String deckId) { }
+    /**
+     * Quem joga com a conta conectada: o id da conta, o deck salvo dela (o id do deck no navegador, igual ao da conta)
+     * e o nível da conta (item 162; quem joga sem conta, sem Owner, é Bronze).
+     */
+    record Owner(String account, String deckId, AccountLevel level) {
+        Owner(String account, String deckId) { this(account, deckId, AccountLevel.PRATA); }
+    }
     /** Token da sessão da conta → id da conta, ou null; sem contas ligadas, ninguém tem dono. */
     private volatile java.util.function.Function<String, String> accountOf = token -> null;
+    /** Id da conta → nível; sem contas ligadas, toda conta é Prata. */
+    private volatile java.util.function.Function<String, AccountLevel> levelOf = account -> AccountLevel.PRATA;
     void accounts(java.util.function.Function<String, String> resolver) { accountOf = resolver; }
+    void levels(java.util.function.Function<String, AccountLevel> resolver) { levelOf = resolver; }
 
     /** Chat da partida; fica fora do ar até receber a moderação (com as contas ligadas). */
     final MatchChat chat = new MatchChat(System::currentTimeMillis);
@@ -157,7 +165,10 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         if (account == null) return null;
         JsonElement deck = msg.get("deckId");
         String deckId = deck != null && deck.isJsonPrimitive() ? deck.getAsString() : null;
-        return new Owner(account, deckId != null && deckId.matches("[A-Za-z0-9_.:-]{1,80}") ? deckId : null);
+        AccountLevel level;
+        try { level = levelOf.apply(account); }
+        catch (RuntimeException e) { level = AccountLevel.PRATA; }
+        return new Owner(account, deckId != null && deckId.matches("[A-Za-z0-9_.:-]{1,80}") ? deckId : null, level == null ? AccountLevel.PRATA : level);
     }
 
     /** O diário da partida em que o token ocupa um assento, viva ou encerrada há pouco; null se não houver. */

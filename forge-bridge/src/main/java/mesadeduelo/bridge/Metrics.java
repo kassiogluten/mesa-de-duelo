@@ -67,6 +67,12 @@ final class Metrics {
             .tags("format", format(format), "mode", mode(room), "players", String.valueOf(players)).register(REGISTRY).increment();
     }
 
+    /** Uma pessoa começou uma partida, pelo nível da conta (item 162): bronze, prata ou ouro. */
+    static void playerStarted(AccountLevel level) {
+        Counter.builder("mesa.players.started").description("Pessoas que começaram uma partida, pelo nível da conta (bronze sem conta, prata, ouro)")
+            .tags("nivel", (level == null ? AccountLevel.BRONZE : level).key()).register(REGISTRY).increment();
+    }
+
     static void gameFinished(String format, boolean room) {
         Counter.builder("mesa.games.finished").description("Jogos terminados (uma melhor de três tem até três)")
             .tags("format", format(format), "mode", mode(room)).register(REGISTRY).increment();

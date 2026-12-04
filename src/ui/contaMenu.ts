@@ -1,11 +1,12 @@
 import { EVENTS } from '../storage';
-import { apagarConta, contaErro, contaSessao, contasLigadas, onContaChange, sair } from '../conta/session';
+import { apagarConta, contaErro, contaSessao, contasLigadas, nivelAtual, onContaChange, sair, type ContaSessao } from '../conta/session';
 import { desenharBotao, esquecerLoginAutomatico } from '../conta/google';
 import { clearSyncNotice, flush, forgetAccount, onSyncChange, restore, startSync, syncNotice, syncStatus, trash, type FirstLoginAnswer } from '../conta/sync';
 import { ACCOUNT_BACKUP_PREFIX, exportDeckRecovery } from '../decks';
 import { NAME_KEY } from '../conta/prefs';
 import { esc } from './cardtext';
 import { openMutedPlayers } from './mutedPlayers';
+import { openLevels } from './levelsDialog';
 
 /** Há cópia dos decks de antes de "Usar só os da conta"? */
 const hasBackup = () => { try { return Object.keys(localStorage).some(k => k.startsWith(ACCOUNT_BACKUP_PREFIX)); } catch { return false; } };
@@ -18,6 +19,15 @@ function syncLine(): string {
     : s.kind === 'enviando' ? 'Sincronizando os decks…'
     : s.kind === 'offline' ? (s.pendentes ? `Sem conexão: ${s.pendentes} ${s.pendentes === 1 ? 'alteração esperando' : 'alterações esperando'}` : 'Sem conexão')
     : s.kind === 'erro' ? `Não deu para sincronizar: ${s.text}` : '';
+}
+
+/** A linha do nível no menu da conta (item 162): Prata é a conta conectada; Ouro mostra até quando vale, se tiver data. Abre a janela dos níveis. */
+export function nivelLinhaHTML(s: ContaSessao): string {
+  const nivel = nivelAtual(s);
+  const detalhe = nivel === 'ouro'
+    ? (s.conta.nivelAte ? `até ${new Date(s.conta.nivelAte).toLocaleDateString('pt-BR')}` : '')
+    : 'conta conectada';
+  return `<button type="button" role="menuitem" class="conta-nivel n-${nivel}" data-conta="niveis"><i aria-hidden="true"></i>Nível ${nivel === 'ouro' ? 'Ouro' : 'Prata'}${detalhe ? ` <span>· ${esc(detalhe)}</span>` : ''}</button>`;
 }
 
 /**
@@ -46,8 +56,11 @@ export function mountContaMenu(slot: HTMLElement) {
     const foto = s.conta.foto
       ? `<img src="${esc(s.conta.foto)}" alt="" referrerpolicy="no-referrer">`
       : `<span aria-hidden="true">${esc([...nome][0]?.toUpperCase() ?? '?')}</span>`;
-    slot.innerHTML = `<button type="button" class="conta-foto" aria-haspopup="menu" aria-expanded="false" aria-label="Conta de ${esc(nome)}">${foto}</button>`
+    const nivel = nivelAtual(s);
+    // O anel na foto mostra o nível (Prata ou Ouro); só o próprio jogador o vê.
+    slot.innerHTML = `<button type="button" class="conta-foto nivel-${nivel}" aria-haspopup="menu" aria-expanded="false" aria-label="Conta de ${esc(nome)}, nível ${nivel === 'ouro' ? 'Ouro' : 'Prata'}">${foto}</button>`
       + `<div class="conta-menu" role="menu" hidden><p class="conta-nome">Conectado como <strong>${esc(nome)}</strong><span class="conta-sync s-${syncStatus().kind}" aria-live="polite">${esc(syncLine())}</span></p>`
+      + nivelLinhaHTML(s)
       + (syncNotice() ? `<p class="conta-aviso" role="alert">${esc(syncNotice())}</p>` : '')
       + `<a role="menuitem" href="/partidas">Minhas partidas</a>`
       + `<a role="menuitem" href="/torneios">Meus torneios</a>`
@@ -79,6 +92,7 @@ export function mountContaMenu(slot: HTMLElement) {
       if (action === 'sair') void perguntarSair();
       else if (action === 'lixeira') void abrirLixeira();
       else if (action === 'silenciados') void openMutedPlayers();
+      else if (action === 'niveis') openLevels();
       else if (action === 'copia') baixarCopia();
       else void confirmarApagar();
     });

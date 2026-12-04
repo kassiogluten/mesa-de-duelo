@@ -29,6 +29,24 @@
 .conta-aviso { margin: 0 0 4px; padding: 8px 10px; border-radius: 7px; background: #3a2a14; color: #ffdca8; font: 500 13px/1.4 var(--body); }
 .conta-foto.alerta { box-shadow: 0 0 0 2px #ffcf8a; }
 
+/* Nível da conta (item 162): anel na foto, na cor do metal, e a linha no menu. Com o anel, passar o mouse clareia
+   o anel em vez de pintar a borda de dourado, que se confundiria com o Ouro. */
+.conta { --nivel-prata: #e2e2e2; --nivel-prata-2: #9c9c9c; --nivel-ouro: #ffd56b; --nivel-ouro-2: #c98a1c; --nivel-bronze: #d08f5c; }
+.conta-foto.nivel-prata, .conta-foto.nivel-ouro { border-color: transparent; transition: box-shadow 160ms var(--ease-out-strong, ease-out); }
+.conta-foto.nivel-prata { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px color-mix(in srgb, var(--nivel-prata) 80%, transparent); }
+.conta-foto.nivel-ouro { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--nivel-ouro), 0 0 12px #ffd56b55; }
+.conta-foto.nivel-prata:hover, .conta-foto.nivel-prata[aria-expanded='true'] { border-color: transparent; box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px #fff; }
+.conta-foto.nivel-ouro:hover, .conta-foto.nivel-ouro[aria-expanded='true'] { border-color: transparent; box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px #ffe9ad, 0 0 16px #ffd56b88; }
+.conta-foto.nivel-prata.alerta, .conta-foto.nivel-ouro.alerta { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px #ffcf8a; }
+.conta-menu .conta-nivel { gap: 8px; margin: 0 0 4px; border-bottom: 1px solid #ffffff14; border-radius: 7px 7px 0 0; color: var(--ink); font: 600 13px/1.4 var(--body); }
+.conta-nivel i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.conta-nivel.n-prata i { background: linear-gradient(135deg, var(--nivel-prata), var(--nivel-prata-2)); }
+.conta-nivel.n-ouro i { background: linear-gradient(135deg, var(--nivel-ouro), var(--nivel-ouro-2)); }
+.conta-nivel span { color: var(--muted); font-weight: 400; }
+.conta-faixa .nivel-bronze { padding: 0; border: 0; background: none; color: #d08f5c; font: inherit; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.conta-faixa .nivel-bronze:hover, .conta-faixa .nivel-bronze:focus-visible { color: #f0b183; outline: none; }
+.conta-faixa .nivel-prata { color: #e2e2e2; font-weight: 600; }
+
 .conta-dialogo {
   width: min(440px, calc(100vw - 32px)); box-sizing: border-box; padding: 24px; border: 1px solid rgb(242 181 76 / .32); border-radius: 22px;
   background: color-mix(in srgb, var(--surface) 50%, var(--bg-deep)); color: var(--ink); box-shadow: 0 8px 20px #0004, 0 32px 80px #0007; font: 500 15px/1.5 var(--body);

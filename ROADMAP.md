@@ -876,19 +876,25 @@ Pedido em 03/12/2026, ligado aos itens 165 e 159: em vez de só "com conta" e "s
 - O jogador vê o próprio nível: selo no menu da conta e na tela de espera da fila ("Prata: você passa na frente de quem joga sem conta"). Bronze vê o convite para entrar com a conta. Os outros jogadores não veem o nível de ninguém.
 - **Só o admin faz alguém virar Ouro**, num painel novo da área de admin (aba **Contas Ouro**): busca a conta e a adiciona, com data de fim opcional (sem data, vale até tirar); fica guardado quem marcou e quando. Não há pedido, compra nem convite do lado do jogador.
 - **Por enquanto, os únicos benefícios são os da tabela** (fila e bots com o servidor cheio). Outros ficam como recomendações, abaixo, para discutir depois.
+- **Decidido em 04/12/2026:** Bronze e Prata já valem com as diferenças que existiam entre jogar sem conta e com conta (o cadeado no que precisa da conta). **Ouro ainda não tem nenhuma diferença de Prata:** cada benefício do Ouro (inclusive os da tabela acima) vai ser discutido um a um antes de entrar. O selo escolhido nas prévias (`docs/previa-selos-nivel.html`) foi o **B**: anel na cor do metal em volta da foto e a linha "Nível Prata/Ouro" no menu da conta; o Bronze aparece só no texto da faixa de Meus decks. A mesa no PC fica para depois.
 
 **Tarefas.**
 
-- [ ] Servidor: o nível de cada conta guardado no arquivo da conta (`Accounts.java`: `nivel` e `nivelAte`, Ouro só pelo admin), lido em `Rooms.owner(msg)`; sem conta é Bronze. Ouro vencido volta a Prata sozinho.
+- [x] Servidor: o nível de cada conta guardado no arquivo da conta (`AccountLevel.java`: `nivel`, `nivelAte`, `nivelEm`, `nivelNota`; Ouro só pelo admin), no perfil que a mesa recebe e no assento (`Rooms.Owner.level`, `Seat.level`); sem conta é Bronze. Ouro vencido volta a Prata sozinho.
 - [ ] `Capacity` (spec `docs/spec-desempenho-servidor.md`): três limites, X para Bronze, teto para Prata e teto + reserva para Ouro; fila ordenada por nível e depois por chegada.
-- [ ] Área de admin, aba nova **Contas Ouro**: a lista das contas Ouro com a validade e quem marcou; buscar conta (por apelido, nome ou id, e a partir das partidas recentes) para adicionar, com data de fim opcional; tirar o Ouro; a reserva de Ouro junto dos limites da fila. Rotas `GET contas?busca=`, `PUT contas/{id}/nivel {nivel, ate}`.
-- [ ] **Prévias dos selos** (Bronze, Prata, Ouro) no menu da conta e na tela de espera, nos temas escuro e claro e no celular deitado, para o usuário escolher **antes** de construir as telas.
-- [ ] Mesa do navegador: selo do nível no menu da conta (`contaMenu`) e na tela de espera; convite para entrar com a conta para quem é Bronze; aviso quando o Ouro estiver para vencer (a decidir se entra).
+- [x] Área de admin, aba nova **Contas Ouro** (`GoldAccounts.java`, `src/admin/adminGold.ts`): a lista das contas Ouro com a validade, a data em que foi marcada e uma nota (a área de admin tem uma senha só, então "quem marcou" virou a nota); buscar conta por apelido, nome ou começo do id, ou nas que jogaram por último, para adicionar, com data de fim opcional; tirar o Ouro. Rotas `GET contas[?busca=]`, `PUT contas/{id}/nivel {nivel, ate?, nota?}`.
+- [ ] A reserva de Ouro junto dos limites da fila, na aba Contas Ouro (quando a fila existir e o benefício for decidido).
+- [x] **Prévias dos selos** (Bronze, Prata, Ouro) no menu da conta, em `docs/previa-selos-nivel.html`; escolhido o B. Falta a prévia da tela de espera, quando a fila existir.
+- [x] Mesa do navegador: anel e linha do nível no menu da conta (`contaMenu`); convite para virar Prata na faixa de Meus decks para quem é Bronze. Página de teste `tests/fixtures/account-level.html`.
+- [x] **Janela dos níveis** (`src/ui/levelsDialog.ts`, decidida em 04/12/2026 pela prévia D de `docs/previa-selos-nivel.html`): os três níveis em cartões, com "Como chegar" (o Ouro: "a equipe da Mesa marca a conta, por exemplo de quem apoia o projeto") e o que cada um tem (Bronze e Prata: o que tem cadeado sem a conta; Ouro: "Tudo da Prata" e "Vantagens próprias do Ouro: em breve"), o seu nível marcado com "Você" e, para o Bronze, o botão do Google no cartão da Prata. Abre pela linha do nível no menu da conta e pela palavra "Bronze" na faixa de Meus decks. Quando uma vantagem do Ouro for decidida, ela entra no cartão do Ouro no lugar do "em breve".
+- [ ] Mesa do navegador: o nível na tela de espera da fila (quando ela existir); aviso quando o Ouro estiver para vencer (a decidir se entra).
 - [ ] Mesa no PC: o selo no menu da conta e na tela de espera.
-- [ ] Métricas com o nível como etiqueta fechada (`bronze`, `prata`, `ouro`): fila, espera, partidas iniciadas.
-- [ ] Política de privacidade: dizer que o nível fica guardado na conta.
-- [ ] Novidades nas duas mesas, com print do selo no menu da conta e na tela de espera.
-- [ ] Testes do servidor: nível pela conta, Ouro vencido vira Prata, ordem da fila por nível, reserva de Ouro, só o admin muda o nível.
+- [x] Métricas: `mesa.players.started{nivel}`, as pessoas que começam uma partida por nível.
+- [ ] Métricas da fila e da espera por nível, junto com a fila.
+- [x] Política de privacidade: o nível fica guardado na conta.
+- [x] Novidade da mesa do navegador, com print do anel e do menu e da faixa do Bronze. A da mesa no PC entra com o selo dela.
+- [x] Testes do servidor (`AccountLevelTest`): nível pela conta, Ouro vencido vira Prata, só o admin muda o nível, busca e recentes, nível no assento.
+- [ ] Testes da ordem da fila por nível e da reserva de Ouro, com a fila.
 
 **Recomendações de novos benefícios (para discutir depois, nada decidido).**
 

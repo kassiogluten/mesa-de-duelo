@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévias do selo de nível (Bronze, Prata, Ouro)</title>
+<style>
+  :root {
+    --bg-deep: #060912; --surface: #131d30; --menu: #18233b; --ink: #eef1f8; --muted: #9aa5bb; --gold: #f2b54c; --gold-light: #ffe2a0;
+    --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --bronze: #d08f5c; --bronze-2: #8a5530; --prata: #e2e2e2; --prata-2: #9c9c9c; --ouro: #ffd56b; --ouro-2: #c98a1c;
+  }
+  .grafite { --bg-deep: #0b0b0d; --surface: #1b1c20; --menu: #24252b; --muted: #a3a5ad; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #04060c; color: var(--ink); font: 15px/1.5 var(--body); }
+  h1 { margin: 0 0 4px; font-size: 26px; color: var(--gold-light); }
+  h2 { margin: 40px 0 6px; font-size: 21px; color: var(--gold-light); }
+  h3 { margin: 18px 0 8px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  p.lead { max-width: 860px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .frame { position: relative; width: 340px; height: 430px; padding: 14px; border-radius: 14px; background: radial-gradient(120% 90% at 50% 0%, var(--surface), var(--bg-deep)); border: 1px solid #ffffff14; overflow: hidden; }
+  .frame.phone { width: 740px; height: 340px; }
+  .frame > small { position: absolute; left: 14px; bottom: 10px; color: var(--muted); font-size: 12px; }
+  .head { display: flex; justify-content: flex-end; align-items: center; gap: 10px; height: 44px; }
+  .brand { margin-right: auto; color: var(--gold-light); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+  .foto { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ffffff2a; background: var(--menu); color: var(--gold-light); font: 700 16px var(--body); }
+  .menu { position: absolute; right: 14px; top: 62px; width: 250px; padding: 6px; border-radius: 10px; background: var(--menu); box-shadow: 0 8px 24px #0008; }
+  .frame.phone .menu { top: 62px; }
+  .nome { margin: 0 0 4px; padding: 8px 10px 10px; border-bottom: 1px solid #ffffff14; color: var(--muted); font: 500 13px/1.4 var(--body); }
+  .nome strong { display: block; color: var(--ink); font-size: 14px; }
+  .sync { display: block; margin-top: 6px; font-size: 12px; }
+  .sync::before { content: '● '; color: #63d68f; }
+  .item { padding: 8px 10px; font: 500 14px var(--body); border-radius: 7px; }
+  .item.dim { color: var(--muted); }
+  .google { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 13px 'Roboto', var(--body); }
+  .google b { color: #4285f4; }
+
+  /* ---- A: pílula no menu ---- */
+  .pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 2px 9px 2px 6px; border-radius: 99px; font: 700 11px/1.6 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+  .pill svg { width: 13px; height: 13px; }
+  .pill.prata { color: var(--prata); background: #e2e2e21a; border: 1px solid #e2e2e255; }
+  .pill.ouro { color: var(--ouro); background: #ffd56b1a; border: 1px solid #ffd56b66; }
+  .pill.bronze { color: var(--bronze); background: #d08f5c1a; border: 1px solid #d08f5c66; }
+  .pill-note { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+  /* ---- B: anel na foto ---- */
+  .ring.prata { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--prata); border-color: transparent; }
+  .ring.ouro { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--ouro), 0 0 12px #ffd56b55; border-color: transparent; }
+  .level-line { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 4px; border-bottom: 1px solid #ffffff14; font: 600 13px var(--body); }
+  .level-line i { width: 10px; height: 10px; border-radius: 50%; }
+  .level-line.prata i { background: linear-gradient(135deg, var(--prata), var(--prata-2)); }
+  .level-line.ouro i { background: linear-gradient(135deg, var(--ouro), var(--ouro-2)); }
+  .level-line span { color: var(--muted); font-weight: 400; }
+
+  /* ---- C: medalha no canto da foto ---- */
+  .medal { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bg-deep); font: 800 9px var(--body); color: #1a1206; }
+  .medal.prata { background: linear-gradient(135deg, #fff, var(--prata) 45%, var(--prata-2)); }
+  .medal.ouro { background: linear-gradient(135deg, #fff3c4, var(--ouro) 45%, var(--ouro-2)); }
+  .medal.bronze { background: linear-gradient(135deg, #f4c39b, var(--bronze) 45%, var(--bronze-2)); }
+  .card { margin: 2px 0 6px; padding: 10px; border-radius: 8px; display: flex; gap: 10px; align-items: center; }
+  .card.prata { background: linear-gradient(90deg, #e2e2e214, transparent); }
+  .card.ouro { background: linear-gradient(90deg, #ffd56b1f, transparent); }
+  .card .big { position: static; width: 30px; height: 30px; font-size: 13px; border: 0; }
+  .card strong { display: block; font-size: 14px; }
+  .card.prata strong { color: var(--prata); } .card.ouro strong { color: var(--ouro); }
+  .card span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+  /* ---- Bronze ---- */
+  .bronze-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 99px; border: 1px solid #d08f5c66; color: var(--bronze); font: 700 11px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+  .tip { position: absolute; right: 14px; top: 62px; width: 260px; padding: 10px 12px; border-radius: 10px; background: var(--menu); box-shadow: 0 8px 24px #0008; color: var(--muted); font-size: 13px; }
+  .tip b { color: var(--ink); }
+  .faixa { position: absolute; left: 14px; right: 14px; top: 120px; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: linear-gradient(90deg, #f2b54c14, #59b5ff0f); border: 1px solid #f2b54c40; font-size: 13px; color: #c9d0de; }
+  .faixa .google { flex: none; }
+
+  /* ---- Tela dos níveis ---- */
+  .stage { position: relative; width: 1100px; height: 640px; border-radius: 14px; overflow: hidden; border: 1px solid #ffffff14; background: radial-gradient(120% 90% at 50% 0%, var(--surface), var(--bg-deep)); }
+  .stage.phone { width: 740px; height: 340px; }
+  .stage::after { content: ''; position: absolute; inset: 0; background: #060b12b8; }
+  .stage > small { position: absolute; left: 14px; bottom: 8px; z-index: 3; color: var(--muted); font-size: 12px; }
+  .dlg { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 920px; padding: 24px; border-radius: 22px; border: 1px solid #f2b54c52; background: color-mix(in srgb, var(--surface) 50%, var(--bg-deep)); box-shadow: 0 32px 80px #0009; }
+  .dlg h4 { margin: 0 0 4px; color: var(--gold-light); font: 600 21px/1.25 var(--body); }
+  .dlg .sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .dlg footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .btn { padding: 10px 18px; border-radius: 10px; font: 600 14px var(--body); border: 1px solid #ffffff2a; }
+  .btn.primary { background: var(--gold); color: #1a1206; border-color: var(--gold); }
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tier { position: relative; padding: 16px; border-radius: 14px; border: 1px solid #ffffff1c; background: #ffffff06; }
+  .tier.me { border-color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
+  .tier.bronze { color: var(--bronze); } .tier.prata { color: var(--prata); } .tier.ouro { color: var(--ouro); }
+  .tier .you { position: absolute; top: -10px; right: 12px; padding: 1px 9px; border-radius: 99px; background: currentColor; font: 700 11px/1.7 var(--body); }
+  .tier .you span { color: #14100a; }
+  .tier h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 700 17px var(--body); }
+  .tier h5 i { width: 14px; height: 14px; border-radius: 50%; }
+  .tier.bronze h5 i { background: linear-gradient(135deg, #f4c39b, var(--bronze) 45%, var(--bronze-2)); }
+  .tier.prata h5 i { background: linear-gradient(135deg, #fff, var(--prata) 45%, var(--prata-2)); }
+  .tier.ouro h5 i { background: linear-gradient(135deg, #fff3c4, var(--ouro) 45%, var(--ouro-2)); }
+  .tier .how { margin: 0 0 12px; color: var(--ink); font-size: 13px; line-height: 1.45; }
+  .tier .how b { color: var(--muted); font-weight: 600; display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .tier ul { margin: 0; padding: 0; list-style: none; color: #c9d0de; font-size: 13px; line-height: 1.4; }
+  .tier li { display: flex; gap: 7px; padding: 3px 0; }
+  .tier li::before { content: '✓'; color: #63d68f; font-weight: 700; }
+  .tier li.no { color: #6f7a90; } .tier li.no::before { content: '–'; color: #6f7a90; }
+  .tier li.soon::before { content: '★'; color: var(--ouro); }
+  .tier .cta { display: inline-flex; margin-top: 12px; padding: 7px 12px; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 13px 'Roboto', var(--body); }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cmp th, .cmp td { padding: 8px 10px; border-bottom: 1px solid #ffffff12; text-align: center; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; color: #c9d0de; }
+  .cmp thead th { font: 700 14px var(--body); }
+  .cmp thead th.bronze { color: var(--bronze); } .cmp thead th.prata { color: var(--prata); } .cmp thead th.ouro { color: var(--ouro); }
+  .cmp .me { background: #e2e2e20d; }
+  .cmp .y { color: #63d68f; font-weight: 700; } .cmp .n { color: #6f7a90; }
+  .cmp tr.how td { color: var(--ink); font-size: 12px; line-height: 1.4; vertical-align: top; }
+  .page { position: absolute; z-index: 2; inset: 0; padding: 28px 60px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--surface), var(--bg-deep)); }
+  .page .crumb { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .page h4 { margin: 0 0 4px; color: var(--gold-light); font: 700 28px var(--body); }
+  .stage.phone .dlg { width: 700px; padding: 14px 16px; border-radius: 16px; }
+  .stage.phone .dlg h4 { font-size: 17px; } .stage.phone .dlg .sub { margin-bottom: 10px; font-size: 12px; }
+  .stage.phone .tier { padding: 10px; } .stage.phone .tier ul { font-size: 11.5px; } .stage.phone .tier li { padding: 1px 0; }
+  .stage.phone .tier .how { font-size: 11.5px; margin-bottom: 6px; } .stage.phone .tier h5 { font-size: 15px; }
+  .stage.phone .dlg footer { margin-top: 8px; } .stage.phone .btn { padding: 6px 12px; font-size: 12px; }
+  .stage.phone .cmp th, .stage.phone .cmp td { padding: 4px 8px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<h1>Selo do nível da conta: prévias</h1>
+<p class="lead">Item 162 do ROADMAP. Três jeitos de mostrar ao jogador o próprio nível (os outros jogadores não veem). Cada um em Prata e Ouro, no tema padrão e no Grafite, e no celular deitado (740×340). Abaixo, três jeitos de mostrar o Bronze (quem joga sem conta). Os números das cores são só ponto de partida.</p>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="medalha" viewBox="0 0 16 16"><circle cx="8" cy="9.5" r="5" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.4"/><path d="M5 1.5 7 5M11 1.5 9 5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="m8 7 .9 1.8 2 .3-1.45 1.4.35 2L8 11.55 6.2 12.5l.35-2L5.1 9.1l2-.3z" fill="currentColor"/></symbol></svg>
+
+<h2>A. Pílula no menu da conta</h2>
+<p class="lead">A foto do cabeçalho fica igual; o nível aparece só ao abrir o menu, numa pílula com a medalha, abaixo do nome. O Ouro com data mostra até quando vale. É o mais discreto.</p>
+<div class="row">
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="pill prata"><svg><use href="#medalha"/></svg>Prata</span><span class="sync">Decks e preferências sincronizados</span></p><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item">Lixeira</div><div class="item">Silenciados</div><div class="item dim">…</div></div><small>Prata · tema padrão</small></div>
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="pill ouro"><svg><use href="#medalha"/></svg>Ouro</span><span class="pill-note">até 31/03/2027</span><span class="sync">Decks e preferências sincronizados</span></p><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item">Lixeira</div><div class="item dim">…</div></div><small>Ouro com data · tema padrão</small></div>
+  <div class="frame grafite"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="pill ouro"><svg><use href="#medalha"/></svg>Ouro</span><span class="sync">Decks e preferências sincronizados</span></p><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item dim">…</div></div><small>Ouro sem data · Grafite</small></div>
+</div>
+<h3>Celular deitado</h3>
+<div class="row"><div class="frame phone"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K</span></div>
+  <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="pill prata"><svg><use href="#medalha"/></svg>Prata</span><span class="sync">Decks e preferências sincronizados</span></p><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item dim">…</div></div><small>Prata · 740×340</small></div></div>
+
+<h2>B. Anel na foto e linha no menu</h2>
+<p class="lead">A foto ganha um anel na cor do metal, visível o tempo todo no cabeçalho; no menu, uma linha com o nível. O anel do Ouro brilha de leve. Ponto de atenção: o dourado do anel se parece com a borda dourada que a foto já ganha ao passar o mouse.</p>
+<div class="row">
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto ring prata">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="level-line prata"><i></i>Nível Prata <span>· conta conectada</span></div><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item dim">…</div></div><small>Prata · tema padrão</small></div>
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto ring ouro">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="level-line ouro"><i></i>Nível Ouro <span>· até 31/03/2027</span></div><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item dim">…</div></div><small>Ouro com data · tema padrão</small></div>
+  <div class="frame grafite"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto ring ouro">K</span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="level-line ouro"><i></i>Nível Ouro</div><div class="item">Minhas partidas</div><div class="item dim">…</div></div><small>Ouro sem data · Grafite</small></div>
+</div>
+<h3>Celular deitado</h3>
+<div class="row"><div class="frame phone"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto ring ouro">K</span></div>
+  <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="level-line ouro"><i></i>Nível Ouro</div><div class="item">Minhas partidas</div><div class="item dim">…</div></div><small>Ouro · 740×340</small></div></div>
+
+<h2>C. Medalha no canto da foto e cartão no menu</h2>
+<p class="lead">Uma medalha pequena no canto da foto, visível o tempo todo; no menu, um cartão com a medalha grande e uma frase sobre o nível. Mostra mais, e a frase é o lugar para explicar os benefícios quando houver.</p>
+<div class="row">
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K<span class="medal prata">P</span></span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="card prata"><span class="medal prata big">P</span><div><strong>Prata</strong><span>Você joga com a sua conta.</span></div></div><div class="item">Minhas partidas</div><div class="item">Meus torneios</div><div class="item dim">…</div></div><small>Prata · tema padrão</small></div>
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K<span class="medal ouro">O</span></span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="card ouro"><span class="medal ouro big">O</span><div><strong>Ouro</strong><span>Conta apoiadora, até 31/03/2027.</span></div></div><div class="item">Minhas partidas</div><div class="item dim">…</div></div><small>Ouro com data · tema padrão</small></div>
+  <div class="frame grafite"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K<span class="medal ouro">O</span></span></div>
+    <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="card ouro"><span class="medal ouro big">O</span><div><strong>Ouro</strong><span>Conta apoiadora.</span></div></div><div class="item">Minhas partidas</div><div class="item dim">…</div></div><small>Ouro sem data · Grafite</small></div>
+</div>
+<h3>Celular deitado</h3>
+<div class="row"><div class="frame phone"><div class="head"><span class="brand">Mesa de Duelo</span><span class="foto">K<span class="medal prata">P</span></span></div>
+  <div class="menu"><p class="nome">Conectado como <strong>Kassio</strong><span class="sync">Decks e preferências sincronizados</span></p><div class="card prata"><span class="medal prata big">P</span><div><strong>Prata</strong><span>Você joga com a sua conta.</span></div></div><div class="item">Minhas partidas</div></div><small>Prata · 740×340</small></div></div>
+
+<h2>Bronze (sem conta)</h2>
+<p class="lead">Hoje quem não entrou vê só o botão do Google no cabeçalho, e a faixa em Meus decks convida a entrar. Três jeitos de mostrar o Bronze:</p>
+<div class="row">
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="google"><b>G</b> Fazer login</span></div>
+    <div class="faixa">Entre com o Google para ter seus decks em qualquer aparelho.</div><small>1. Nada novo: o convite que já existe</small></div>
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="bronze-chip"><svg width="13" height="13"><use href="#medalha"/></svg>Bronze</span><span class="google"><b>G</b> Fazer login</span></div>
+    <div class="tip"><b>Você joga como Bronze</b>, sem conta. Entre com o Google para virar <b>Prata</b>: seus decks em qualquer aparelho, chat, Minhas partidas e torneios.</div><small>2. Selo Bronze ao lado do botão, com a explicação ao tocar</small></div>
+  <div class="frame"><div class="head"><span class="brand">Mesa de Duelo</span><span class="google"><b>G</b> Fazer login</span></div>
+    <div class="faixa"><span class="medal bronze" style="position:static;width:22px;height:22px;flex:none">B</span><span>Você joga como <b style="color:var(--bronze)">Bronze</b>. Entre com o Google e vire <b style="color:var(--prata)">Prata</b>: decks em qualquer aparelho, chat e torneios.</span></div><small>3. Só o texto da faixa de Meus decks fala do nível</small></div>
+</div>
+
+<h2>Tela dos níveis: o que cada um tem e como chegar nele</h2>
+<p class="lead">Abre ao tocar na linha "Nível Prata/Ouro" do menu da conta e no texto "Bronze" da faixa de Meus decks. As vantagens do Bronze e da Prata são as que já existem (o que tem cadeado sem a conta); o Ouro aparece com "em breve" até decidirmos cada vantagem. O texto de "como chegar" do Ouro é provisório.</p>
+
+<h3>D. Janela com três cartões (o seu nível marcado com "Você")</h3>
+<div class="row"><div class="stage"><div class="dlg"><h4>Níveis da conta</h4><p class="sub">Você joga como Prata. Só você vê o seu nível.</p><div class="tiers"><div class="tier bronze"><h5><i></i>Bronze</h5><p class="how"><b>Como chegar</b>Jogar sem entrar com a conta. É o começo de todo mundo.</p><ul><li class="">Jogar contra bots e em salas</li><li class="no">Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li class="no">Compartilhar deck por link</li><li class="no">Chat da sala e da partida, e silenciar jogadores</li><li class="no">Minhas partidas</li><li class="no">Criar torneios</li><li class="no">Aparecer no ranking</li></ul></div><div class="tier prata me"><span class="you"><span>Você</span></span><h5><i></i>Prata</h5><p class="how"><b>Como chegar</b>Entrar com o Google, no canto de cima da tela inicial. Na hora.</p><ul><li>Tudo do Bronze</li><li>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li>Compartilhar deck por link</li><li>Chat da sala e da partida, e silenciar jogadores</li><li>Minhas partidas</li><li>Criar torneios</li><li>Aparecer no ranking</li></ul></div><div class="tier ouro"><h5><i></i>Ouro</h5><p class="how"><b>Como chegar</b>A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</p><ul><li>Tudo da Prata</li><li class="soon">Vantagens próprias do Ouro: em breve</li></ul></div></div><footer><span class="btn">Fechar</span></footer></div><small>Prata · computador</small></div></div>
+<div class="row" style="margin-top:16px"><div class="stage"><div class="dlg"><h4>Níveis da conta</h4><p class="sub">Você joga como Bronze. Entre com o Google para virar Prata. Só você vê o seu nível.</p><div class="tiers"><div class="tier bronze me"><span class="you"><span>Você</span></span><h5><i></i>Bronze</h5><p class="how"><b>Como chegar</b>Jogar sem entrar com a conta. É o começo de todo mundo.</p><ul><li class="">Jogar contra bots e em salas</li><li class="no">Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li class="no">Compartilhar deck por link</li><li class="no">Chat da sala e da partida, e silenciar jogadores</li><li class="no">Minhas partidas</li><li class="no">Criar torneios</li><li class="no">Aparecer no ranking</li></ul></div><div class="tier prata"><h5><i></i>Prata</h5><p class="how"><b>Como chegar</b>Entrar com o Google, no canto de cima da tela inicial. Na hora.</p><ul><li>Tudo do Bronze</li><li>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li>Compartilhar deck por link</li><li>Chat da sala e da partida, e silenciar jogadores</li><li>Minhas partidas</li><li>Criar torneios</li><li>Aparecer no ranking</li></ul><span class="cta">G&nbsp; Fazer login</span></div><div class="tier ouro"><h5><i></i>Ouro</h5><p class="how"><b>Como chegar</b>A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</p><ul><li>Tudo da Prata</li><li class="soon">Vantagens próprias do Ouro: em breve</li></ul></div></div><footer><span class="btn">Fechar</span></footer></div><small>Bronze · computador (o cartão Prata traz o botão do Google)</small></div></div>
+<div class="row" style="margin-top:16px"><div class="stage phone"><div class="dlg"><h4>Níveis da conta</h4><p class="sub">Você joga como Prata. Só você vê o seu nível.</p><div class="tiers"><div class="tier bronze"><h5><i></i>Bronze</h5><p class="how"><b>Como chegar</b>Jogar sem entrar com a conta. É o começo de todo mundo.</p><ul><li class="">Jogar contra bots e em salas</li><li class="no">Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li class="no">Compartilhar deck por link</li><li class="no">Chat da sala e da partida, e silenciar jogadores</li><li class="no">Minhas partidas</li><li class="no">Criar torneios</li><li class="no">Aparecer no ranking</li></ul></div><div class="tier prata me"><span class="you"><span>Você</span></span><h5><i></i>Prata</h5><p class="how"><b>Como chegar</b>Entrar com o Google, no canto de cima da tela inicial. Na hora.</p><ul><li>Tudo do Bronze</li><li>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li>Compartilhar deck por link</li><li>Chat da sala e da partida, e silenciar jogadores</li><li>Minhas partidas</li><li>Criar torneios</li><li>Aparecer no ranking</li></ul></div><div class="tier ouro"><h5><i></i>Ouro</h5><p class="how"><b>Como chegar</b>A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</p><ul><li>Tudo da Prata</li><li class="soon">Vantagens próprias do Ouro: em breve</li></ul></div></div><footer><span class="btn">Fechar</span></footer></div><small>Prata · celular deitado 740×340 (corta: precisa rolar)</small></div></div>
+
+<h3>E. Janela com tabela comparativa</h3>
+<div class="row"><div class="stage"><div class="dlg"><h4>Níveis da conta</h4><p class="sub">Você joga como Bronze. Só você vê o seu nível.</p><table class="cmp"><thead><tr><th></th><th class="bronze me">Bronze · você</th><th class="prata">Prata</th><th class="ouro">Ouro</th></tr></thead><tbody><tr class="how"><td><b>Como chegar</b></td><td class="me">Jogar sem entrar com a conta. É o começo de todo mundo.</td><td class="">Entrar com o Google, no canto de cima da tela inicial. Na hora.</td><td class="">A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</td></tr><tr><td>Jogar contra bots e em salas</td><td class="y me">✓</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Compartilhar deck por link</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Chat da sala e da partida, e silenciar jogadores</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Minhas partidas</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Criar torneios</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Aparecer no ranking</td><td class="n me">–</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Vantagens próprias do Ouro</td><td class="n">–</td><td class="n">–</td><td style="color:var(--ouro)">em breve</td></tr></tbody></table><footer><span class='btn primary'>Entrar com o Google</span><span class="btn">Fechar</span></footer></div><small>Bronze · computador</small></div></div>
+<div class="row" style="margin-top:16px"><div class="stage phone"><div class="dlg"><h4>Níveis da conta</h4><p class="sub">Você joga como Prata. Só você vê o seu nível.</p><table class="cmp"><thead><tr><th></th><th class="bronze">Bronze</th><th class="prata me">Prata · você</th><th class="ouro">Ouro</th></tr></thead><tbody><tr class="how"><td><b>Como chegar</b></td><td class="">Jogar sem entrar com a conta. É o começo de todo mundo.</td><td class="me">Entrar com o Google, no canto de cima da tela inicial. Na hora.</td><td class="">A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</td></tr><tr><td>Jogar contra bots e em salas</td><td class="y">✓</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Compartilhar deck por link</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Chat da sala e da partida, e silenciar jogadores</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Minhas partidas</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Criar torneios</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Aparecer no ranking</td><td class="n">–</td><td class="y me">✓</td><td class="y">✓</td></tr><tr><td>Vantagens próprias do Ouro</td><td class="n">–</td><td class="n me">–</td><td style="color:var(--ouro)">em breve</td></tr></tbody></table><footer><span class="btn">Fechar</span></footer></div><small>Prata · celular deitado 740×340 (rola)</small></div></div>
+
+<h3>F. Página própria (/niveis), como Privacidade e Sobre</h3>
+<p class="lead">Mesmo conteúdo dos cartões, numa página com endereço: dá para mandar o link (por exemplo, no aviso do servidor ou no WhatsApp) e explicar o Ouro com mais calma quando as vantagens existirem.</p>
+<div class="row"><div class="stage"><div class="page"><div class="crumb">Mesa de Duelo › Níveis</div><h4>Níveis da conta</h4><p class="sub" style="color:var(--muted);margin:0 0 18px">Você joga como Prata. Só você vê o seu nível.</p><div class="tiers" style="max-width:980px"><div class="tier bronze"><h5><i></i>Bronze</h5><p class="how"><b>Como chegar</b>Jogar sem entrar com a conta. É o começo de todo mundo.</p><ul><li class="">Jogar contra bots e em salas</li><li class="no">Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li class="no">Compartilhar deck por link</li><li class="no">Chat da sala e da partida, e silenciar jogadores</li><li class="no">Minhas partidas</li><li class="no">Criar torneios</li><li class="no">Aparecer no ranking</li></ul></div><div class="tier prata me"><span class="you"><span>Você</span></span><h5><i></i>Prata</h5><p class="how"><b>Como chegar</b>Entrar com o Google, no canto de cima da tela inicial. Na hora.</p><ul><li>Tudo do Bronze</li><li>Decks e preferências em qualquer aparelho, com lixeira de 30 dias</li><li>Compartilhar deck por link</li><li>Chat da sala e da partida, e silenciar jogadores</li><li>Minhas partidas</li><li>Criar torneios</li><li>Aparecer no ranking</li></ul></div><div class="tier ouro"><h5><i></i>Ouro</h5><p class="how"><b>Como chegar</b>A equipe da Mesa marca a conta, por exemplo de quem apoia o projeto. Pode ter data de fim.</p><ul><li>Tudo da Prata</li><li class="soon">Vantagens próprias do Ouro: em breve</li></ul></div></div></div><small>Prata · computador</small></div></div>
+</body>
+</html>

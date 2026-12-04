@@ -56,6 +56,8 @@ final class Seat {
     /** Conta de quem joga neste assento (só com a conta conectada) e o id do deck salvo dela, para o histórico. */
     volatile String account;
     volatile String deckId;
+    /** O nível de quem está no assento (item 162): Bronze sem conta. */
+    volatile AccountLevel level = AccountLevel.BRONZE;
     volatile boolean rematch;
     /** Tocou em Pronto na sala de espera; trocar de deck desfaz. A sala só começa com todos prontos. */
     volatile boolean confirmed;
@@ -132,12 +134,14 @@ final class Seat {
         this.confirmed = false;
         this.account = null;
         this.deckId = null;
+        this.level = AccountLevel.BRONZE;
     }
 
     /** Liga o assento à conta de quem joga; o deck só vale com a conta. */
     void owner(Rooms.Owner owner) {
         account = owner == null ? null : owner.account();
         deckId = owner == null ? null : owner.deckId();
+        level = owner == null || owner.level() == null ? AccountLevel.BRONZE : owner.level();
     }
 
     void send(String json) { BridgeServer.send(channel, json); }

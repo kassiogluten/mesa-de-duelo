@@ -270,3 +270,11 @@ body { min-height: 100%; height: auto; }
 .adm-posts-old summary { cursor: pointer; color: var(--muted); }
 .adm-posts-old .adm-posts { margin-top: 8px; }
 
+
+/* Contas Ouro */
+.adm-gold-sub { margin: 28px 0 8px; font: 700 18px var(--display, var(--body)); }
+.adm-gold-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.adm-gold-search input { flex: 1 1 260px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: 14px var(--body); }
+.adm-gold-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.adm-gold-add label { display: flex; gap: 6px; align-items: center; font: 13px var(--body); color: var(--muted); }
+.adm-gold-add input { min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font: 14px var(--body); }

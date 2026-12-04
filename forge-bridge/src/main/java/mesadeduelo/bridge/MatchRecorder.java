@@ -71,6 +71,7 @@ final class MatchRecorder {
     void started(int players) {
         startedAt = playingSince = gameSince = System.currentTimeMillis(); gameMs = -1;
         Metrics.matchStarted(session.config.format(), session.isRoom(), players);
+        for (Seat seat : session.seats) if (seat != null && seat.taken && seat.bot == null) Metrics.playerStarted(seat.level);
     }
 
     /** O próximo jogo da série começa (depois do sideboard). */

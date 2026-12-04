@@ -68,6 +68,8 @@ import io.netty.handler.codec.http.QueryStringDecoder;
  *   GET    status                  {level, since, cpu, occupied, limit, reason}: o estado do servidor ({@link ServerStatus})
  *   GET    chat                    {contas: [...]}: as contas silenciadas no chat da partida e as bloqueadas ({@link ChatModeration#adminJson})
  *   PUT    chat/{conta}/bloqueio {on}  bloqueia (ou libera) o chat da conta
+ *   GET    contas[?busca=]         as contas Ouro e as que jogaram por último, ou a busca ({@link GoldAccounts})
+ *   PUT    contas/{id}/nivel {nivel, ate?, nota?}  faz a conta virar Ouro (ou volta a Prata)
  *   POST   logout
  */
 final class Admin {
@@ -139,9 +141,15 @@ final class Admin {
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
-    /** Trata um pedido já lido inteiro; path é o que vem depois de /api/admin/. */
+    /** Trata um pedido já lido inteiro; path é o que vem depois de /api/admin/, com a query (?a=b) quando houver. */
     Response handle(String method, String path, String authorization, byte[] body, String ip) {
         if (!enabled()) return Response.error(503, "Área de admin desligada: defina MESA_ADMIN_PASSWORD na ponte.");
+        Map<String, String> query = new java.util.HashMap<>();
+        int q = path.indexOf('?');
+        if (q >= 0) {
+            new QueryStringDecoder(path.substring(q)).parameters().forEach((k, v) -> { if (!v.isEmpty()) query.put(k, v.get(0)); });
+            path = path.substring(0, q);
+        }
         try {
             if (path.equals("login")) return "POST".equals(method) ? login(body, ip) : Response.error(405, "Use POST para entrar.");
             if (!authorized(authorization)) return Response.error(401, "Entre de novo: a sessão acabou ou a senha mudou.");
@@ -164,6 +172,11 @@ final class Admin {
                 return "GET".equals(method) ? Response.json(200, b.status().adminJson()) : Response.error(405, "Use GET.");
             }
             if (path.equals("chat") || path.startsWith("chat/")) return chat(method, path, body);
+            if (path.equals("contas") || path.startsWith("contas/")) {
+                Accounts a = accounts;
+                if (a == null) return Response.error(404, "Contas desligadas: defina MESA_GOOGLE_CLIENT_ID no servidor.");
+                return new GoldAccounts(a, history).handle(method, path.substring("contas".length()), query, body);
+            }
             if ((path.equals("historico") || path.startsWith("historico/")) && "GET".equals(method)) return history(path.substring("historico".length()));
             if ((path.equals("ranking") || path.startsWith("ranking/")) && "GET".equals(method)) return ranking(path.substring("ranking".length()));
             String[] parts = path.split("/");
@@ -360,7 +373,8 @@ final class Admin {
                 String auth = req.headers().get(HttpHeaderNames.AUTHORIZATION), ip = req.headers().get("X-Real-IP");
                 if (ip == null || ip.isBlank())
                     ip = ctx.channel().remoteAddress() instanceof InetSocketAddress a && a.getAddress() != null ? a.getAddress().getHostAddress() : "?";
-                String from = ip, rest = path.substring(PREFIX.length());
+                String raw = new QueryStringDecoder(req.uri()).rawQuery();
+                String from = ip, rest = path.substring(PREFIX.length()) + (raw.isEmpty() ? "" : "?" + raw);
                 try { workers.execute(() -> respond(ctx, handle(method, rest, auth, body, from))); }
                 catch (RejectedExecutionException e) { respond(ctx, Response.error(503, "O servidor está ocupado. Tente de novo.")); }
             } finally {

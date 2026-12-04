@@ -9,8 +9,14 @@ const KEY = KEYS.conta;
 export const CONTA_API = bridgeHttpUrl('/api/conta/');
 export const GOOGLE_CLIENT_ID: string = import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? '';
 
-/** {@code id} é opaco (um resumo do id do Google): só serve para saber se é a mesma conta. */
-export interface ContaPerfil { id: string; nome?: string; foto?: string; apelido?: string }
+/** Nível de quem joga (item 162): Bronze sem conta, Prata com conta, Ouro marcado pelo admin. */
+export type Nivel = 'bronze' | 'prata' | 'ouro';
+
+/**
+ * {@code id} é opaco (um resumo do id do Google): só serve para saber se é a mesma conta. {@code nivel} vem do servidor
+ * (um servidor antigo não manda: vale Prata); {@code nivelAte} é o fim do Ouro, em ms, quando há data.
+ */
+export interface ContaPerfil { id: string; nome?: string; foto?: string; apelido?: string; nivel?: Nivel; nivelAte?: number }
 export interface ContaSessao { token: string; expiresAt: string; conta: ContaPerfil }
 
 /** As contas aparecem quando o site foi gerado com o client ID do Google (GOOGLE_CLIENT_ID no deploy). */
@@ -25,6 +31,13 @@ export function contaSessao(): ContaSessao | null {
   let s = memory;
   s = loadJSON<ContaSessao | null>(KEY, null) ?? memory;
   return s?.token && Date.parse(s.expiresAt) > Date.now() ? s : null;
+}
+
+/** O nível de quem joga agora: Bronze sem conta; o Ouro vencido já conta como Prata, sem esperar o servidor. */
+export function nivelAtual(s = contaSessao()): Nivel {
+  if (!s) return 'bronze';
+  if (s.conta.nivel === 'ouro' && !(s.conta.nivelAte && s.conta.nivelAte <= Date.now())) return 'ouro';
+  return 'prata';
 }
 
 /** O último erro ao entrar, para o menu da conta mostrar; some no próximo login certo. */

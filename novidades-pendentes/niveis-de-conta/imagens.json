@@ -1,0 +1,12 @@
+{
+  "Nível da conta: Bronze, Prata e Ouro": [
+    { "img": "nivel-prata.webp", "legenda": "Com a conta, a foto ganha um anel prateado, e o menu da conta mostra Nível Prata." },
+    { "img": "nivel-ouro.webp", "legenda": "Numa conta Ouro, o anel fica dourado e o menu diz até quando o Ouro vale." }
+  ],
+  "Janela dos níveis": [
+    { "img": "niveis-bronze.webp", "legenda": "Bronze, Prata e Ouro lado a lado, com como chegar em cada um e o que cada um tem; o seu nível vem marcado com \"Você\"." }
+  ],
+  "Convite para virar Prata": [
+    { "img": "convite-bronze.webp", "legenda": "Em Meus decks, quem joga sem conta vê que é Bronze e o que ganha ao entrar com o Google." }
+  ]
+}

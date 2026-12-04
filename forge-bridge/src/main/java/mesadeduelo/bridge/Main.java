@@ -112,6 +112,7 @@ public final class Main {
             server.ranking(ranking);
             accounts.ranking(ranking);
             rooms.accounts(accounts::accountOfToken);
+            rooms.levels(accounts::levelOf);
             if (accounts.enabled()) {
                 ChatModeration chat = ChatModeration.inDir(store.dir().getParent());
                 rooms.chat.moderation(chat);

@@ -205,4 +205,19 @@ final class ChatModeration {
             Log.bridge().warn("Chat: não deu para gravar a moderação: " + e);
         }
     }
+
+    /** GET silenciados e DELETE silenciados/{id}. */
+    static Admin.Response mutedRoute(ChatModeration c, String method, String account, String[] parts) {
+        if (parts.length == 1 && "GET".equals(method)) {
+            if (c != null) return Admin.Response.json(200, c.listOf(account));
+            JsonObject empty = new JsonObject(); empty.add("silenciados", new com.google.gson.JsonArray());
+            return Admin.Response.json(200, empty);
+        }
+        if (parts.length == 2 && "DELETE".equals(method)) {
+            if (!parts[1].matches("[0-9a-f]{64}")) return Admin.Response.error(400, "Conta inválida.");
+            if (c != null) c.mute(account, parts[1], null, false);
+            return Admin.Response.json(200, new JsonObject());
+        }
+        return Admin.Response.error(405, "Use GET ou DELETE.");
+    }
 }

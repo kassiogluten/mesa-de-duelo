@@ -13,11 +13,12 @@ import { mountAdminNotice } from './adminNotice';
 import { mountAdminPosts } from './adminPosts';
 import { rankingHTML, type RankingState, type SortKey } from './adminRanking';
 import { mountAdminChat } from './adminChat';
+import { mountAdminGold } from './adminGold';
 import { benchmarksHTML, type BenchmarksState, type BenchmarkRow } from './adminBenchmarks';
 
 /*
  * Área de admin (/admin.html): os relatos guardados na ponte, com estado, nota e issue, as partidas vivas e as
- * concluídas (histórico por mês), o ranking dos jogadores, as contas silenciadas no chat da partida, os resultados do teste de desempenho e os links das páginas de teste da mesa. A senha fica na ponte (MESA_ADMIN_PASSWORD); a página só guarda o token da sessão.
+ * concluídas (histórico por mês), o ranking dos jogadores, as contas silenciadas no chat da partida, as contas Ouro, os resultados do teste de desempenho e os links das páginas de teste da mesa. A senha fica na ponte (MESA_ADMIN_PASSWORD); a página só guarda o token da sessão.
  */
 
 const TEST_PAGES: [string, string, string][] = [
@@ -28,6 +29,7 @@ const TEST_PAGES: [string, string, string][] = [
   ['/tests/fixtures/duel-table.html','Mesa 1×1', 'Partida fixa contra um oponente, com contadores, Classe e perguntas (gatilhos, jeitos de jogar, dano de combate) pelo console.'],
   ['/tests/fixtures/commander-table.html', 'Mesa de Commander', 'Quatro jogadores, para conferir o layout dos assentos, a pilha e o campo cheio.'],
   ['/tests/fixtures/commander-endgame.html', 'Commander: fim de partida', 'Quatro mesas cheias no fim do jogo (fichas, planeswalkers, equipamentos, comandantes em campo) para ajustar o posicionamento. Pelo console: fixture.pilha(), fixture.ataque(), fixture.eliminar().'],
+  ['/tests/fixtures/account-level.html', 'Nível da conta', 'O anel da foto e a linha do nível no menu da conta (Prata, Ouro com e sem data) e a faixa de Meus decks para quem joga como Bronze, sem o Google.'],
   ['/desempenho', 'Teste de desempenho', 'Uma partida simulada que roda sozinha (duelo ou Commander com 4) e mede FPS, quadros travados e o degrau dos efeitos; funciona no celular.'],
 ];
 
@@ -38,7 +40,7 @@ let selected: string | null = null;
 const details = new Map<string, Stored>();
 let notice = '';
 
-const tab = () => location.hash === '#paginas' ? 'paginas' : location.hash === '#partidas' ? 'partidas' : location.hash === '#ranking' ? 'ranking' : location.hash === '#chat' ? 'chat' : location.hash === '#aviso' ? 'aviso' : location.hash === '#desempenho' ? 'desempenho' : 'relatos';
+const tab = () => location.hash === '#paginas' ? 'paginas' : location.hash === '#partidas' ? 'partidas' : location.hash === '#ranking' ? 'ranking' : location.hash === '#chat' ? 'chat' : location.hash === '#ouro' ? 'ouro' : location.hash === '#aviso' ? 'aviso' : location.hash === '#desempenho' ? 'desempenho' : 'relatos';
 
 // ---------------------------------------------------------------- entrar
 
@@ -72,20 +74,22 @@ async function start() {
 
 function shell() {
   root.innerHTML = `<header class="adm-top"><a class="adm-brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Mesa de Duelo</a>
-    <nav class="adm-tabs" aria-label="Seções"><a href="#relatos" data-tab="relatos">Relatos</a><a href="#partidas" data-tab="partidas">Partidas</a><a href="#ranking" data-tab="ranking">Ranking</a><a href="#chat" data-tab="chat">Chat</a><a href="#aviso" data-tab="aviso">Avisos</a><a href="#desempenho" data-tab="desempenho">Desempenho</a><a href="#paginas" data-tab="paginas">Páginas de teste</a></nav>
+    <nav class="adm-tabs" aria-label="Seções"><a href="#relatos" data-tab="relatos">Relatos</a><a href="#partidas" data-tab="partidas">Partidas</a><a href="#ranking" data-tab="ranking">Ranking</a><a href="#chat" data-tab="chat">Chat</a><a href="#ouro" data-tab="ouro">Contas Ouro</a><a href="#aviso" data-tab="aviso">Avisos</a><a href="#desempenho" data-tab="desempenho">Desempenho</a><a href="#paginas" data-tab="paginas">Páginas de teste</a></nav>
     <button class="adm-ghost" data-act="logout">Sair</button></header>
-    <main class="adm-main"><section id="admRelatos" aria-label="Relatos"></section><section id="admPartidas" aria-label="Partidas" hidden><div id="admVivas"></div><div id="admFunil" class="adm-history"></div><div id="admHistorico" class="adm-history"></div></section><section id="admRanking" aria-label="Ranking" hidden></section><section id="admChat" aria-label="Chat" hidden></section><section id="admAviso" aria-label="Avisos" hidden><div id="admAvisoServidor"></div><div id="admPublicacoes" class="adm-posts-section"></div></section><section id="admDesempenho" aria-label="Desempenho" hidden></section><section id="admPaginas" aria-label="Páginas de teste" hidden></section></main>`;
+    <main class="adm-main"><section id="admRelatos" aria-label="Relatos"></section><section id="admPartidas" aria-label="Partidas" hidden><div id="admVivas"></div><div id="admFunil" class="adm-history"></div><div id="admHistorico" class="adm-history"></div></section><section id="admRanking" aria-label="Ranking" hidden></section><section id="admChat" aria-label="Chat" hidden></section><section id="admOuro" aria-label="Contas Ouro" hidden></section><section id="admAviso" aria-label="Avisos" hidden><div id="admAvisoServidor"></div><div id="admPublicacoes" class="adm-posts-section"></div></section><section id="admDesempenho" aria-label="Desempenho" hidden></section><section id="admPaginas" aria-label="Páginas de teste" hidden></section></main>`;
   root.querySelector('#admPaginas')!.innerHTML = `<h1>Páginas de teste</h1><p class="adm-muted">A mesa de verdade sem a ponte, para conferir telas e efeitos. Abrem numa aba nova. Cartas e mecânicas com a ponte de verdade (proliferar, improvisar, turno e combate extra) ficam nos Cenários prontos do Laboratório.</p>
     <ul class="adm-pages">${TEST_PAGES.map(([href, title, text]) => `<li><a class="adm-card adm-page" href="${href}" target="_blank" rel="noopener"><strong>${esc(title)}</strong><span>${esc(text)}</span><code>${esc(href)}</code></a></li>`).join('')}</ul>`;
   noticeTab = mountAdminNotice(root.querySelector<HTMLElement>('#admAvisoServidor')!, () => login('A sessão acabou. Entre de novo.'));
   postsTab = mountAdminPosts(root.querySelector<HTMLElement>('#admPublicacoes')!, () => login('A sessão acabou. Entre de novo.'));
   chatTab = mountAdminChat(root.querySelector<HTMLElement>('#admChat')!, () => login('A sessão acabou. Entre de novo.'));
+  goldTab = mountAdminGold(root.querySelector<HTMLElement>('#admOuro')!, () => login('A sessão acabou. Entre de novo.'));
   syncTab();
 }
 
 let noticeTab: ReturnType<typeof mountAdminNotice> | null = null;
 let postsTab: ReturnType<typeof mountAdminPosts> | null = null;
 let chatTab: ReturnType<typeof mountAdminChat> | null = null;
+let goldTab: ReturnType<typeof mountAdminGold> | null = null;
 
 function syncTab() {
   const current = tab();
@@ -95,10 +99,12 @@ function syncTab() {
   root.querySelector<HTMLElement>('#admPartidas')!.hidden = current !== 'partidas';
   root.querySelector<HTMLElement>('#admRanking')!.hidden = current !== 'ranking';
   root.querySelector<HTMLElement>('#admChat')!.hidden = current !== 'chat';
+  root.querySelector<HTMLElement>('#admOuro')!.hidden = current !== 'ouro';
   root.querySelector<HTMLElement>('#admAviso')!.hidden = current !== 'aviso';
   root.querySelector<HTMLElement>('#admDesempenho')!.hidden = current !== 'desempenho';
   if (current === 'aviso') { void noticeTab?.load(); void postsTab?.load(); }
   if (current === 'chat') void chatTab?.load();
+  if (current === 'ouro') void goldTab?.load();
   if (current === 'ranking') void loadRanking(ranking.month);
   if (current === 'desempenho') void loadBenchmarks();
   clearInterval(matchesTimer);

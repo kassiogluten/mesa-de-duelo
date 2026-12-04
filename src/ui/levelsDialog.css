@@ -1,0 +1,38 @@
+/* A janela dos níveis da conta (levelsDialog.ts): três cartões, o seu nível com o selo "Você". */
+.niveis-dialogo { --nivel-bronze: #d08f5c; --nivel-bronze-2: #8a5530; --nivel-prata: #e2e2e2; --nivel-prata-2: #9c9c9c; --nivel-ouro: #ffd56b; --nivel-ouro-2: #c98a1c;
+  width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow-y: auto; }
+.niveis-dialogo h2 { margin-bottom: 4px; }
+.nivel-sub { color: var(--muted); font-size: 14px; }
+.nivel-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.nivel-cartao { position: relative; padding: 16px; border: 1px solid #ffffff1c; border-radius: 14px; background: #ffffff06; color: var(--nivel-prata); }
+.nivel-cartao.n-bronze { color: var(--nivel-bronze); }
+.nivel-cartao.n-ouro { color: var(--nivel-ouro); }
+.nivel-cartao.atual { border-color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
+.nivel-voce { position: absolute; top: -10px; right: 12px; padding: 0 9px; border-radius: 99px; background: currentColor; font: 700 11px/1.7 var(--body); }
+.nivel-voce span { color: #14100a; }
+.nivel-cartao h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 17px var(--body); }
+.nivel-cartao h3 i { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, #fff, var(--nivel-prata) 45%, var(--nivel-prata-2)); }
+.nivel-cartao.n-bronze h3 i { background: linear-gradient(135deg, #f4c39b, var(--nivel-bronze) 45%, var(--nivel-bronze-2)); }
+.nivel-cartao.n-ouro h3 i { background: linear-gradient(135deg, #fff3c4, var(--nivel-ouro) 45%, var(--nivel-ouro-2)); }
+.nivel-como { margin: 0 0 12px !important; color: var(--ink); font-size: 13px; line-height: 1.45; }
+.nivel-como b { display: block; color: var(--muted); font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.nivel-cartao ul { margin: 0; padding: 0; list-style: none; color: var(--azul-c9d0de, #c9d0de); font-size: 13px; line-height: 1.4; }
+.nivel-cartao li { display: flex; gap: 7px; padding: 3px 0; }
+.nivel-cartao li::before { content: '✓'; flex: none; color: var(--heal, #63d68f); font-weight: 700; }
+.nivel-cartao li.nao { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.nivel-cartao li.nao::before { content: '–'; color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.nivel-cartao li.breve::before { content: '★'; color: var(--nivel-ouro); }
+.nivel-google { min-height: 40px; margin-top: 12px; color-scheme: light; }
+/* Celular deitado (e telas estreitas): os cartões ficam mais justos; a janela rola. */
+@media (max-height: 480px), (max-width: 760px) {
+  .niveis-dialogo { padding: 14px 16px; border-radius: 16px; }
+  .niveis-dialogo h2 { font-size: 17px; }
+  .nivel-sub { font-size: 12px; margin-bottom: 0 !important; }
+  .nivel-cartoes { gap: 8px; margin-top: 12px; }
+  .nivel-cartao { padding: 10px; }
+  .nivel-cartao h3 { font-size: 15px; }
+  .nivel-como, .nivel-cartao ul { font-size: 11.5px; }
+  .nivel-cartao li { padding: 1px 0; }
+  .niveis-dialogo footer { margin-top: 10px; }
+}
+@media (max-width: 560px) { .nivel-cartoes { grid-template-columns: 1fr; } }

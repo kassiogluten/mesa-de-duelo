@@ -158,7 +158,7 @@ final class Accounts {
             if (path.equals("partidas") && "GET".equals(method)) return matches(account, query);
             String[] parts = path.split("/");
             if (parts[0].equals("publicos")) return publics(method, account, parts);
-            if (parts[0].equals("silenciados")) return muted(method, account, parts);
+            if (parts[0].equals("silenciados")) return ChatModeration.mutedRoute(chat, method, account, parts);
             if (path.equals("ranking")) return rankingVisibility(method, account, body);
             if (parts.length == 3 && parts[0].equals("lixeira") && parts[2].equals("restaurar") && "POST".equals(method)) return restore(account, parts[1]);
             return Response.error(404, "Rota desconhecida das contas.");
@@ -191,7 +191,7 @@ final class Accounts {
         }
         String id = accountId(claims.sub());
         String token;
-        JsonObject profile;
+        JsonObject profile, session;
         synchronized (this) {
             JsonObject account = read(id);
             boolean created = account == null;
@@ -211,17 +211,18 @@ final class Accounts {
             write(id, account);
             if (created) accounts++;
             token = newSession(id, now);
+            session = sessionJson(id, account, token, now);
         }
         loginCounter("ok").increment();
-        return Response.json(200, sessionJson(id, profile, token, now));
+        return Response.json(200, session);
     }
 
     /** {token, expiresAt, conta}: a resposta de entrar e de um vínculo da mesa no PC. */
-    private static JsonObject sessionJson(String id, JsonObject profile, String token, long now) {
+    private static JsonObject sessionJson(String id, JsonObject account, String token, long now) {
         JsonObject o = new JsonObject();
         o.addProperty("token", token);
         o.addProperty("expiresAt", Instant.ofEpochMilli(now + SESSION_MILLIS).toString());
-        o.add("conta", publicProfile(id, profile));
+        o.add("conta", publicProfile(id, account, now));
         return o;
     }
 
@@ -230,15 +231,14 @@ final class Accounts {
         JsonObject a = read(account);
         if (a == null) return null;
         long now = clock.getAsLong();
-        JsonObject profile = a.has("perfil") && a.get("perfil").isJsonObject() ? a.getAsJsonObject("perfil") : new JsonObject();
-        return sessionJson(account, profile, newSession(account, now), now);
+        return sessionJson(account, a, newSession(account, now), now);
     }
 
     private synchronized Response me(String account) throws IOException {
         JsonObject a = read(account);
         if (a == null) return Response.error(401, "Entre de novo: a conta não existe mais.");
         JsonObject o = new JsonObject();
-        o.add("conta", publicProfile(account, a.getAsJsonObject("perfil")));
+        o.add("conta", publicProfile(account, a, clock.getAsLong()));
         return Response.json(200, o);
     }
 
@@ -327,31 +327,47 @@ final class Accounts {
         return result == null ? Response.error(404, "Esse deck não está mais na lixeira.") : Response.json(200, result);
     }
 
-    /** O perfil com o id da conta: o navegador o usa para saber se quem entrou é a mesma conta dos decks dali. */
-    private static JsonObject publicProfile(String id, JsonObject profile) {
-        JsonObject o = profile.deepCopy();
+    /**
+     * O perfil com o id da conta (o navegador o usa para saber se quem entrou é a mesma conta dos decks dali) e o
+     * nível dela ({@link AccountLevel}).
+     */
+    private static JsonObject publicProfile(String id, JsonObject account, long now) {
+        JsonObject o = account.has("perfil") && account.get("perfil").isJsonObject() ? account.getAsJsonObject("perfil").deepCopy() : new JsonObject();
         o.addProperty("id", id);
+        AccountLevel.addTo(o, account, now);
         return o;
     }
 
-    private synchronized void logout(String authorization) throws IOException {
-        if (sessions.remove(hash(token(authorization))) != null) saveSessions();
+    /** O nível da conta, para o assento na sala (sem conta é Bronze; uma conta que não dá para ler fica Prata). */
+    synchronized AccountLevel levelOf(String account) {
+        if (account == null) return AccountLevel.BRONZE;
+        try { JsonObject a = account.matches("[0-9a-f]{64}") ? read(account) : null; return a == null ? AccountLevel.PRATA : AccountLevel.of(a, clock.getAsLong()); }
+        catch (IOException | RuntimeException e) { return AccountLevel.PRATA; }
     }
 
-    /** GET silenciados e DELETE silenciados/{id}. */
-    private Response muted(String method, String account, String[] parts) {
-        ChatModeration c = chat;
-        if (parts.length == 1 && "GET".equals(method)) {
-            if (c != null) return Response.json(200, c.listOf(account));
-            JsonObject empty = new JsonObject(); empty.add("silenciados", new com.google.gson.JsonArray());
-            return Response.json(200, empty);
+    /** Para a aba Contas Ouro ({@link GoldAccounts}): cada conta, lida sob o lock das contas. */
+    synchronized void forEachAccount(java.util.function.BiConsumer<String, JsonObject> each) throws IOException {
+        if (!Files.isDirectory(dir)) return;
+        List<String> ids;
+        try (Stream<Path> files = Files.list(dir)) {
+            ids = files.map(p -> p.getFileName().toString()).filter(n -> n.matches("[0-9a-f]{64}\\.json")).map(n -> n.substring(0, 64)).toList();
         }
-        if (parts.length == 2 && "DELETE".equals(method)) {
-            if (!parts[1].matches("[0-9a-f]{64}")) return Response.error(400, "Conta inválida.");
-            if (c != null) c.mute(account, parts[1], null, false);
-            return Response.json(200, new JsonObject());
-        }
-        return Response.error(405, "Use GET ou DELETE.");
+        for (String id : ids) { JsonObject a = read(id); if (a != null) each.accept(id, a); }
+    }
+
+    /** Muda a conta sob o lock e grava; null se ela não existe. Devolve o que {@code change} devolver. */
+    synchronized <T> T edit(String account, java.util.function.Function<JsonObject, T> change) throws IOException {
+        JsonObject a = account != null && account.matches("[0-9a-f]{64}") ? read(account) : null;
+        if (a == null) return null;
+        T result = change.apply(a);
+        write(account, a);
+        return result;
+    }
+
+    long now() { return clock.getAsLong(); }
+
+    private synchronized void logout(String authorization) throws IOException {
+        if (sessions.remove(hash(token(authorization))) != null) saveSessions();
     }
 
     /** GET ranking e PUT ranking {oculto}: a conta no ranking público. */
@@ -547,28 +563,6 @@ final class Accounts {
     }
 
     // ---------- Netty ----------
-
-    /** Antes do agregador: o POST de sincronizar troca o agregador de 64 KB por um de {@link #MAX_SYNC_BYTES}. */
-    static final class Route extends ChannelInboundHandlerAdapter {
-        private final String aggregator;
-        Route(String aggregator) { this.aggregator = aggregator; }
-        @Override public void channelRead(ChannelHandlerContext ctx, Object msg) {
-            if (msg instanceof io.netty.handler.codec.http.HttpRequest req && !(msg instanceof FullHttpRequest)
-                && req.method() == io.netty.handler.codec.http.HttpMethod.POST && SYNC_PATH.equals(new QueryStringDecoder(req.uri()).path())
-                && ctx.pipeline().get(aggregator) != null && ctx.pipeline().get(aggregator).getClass() == io.netty.handler.codec.http.HttpObjectAggregator.class) {
-                ctx.pipeline().replace(aggregator, aggregator, new Aggregator());
-            }
-            ctx.fireChannelRead(msg);
-        }
-    }
-
-    /** Agregador grande que responde 413 em JSON, com a frase para o jogador. */
-    static final class Aggregator extends io.netty.handler.codec.http.HttpObjectAggregator {
-        Aggregator() { super(MAX_SYNC_BYTES); }
-        @Override protected void handleOversizedMessage(ChannelHandlerContext ctx, io.netty.handler.codec.http.HttpMessage oversized) {
-            Admin.respond(ctx, Response.error(413, "Decks demais para enviar de uma vez. Tente de novo: o jogo manda em partes."));
-        }
-    }
 
     /** Depois do agregador de 64 KB: tudo em /api/conta/, fora da thread da rede. */
     final class Handler extends ChannelInboundHandlerAdapter {
