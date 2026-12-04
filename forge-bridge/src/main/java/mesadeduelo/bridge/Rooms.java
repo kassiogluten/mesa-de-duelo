@@ -309,26 +309,14 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                     else {
                         MatchConfig config = MatchConfig.parse(msg.get("config"));
                         Deck you = validated(msg.get("you"), config.format(), "you");
-                        java.util.List<Deck> opponents = new java.util.ArrayList<>();
-                        java.util.List<Integer> brackets = new java.util.ArrayList<>();
-                        brackets.add(bracket(msg));
-                        // Os escolhidos primeiro, para o sorteio dos outros não repetir nenhum deles nem o seu.
-                        var taken = new java.util.HashSet<>(Decks.tableKeys(you));
-                        if (msg.has("opponents")) {
-                            if (!msg.get("opponents").isJsonArray() || msg.getAsJsonArray("opponents").size() != config.playerCount() - 1)
-                                throw new IllegalArgumentException("Escolha um deck para cada oponente.");
-                            var list = msg.getAsJsonArray("opponents");
-                            for (JsonElement opponent : list) if (opponent.isJsonObject()) taken.addAll(Decks.tableKeys(validated(opponent, config.format(), "opponent")));
-                            for (JsonElement opponent : list) { Deck d = aiDeck(opponent, config, taken); opponents.add(d); brackets.add(aiBracket(opponent, d)); }
-                        } else {
-                            for (int i = 1; i < config.playerCount(); i++) { Deck d = aiDeck(msg.get("opponent"), config, taken); opponents.add(d); brackets.add(aiBracket(msg.get("opponent"), d)); }
-                        }
+                        java.util.List<Integer> brackets = new java.util.ArrayList<>(java.util.List.of(bracket(msg)));
+                        java.util.List<Deck> opponents = LobbyFields.opponents(msg, config, you, brackets);
                         solo(ch, you, opponents, config, brackets, owner(msg), nick(msg), AiStyle.parse(msg.get("aiStyle")));
                     }
                 }
                 case "host" -> {
                     MatchConfig config = MatchConfig.parse(msg.get("config"));
-                    host(ch, name(msg), optionalDeck(msg.get("deck"), config.format()), config, publicRoom(msg), chosenCode(msg), cover(msg), bracket(msg), owner(msg));
+                    host(ch, name(msg), optionalDeck(msg.get("deck"), config.format()), config, publicRoom(msg), chosenCode(msg), cover(msg), bracket(msg), owner(msg), msg.get("seats"));
                 }
                 case "lab-host" -> labHost(ch, name(msg), Lab.parse(msg.get("scenario")));
                 case "join" -> join(ch, code(msg), name(msg), msg.get("deck"), cover(msg), bracket(msg), owner(msg));
@@ -341,6 +329,8 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 case "watch-player" -> watchPlayer(ch, msg);
                 case "watchable" -> watchable(ch, msg.has("on") && msg.get("on").getAsBoolean());
                 case "fill-computers" -> fillWithComputers(ch);
+                case "room-seat" -> roomBots(ch, msg);
+                case "room-bots" -> roomBots(ch, null);
                 case "room-ready" -> roomReady(ch, !msg.has("on") || msg.get("on").getAsBoolean());
                 case "room-say" -> say(ch, MatchConfig.string(msg, "key"));
                 case "chat", "chat-mute", "chat-state" -> {
@@ -479,10 +469,12 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         s.start();
     }
 
-    private synchronized void host(Channel ch, String name, Deck deck, MatchConfig config, boolean publicRoom, String chosen, String cover, int bracket, Owner owner) {
+    private synchronized void host(Channel ch, String name, Deck deck, MatchConfig config, boolean publicRoom, String chosen, String cover, int bracket, Owner owner, JsonElement seats) {
         String code = chosen == null ? null : freeCode(ch, chosen);
-        leave(ch);
         Session s = Session.room(code != null ? code : newCode(4), ch, name, deck, config, publicRoom);
+        // Os lugares de bot (item 158) antes de sair da sala anterior: um deck de bot inválido não tira ninguém de onde está.
+        RoomBots.hostSeats(s, seats);
+        leave(ch);
         s.seats[0].owner(owner);
         s.seats[0].cover = deck == null ? null : Session.coverOf(deck, cover);
         s.seats[0].bracket = config.commander() && deck != null ? bracket : 0;
@@ -507,9 +499,12 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         Session s = room(ch, code);
         if (s.seatOf(ch) != null) return;
         if (s.full() || s.started()) throw new IllegalArgumentException("A sala " + code + " já está cheia.");
-        Seat seat = java.util.Arrays.stream(s.seats).filter(each -> !each.taken).findFirst().orElseThrow();
+        // O deck antes do lugar: entrando no lugar de um bot, um deck inválido não tira o bot da sala.
+        Deck deck = s.isLab() ? null : optionalDeck(payload, s.config.format());
+        Seat seat = RoomBots.seatFor(s);
+        if (seat == null) throw new IllegalArgumentException("A sala " + code + " já está cheia.");
         // Na sala de teste, cada lado joga com as cartas do cenário: o deck de quem entra não importa.
-        Deck deck = s.isLab() ? s.labDeck(seat.index) : optionalDeck(payload, s.config.format());
+        if (s.isLab()) deck = s.labDeck(seat.index);
         leave(ch);
         seat.bind(ch, name, deck);
         seat.owner(s.isLab() ? null : owner);
@@ -614,6 +609,21 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         Log.of(s).info("Sala %s: completada com %d computador(es)", s.code, added);
         for (Seat each : s.seats) s.sendRoom(each);
         s.start();
+    }
+
+    /**
+     * Lugares de bot da sala de espera (item 158): {type:"room-seat", seat, kind, ...} muda um lugar e {type:"room-bots"}
+     * ({@code msg} null) completa os vagos com bots. Com todos prontos e a mesa completa, a partida começa.
+     */
+    private synchronized void roomBots(Channel ch, JsonObject msg) {
+        Session s = byChannel.get(ch);
+        if (s == null) return;
+        if (msg != null) RoomBots.setSeat(s, s.seatOf(ch), msg);
+        else if (RoomBots.fill(s, s.seatOf(ch)) == 0) return;
+        Log.of(s).info("Sala %s: lugares de bot mudaram", s.code);
+        broadcastRoom(s);
+        if (s.startable()) s.start();
+        else s.markDirty();
     }
 
     /** Tira o espectador da sala; false se a conexão não era de um espectador. */

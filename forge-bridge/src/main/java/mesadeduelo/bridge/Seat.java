@@ -51,6 +51,8 @@ final class Seat {
     volatile Deck deck;
     /** Alguém está sentado aqui, com ou sem deck escolhido. */
     volatile boolean taken;
+    /** Lugar de bot na sala de espera ({@link RoomBots}): o anfitrião o pôs aqui; null é lugar de pessoa. */
+    volatile RoomBots.Slot bot;
     /** Conta de quem joga neste assento (só com a conta conectada) e o id do deck salvo dela, para o histórico. */
     volatile String account;
     volatile String deckId;
@@ -126,6 +128,7 @@ final class Seat {
         this.name = name;
         this.deck = deck;
         this.taken = true;
+        this.bot = null;
         this.confirmed = false;
         this.account = null;
         this.deckId = null;

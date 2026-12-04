@@ -109,7 +109,7 @@ Mesa montada no Laboratório (veja forge-bridge Lab.java): o jogador 1 é quem c
 
 ## PublicRoomSeat
 
-Um lugar ocupado numa sala da lista: quem sentou e, se já escolheu o deck, o comandante (ou a capa) e o bracket. Com a partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`).
+Um lugar ocupado numa sala da lista: quem sentou e, se já escolheu o deck, o comandante (ou a capa) e o bracket. Com a partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`); na sala de espera, os lugares de bot (`ai`, item 158), com o deck quando o anfitrião escolheu um.
 
 | Campo | Tipo | O que é |
 |---|---|---|
@@ -608,6 +608,28 @@ Sala de partida em rede. token permite voltar ao assento se a conexão cair.
 | `engineVersion?` | `string` |  |
 | `players` | `{ name: string; connected: boolean; rematch: boolean; seat?: number; playerId?: number; eliminated?: boolean; conceded?: boolean; commander?: string; cover?: string; bracket?: number; /** Na sala de espera: false enquanto o jogador escolhe o deck. Ausente em pontes antigas (todos com deck). */ ready?: boolean; /** Tocou em Pronto na sala de espera; a partida só começa com todos prontos. Ausente em pontes antigas. */ confirmed?: boolean }[]` | commander, cover (carta da arte do deck) e bracket (no Commander) só aparecem para o lobby; o resto do deck fica escondido. |
 | `spectators?` | `string[]` | Nomes de quem assiste sem jogar. Ausente em pontes antigas. |
+| `bots?` | `RoomBot[]` | Os lugares de bot da sala de espera (item 158); começada a partida, os bots já são jogadores. Ausente em pontes antigas e no Laboratório. |
+
+## RoomBot
+
+Um lugar de bot na sala de espera: o jeito de jogar, a força pedida (bracket, no Commander) e o deck escolhido (sem ele, sorteado ao começar).
+
+| Campo | Tipo | O que é |
+|---|---|---|
+| `seat` | `number` |  |
+| `style` | `AiStyle` |  |
+| `bracket?` | `number` |  |
+| `deck?` | `string` |  |
+| `commander?` | `string` |  |
+| `cover?` | `string` |  |
+
+## RoomSeatChoice
+
+Pessoa ou bot num lugar da sala (item 158): o bot com deck escolhido (ou 'random'), jeito de jogar e força.
+
+```ts
+{ kind: 'person' } | { kind: 'bot'; deck?: unknown; style?: AiStyle; bracket?: number }
+```
 
 ## RoomSaying
 
@@ -861,7 +883,7 @@ Por que a partida foi fechada: tela final parada, sem jogada contra o computador
 
 ```ts
 | ({ type: 'start'; you: unknown; bracket?: number; opponent: unknown; opponents?: unknown[]; config: MatchConfig; /** O nome que o jogador usa, só para o histórico (na mesa ele é "Você"). */ name?: string; /** Estilo do computador (src/aiStyle.ts); sem ele, o equilibrado. */ aiStyle?: AiStyle } & MatchOwner)
-  | ({ type: 'host'; name: string; /** null: cria a sala sem deck e escolhe lá dentro (room-deck). */ deck: unknown; config: MatchConfig; visibility?: RoomVisibility; code?: string; cover?: string; bracket?: number } & MatchOwner)
+  | ({ type: 'host'; name: string; /** null: cria a sala sem deck e escolhe lá dentro (room-deck). */ deck: unknown; config: MatchConfig; visibility?: RoomVisibility; code?: string; cover?: string; bracket?: number; /** Os lugares 2 em diante (item 158); sem ele, todos de pessoas. */ seats?: RoomSeatChoice[] } & MatchOwner)
   | ({ type: 'join'; code: string; name: string; /** null: entra sem deck e escolhe lá dentro (room-deck). */ deck: unknown; cover?: string; bracket?: number } & MatchOwner)
   | ({ type: 'room-deck'; requestId: string; deck: unknown; cover?: string; bracket?: number } & MatchOwner)
   | { type: 'lab-host'; name: string; scenario: LabScenario }
@@ -874,6 +896,10 @@ Por que a partida foi fechada: tela final parada, sem jogada contra o computador
   | { type: 'chat-state' }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'watch'; code: string; name: string } | { type: 'watch-player'; player: number } | { type: 'watchable'; on: boolean } | { type: 'fill-computers' } | { type: 'room-ready'; on: boolean }
+  /** Só o anfitrião, antes de começar: põe, muda ou tira o bot de um lugar vago (item 158). */
+  | ({ type: 'room-seat'; seat: number } & RoomSeatChoice)
+  /** Só o anfitrião: os lugares vagos ganham bots com deck sorteado; a partida não começa sozinha (item 158). */
+  | { type: 'room-bots' }
   | { type: 'validate-deck'; requestId: string; format: DeckFormat; deck: unknown }
   | { type: 'lookup-room'; requestId: string; code: string }
   | { type: 'list-rooms'; requestId: string }

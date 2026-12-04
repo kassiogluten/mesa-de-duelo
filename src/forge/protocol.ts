@@ -64,7 +64,8 @@ export interface LabPermanent {
 }
 /**
  * Um lugar ocupado numa sala da lista: quem sentou e, se já escolheu o deck, o comandante (ou a capa) e o bracket. Com a
- * partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`).
+ * partida começada, vêm também os computadores (`ai`) e quem está na vez (`active`); na sala de espera, os lugares de bot
+ * (`ai`, item 158), com o deck quando o anfitrião escolheu um.
  */
 export interface PublicRoomSeat { seat: number; name: string; commander?: string; cover?: string; bracket?: number; ai?: boolean; active?: boolean }
 export interface PublicRoom {
@@ -553,7 +554,15 @@ export interface FRoom {
   players: { name: string; connected: boolean; rematch: boolean; seat?: number; playerId?: number; eliminated?: boolean; conceded?: boolean; commander?: string; cover?: string; bracket?: number; /** Na sala de espera: false enquanto o jogador escolhe o deck. Ausente em pontes antigas (todos com deck). */ ready?: boolean; /** Tocou em Pronto na sala de espera; a partida só começa com todos prontos. Ausente em pontes antigas. */ confirmed?: boolean }[];
   /** Nomes de quem assiste sem jogar. Ausente em pontes antigas. */
   spectators?: string[];
+  /** Os lugares de bot da sala de espera (item 158); começada a partida, os bots já são jogadores. Ausente em pontes antigas e no Laboratório. */
+  bots?: RoomBot[];
 }
+
+/** Um lugar de bot na sala de espera: o jeito de jogar, a força pedida (bracket, no Commander) e o deck escolhido (sem ele, sorteado ao começar). */
+export interface RoomBot { seat: number; style: AiStyle; bracket?: number; deck?: string; commander?: string; cover?: string }
+
+/** Pessoa ou bot num lugar da sala (item 158): o bot com deck escolhido (ou 'random'), jeito de jogar e força. */
+export type RoomSeatChoice = { kind: 'person' } | { kind: 'bot'; deck?: unknown; style?: AiStyle; bracket?: number };
 
 /** Mensagens prontas do lobby; a ponte recusa qualquer outra. */
 export type RoomSaying = 'hello' | 'back' | 'invite' | 'glhf';
@@ -735,7 +744,7 @@ export type IdleReason = 'tela-final' | 'ia-sem-jogada' | 'sala-parada' | 'remov
 
 export type ClientMessage =
   | ({ type: 'start'; you: unknown; bracket?: number; opponent: unknown; opponents?: unknown[]; config: MatchConfig; /** O nome que o jogador usa, só para o histórico (na mesa ele é "Você"). */ name?: string; /** Estilo do computador (src/aiStyle.ts); sem ele, o equilibrado. */ aiStyle?: AiStyle } & MatchOwner)
-  | ({ type: 'host'; name: string; /** null: cria a sala sem deck e escolhe lá dentro (room-deck). */ deck: unknown; config: MatchConfig; visibility?: RoomVisibility; code?: string; cover?: string; bracket?: number } & MatchOwner)
+  | ({ type: 'host'; name: string; /** null: cria a sala sem deck e escolhe lá dentro (room-deck). */ deck: unknown; config: MatchConfig; visibility?: RoomVisibility; code?: string; cover?: string; bracket?: number; /** Os lugares 2 em diante (item 158); sem ele, todos de pessoas. */ seats?: RoomSeatChoice[] } & MatchOwner)
   | ({ type: 'join'; code: string; name: string; /** null: entra sem deck e escolhe lá dentro (room-deck). */ deck: unknown; cover?: string; bracket?: number } & MatchOwner)
   | ({ type: 'room-deck'; requestId: string; deck: unknown; cover?: string; bracket?: number } & MatchOwner)
   | { type: 'lab-host'; name: string; scenario: LabScenario }
@@ -748,6 +757,10 @@ export type ClientMessage =
   | { type: 'chat-state' }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'watch'; code: string; name: string } | { type: 'watch-player'; player: number } | { type: 'watchable'; on: boolean } | { type: 'fill-computers' } | { type: 'room-ready'; on: boolean }
+  /** Só o anfitrião, antes de começar: põe, muda ou tira o bot de um lugar vago (item 158). */
+  | ({ type: 'room-seat'; seat: number } & RoomSeatChoice)
+  /** Só o anfitrião: os lugares vagos ganham bots com deck sorteado; a partida não começa sozinha (item 158). */
+  | { type: 'room-bots' }
   | { type: 'validate-deck'; requestId: string; format: DeckFormat; deck: unknown }
   | { type: 'lookup-room'; requestId: string; code: string }
   | { type: 'list-rooms'; requestId: string }

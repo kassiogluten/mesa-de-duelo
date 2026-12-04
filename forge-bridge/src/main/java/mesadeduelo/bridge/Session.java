@@ -94,6 +94,8 @@ final class Session {
     private volatile List<String> aiNames;
     /** Estilo do computador nas partidas contra a IA ({@link AiStyle}); nas salas, as IAs ficam no equilibrado. */
     volatile String aiStyle = AiStyle.DEFAULT;
+    /** O jeito de jogar de cada computador de uma sala, na ordem dos decks ({@link RoomBots}); null usa o {@link #aiStyle}. */
+    private volatile List<String> aiStyles;
     /** Bracket do deck de cada computador, na ordem dos decks (0 sem bracket); vazio fora do Commander. */
     volatile List<Integer> aiBrackets = List.of();
     private volatile java.util.function.Consumer<forge.game.Game> startHook;
@@ -179,35 +181,21 @@ final class Session {
      */
     synchronized int fillWithComputers() {
         if (!room || lab != null || started()) throw new IllegalArgumentException("Só dá para completar com computadores antes de a partida começar.");
-        List<Seat> taken = new ArrayList<>();
-        for (Seat s : seats) if (s.taken) {
-            if (s.deck == null) throw new IllegalArgumentException("Espere todos escolherem o deck antes de completar com computadores.");
-            taken.add(s);
-        }
-        if (!allConfirmed()) throw new IllegalArgumentException("Espere todos na sala tocarem em Pronto antes de completar com computadores.");
-        int missing = config.playerCount() - taken.size();
-        if (missing <= 0) return 0;
-        int bracket = 0;
-        if (config.commander()) for (Seat s : taken) bracket = Math.max(bracket, s.bracket);
-        List<Deck> decks = new ArrayList<>();
-        List<Integer> brackets = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        // Nenhum computador repete o comandante (ou o deck) de alguém da mesa enquanto houver outro.
-        var tableDecks = new java.util.HashSet<String>();
-        for (Seat s : taken) tableDecks.addAll(Decks.tableKeys(s.deck));
-        for (int i = 0; i < missing; i++) {
-            Deck d = Decks.random(config.format(), bracket, tableDecks);
-            tableDecks.addAll(Decks.tableKeys(d));
-            decks.add(d); brackets.add(Decks.bracket(d));
-            names.add(missing == 1 ? "Computador" : "Computador " + (i + 1));
-        }
-        Seat[] compact = taken.toArray(new Seat[0]);
+        return RoomBots.fillAndCompact(this);
+    }
+
+    /**
+     * Os computadores da partida, na ordem dos jogadores do Forge depois das pessoas, e as pessoas que ficam com os
+     * assentos, juntas no começo ({@link RoomBots}).
+     */
+    void computers(List<Seat> people, List<Deck> decks, List<String> names, List<Integer> brackets, List<String> styles) {
+        Seat[] compact = people.toArray(new Seat[0]);
         for (int i = 0; i < compact.length; i++) compact[i].index = i;
         seats = compact;
         aiDecks = List.copyOf(decks);
         aiNames = List.copyOf(names);
+        aiStyles = List.copyOf(styles);
         if (config.commander()) aiBrackets(brackets);
-        return missing;
     }
 
     /** Quantas cores de verso a mesa tem (veja {@code .sleeve-N} no CSS). */
@@ -240,8 +228,8 @@ final class Session {
     boolean soloWatchable() { return !room && watchable && lab == null; }
     boolean started() { return match != null; }
     boolean full() { for (Seat s : seats) if (!s.taken) return false; return true; }
-    /** Mesa cheia e todos com deck: a sala pode começar. */
-    boolean ready() { for (Seat s : seats) if (!s.taken || s.deck == null) return false; return true; }
+    /** Mesa cheia (pessoas com deck ou bots, {@link RoomBots}): a sala pode começar. */
+    boolean ready() { for (Seat s : seats) if (s.taken ? s.deck == null : s.bot == null) return false; return true; }
     /** Todos os lugares ocupados tocaram em Pronto (na sala de teste, os decks vêm do cenário: não há o que confirmar). */
     boolean allConfirmed() { for (Seat s : seats) if (s.taken && !s.confirmed && lab == null) return false; return true; }
     /** Mesa cheia, todos com deck e prontos: a partida começa. */
@@ -283,6 +271,8 @@ final class Session {
         undo.clear();
         skips.resetCounts();
         idleWarned = false;
+        // Primeira partida da sala: os lugares de bot viram os computadores (as revanches mantêm os mesmos).
+        if (room && lab == null && match == null) RoomBots.resolve(this);
         HostedMatch m = new HostedMatch();
         MatchLifecycle life = new MatchLifecycle(game -> {
             if (match != m) return;
@@ -312,7 +302,9 @@ final class Session {
         }
         for (int i = 0; i < aiDecks.size(); i++) {
             String name = aiNames != null ? aiNames.get(i) : aiDecks.size() == 1 ? "Oponente" : "Oponente " + (i + 1);
-            players.add(registered(aiDecks.get(i)).setPlayer(GamePlayerUtil.createAiPlayer(name, AiStyle.profile(aiStyle))));
+            List<String> styles = aiStyles;
+            String style = styles != null && i < styles.size() ? styles.get(i) : aiStyle;
+            players.add(registered(aiDecks.get(i)).setPlayer(GamePlayerUtil.createAiPlayer(name, AiStyle.profile(style))));
         }
         // A cor do verso das cartas de cada jogador, sorteada na primeira partida e mantida nas revanches e entre os jogos.
         if (sleeves == null || sleeves.length != players.size()) sleeves = drawSleeves(players.size());

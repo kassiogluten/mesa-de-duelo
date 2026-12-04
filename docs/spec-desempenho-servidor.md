@@ -40,6 +40,7 @@ Todas em 03/12/2026, com o usuário.
 - **Votação para tirar**: aparece quando a vez do mesmo jogador já foi pulada 2 vezes na partida.
 - **Ordem** (revista no mesmo dia, duas vezes): primeiro os avisos para os jogadores (item 159, com a contagem de vagas ocupadas da fase 1), para terem paciência enquanto a otimização é feita; depois a fase 1 (métricas); depois o peso dos bots em 3 níveis (item 165), medido com a fase 1; depois as fases 2 e 3 (vagas paradas, fila); máquina maior só se não bastar. O peso dos bots veio para a frente porque as vagas paradas quase não gastam CPU e a fila só impede que piore: nenhuma das duas deixa as partidas mais rápidas.
 - **Pausa do Forge** (decisão A do item 124): sai do servidor (`YIELD_SKIP_PHASE_DELAY` ligado, como o `YIELD_SKIP_RESOLVE_DELAY`), e o ritmo fica com a fila de animações da mesa. Vai junto do peso dos bots.
+- **Limite de bots por mesa** (decidido que entra, em breve): o número de bots que uma mesa pode ter passa a depender do **uso de CPU**, da **quantidade de partidas** em jogo e do **nível do jogador** (Bronze, Prata, Ouro; numa mesa com mais de uma pessoa, o maior nível). Complementa o peso dos bots: o peso deixa cada bot mais barato, o limite diminui quantos bots estão pensando ao mesmo tempo. Com o item 158 (toda partida numa sala, lugares Pessoa ou Bot), o limite vale em todo lugar que vira bot. Detalhes em "Limite de bots por mesa", abaixo, e no item 165 do `ROADMAP.md`.
 
 ## Como é hoje
 
@@ -205,6 +206,38 @@ Publicados pelo admin no painel de avisos (item 159), **só depois** do deploy d
 
 (Se o X for mudar com frequência, tirar o "10" do texto: "Sem conta, você espera quando a mesa está movimentada.")
 
+## Limite de bots por mesa (próximo passo, depois do peso dos bots)
+
+Decidido em 03/12/2026 que entra em breve; a tabela e os limites saem dos números da fase 1 e da sonda de carga.
+
+**Por quê.** Pela medição, a partida de Commander com 3 bots custa ~0,15 núcleo e a de 4 pessoas ~0,06: quase toda a diferença é o pensamento dos bots. O peso dos bots corta o custo de cada bot (o Leve corta dois terços); o limite corta quantos bots pensam ao mesmo tempo. Com o item 158, os lugares que não podem virar bot ficam para pessoas, o que também leva gente para as partidas em rede, que pesam menos.
+
+**As três validações**, lidas a cada pedido de bot:
+
+1. **CPU** da ponte (a mesma do `ServerStatus`).
+2. **Partidas em jogo** (`Capacity.occupied`, sem a tela final).
+3. **Nível do jogador** (item 162): Bronze, Prata ou Ouro; numa mesa com mais de uma pessoa, o maior.
+
+Proposta de partida, a acertar (máximo de bots por mesa):
+
+| Carga | Bronze (sem conta) | Prata | Ouro |
+| --- | --- | --- | --- |
+| Folgada | sem limite (até 3) | sem limite | sem limite |
+| Movimentada | 1 | sem limite | sem limite |
+| Cheia | 1 | 1 | sem limite |
+
+"Folgada", "movimentada" e "cheia" podem ser o próprio estado do servidor (que já junta CPU e vagas) ou limites próprios de CPU e de partidas, ajustáveis na área de admin; a decidir com os números.
+
+**Onde vale.** Em todo lugar que vira bot: a sala criada com o padrão do item 158 (você + 3 bots, que sai com menos bots se a carga pedir), trocar um lugar de Pessoa para Bot, o Completar com bots e o Começar; no modo antigo (`start`, mesa no PC até ser adaptada), ao começar. A partida já começada não muda.
+
+**Servidor.** `BotLimit.java` (novo): `allowed(levels)` devolve quantos bots a mesa pode ter agora e o motivo; os limites ficam em `/data/limite-bots.json`, mudados pela área de admin sem reiniciar. Recusa com motivo `limite-bots` em `mesa.requests.rejected`; métricas `mesa.bots.limited` (por motivo: CPU, partidas, nível) e `mesa.bots.live` (bots em jogo). Contra o vaivém, como no peso dos bots: o limite aperta na hora e só afrouxa depois de alguns minutos calmos.
+
+**Protocolo.** O estado da sala leva quantos lugares de bot ainda cabem e o motivo, para a mesa desabilitar o lugar antes do clique.
+
+**Mesas.** Na sala do item 158, o lugar que não pode virar bot fica indisponível com a explicação e os atalhos (entrar com a conta, convidar, salas públicas). Novidade nas duas mesas, com print.
+
+**Testes.** `BotLimitTest`: por CPU, por partidas, por nível, maior nível da mesa, afrouxar só depois do tempo calmo; Completar com bots e Começar respeitando o limite; partida começada sem mudança.
+
 ## Testes
 
 - Servidor (`forge-bridge/src/test/java/...`):
@@ -230,6 +263,7 @@ Publicados pelo admin no painel de avisos (item 159), **só depois** do deploy d
 
 ## Depois desta spec
 
+- Limite de bots por mesa (seção acima), logo depois do peso dos bots medido em produção.
 - Com o ganho do peso dos bots medido (sonda `AiSpeedProbe` e CPU por partida da fase 1), subir X e o teto.
 - Painel de avisos com o selo do estado do servidor (item 159), que usa a `Capacity` desta spec.
 - Teste de carga e relatório da parte 1 do item 165.

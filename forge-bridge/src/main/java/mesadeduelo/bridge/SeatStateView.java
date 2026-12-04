@@ -479,6 +479,8 @@ final class SeatStateView {
             ps.add(p);
         }
         r.add("players", ps);
+        // Os lugares de bot da sala de espera (item 158); começada a partida, eles já são jogadores do jogo.
+        if (session.isRoom() && !session.isLab()) r.add("bots", RoomBots.json(session));
         JsonArray spectators = new JsonArray();
         for (Session.Watcher w : session.watchers) spectators.add(w.name);
         r.add("spectators", spectators);

@@ -42,6 +42,26 @@ final class LobbyFields {
         return d;
     }
 
+    /**
+     * Os decks dos computadores do {type:"start"} contra a IA, com o bracket de cada um somado a {@code brackets}: os de
+     * {@code opponents} (um por oponente, escolhido ou "random") ou um {@code opponent} só para todos.
+     */
+    static java.util.List<Deck> opponents(JsonObject msg, MatchConfig config, Deck you, java.util.List<Integer> brackets) {
+        java.util.List<Deck> opponents = new java.util.ArrayList<>();
+        // Os escolhidos primeiro, para o sorteio dos outros não repetir nenhum deles nem o seu.
+        var taken = new java.util.HashSet<>(Decks.tableKeys(you));
+        if (msg.has("opponents")) {
+            if (!msg.get("opponents").isJsonArray() || msg.getAsJsonArray("opponents").size() != config.playerCount() - 1)
+                throw new IllegalArgumentException("Escolha um deck para cada oponente.");
+            var list = msg.getAsJsonArray("opponents");
+            for (JsonElement opponent : list) if (opponent.isJsonObject()) taken.addAll(Decks.tableKeys(validated(opponent, config.format(), "opponent")));
+            for (JsonElement opponent : list) { Deck d = aiDeck(opponent, config, taken); opponents.add(d); brackets.add(aiBracket(opponent, d)); }
+        } else {
+            for (int i = 1; i < config.playerCount(); i++) { Deck d = aiDeck(msg.get("opponent"), config, taken); opponents.add(d); brackets.add(aiBracket(msg.get("opponent"), d)); }
+        }
+        return opponents;
+    }
+
     /** Bracket do deck do computador: o que a mesa mandou junto do deck escolhido, ou o do deck pronto sorteado aqui. */
     static int aiBracket(JsonElement opponent, Deck deck) {
         return opponent != null && opponent.isJsonObject() ? bracket(opponent.getAsJsonObject()) : Decks.bracket(deck);

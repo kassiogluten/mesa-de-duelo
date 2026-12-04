@@ -697,7 +697,7 @@ Pedido em 30/11/2026. A mesa do navegador ganhou o chat da partida (texto filtra
 - [ ] Silenciar cada jogador e Silenciar todos (a preferência `mesa:chatMuteAll`, que acompanha a conta).
 
 
-## 158. Configurar a partida em passos, com mesa mista
+## 158. Toda partida numa sala: lugares com pessoas ou bots
 
 Pedido em 02/12/2026: com a plataforma ficando popular, a configuração da partida numa coluna estreita (280 a 300 px à direita da estante de decks) ficou confusa. Os problemas vistos na tela:
 
@@ -707,33 +707,38 @@ Pedido em 02/12/2026: com a plataforma ficando popular, a configuração da part
 - Jogar contra a IA e achar uma sala online dividem a mesma coluna, com a lista de salas públicas espremida num canto.
 - No celular a configuração fica atrás de "Partida · Escolha o formato · Mudar", sem mostrar o que vai acontecer ao tocar em Jogar.
 
-Foram desenhados três caminhos (passo a passo; modo no topo com barra de partida embaixo; mesa de preparação com um lugar por jogador). **Escolhido: o passo a passo.** Desenhos de cada passo, no computador e no celular, em `docs/configurar-partida.html`.
+Depois do desenho (02/12), a tela inicial ganhou a faixa do estado do servidor, os blocos de Avisos e Novidades, a sala mais perto de começar e a última partida (0.268.0 a 0.271.0), e várias coisas aparecem duas vezes: o estado do servidor na faixa e no bloco de Avisos, os avisos no megafone e no bloco, as novidades no sino e no bloco. A tela inicial precisa ser repensada junto.
 
-Decidido em 02/12/2026:
+Decidido em 02/12/2026: salas públicas só na página Salas (a tela inicial mostra no máximo a sala mais perto de começar); mesa livre pequena, numa linha discreta.
 
-- Três passos em tela cheia: **1. Como jogar** → **2. A mesa** → **3. Seu deck**. Os passos feitos ficam no topo com a escolha ao lado, e clicar num deles volta para ele. Embaixo, a barra com o resumo do que já foi escolhido, Voltar e o botão de avançar.
-- Passo 1: dois cartões grandes, **Contra o computador** (arte de um androide ou robô) e **Com outras pessoas** (arte com quatro pessoas, como numa mesa). A **mesa livre** fica pequena, numa linha discreta embaixo, porque quase ninguém a escolhe. **Jogar de novo**, com a última partida, fica na barra de baixo para quem joga sempre.
-- A lista de salas públicas fica **só na página Salas**; o passo 2 de "Com outras pessoas" tem só um link para ela.
-- **Mesa mista** (pessoas e bots na mesma sala) entra **já na primeira entrega**.
+Decidido em 03/12/2026 (substitui o passo a passo "Como jogar → A mesa → Seu deck" da rodada 2 de `docs/configurar-partida.html`):
+
+- **Não existe mais "contra o computador" à parte.** Toda partida é uma sala; quem quer jogar contra bots cria a sala e põe bots nos lugares.
+- **Sala direto**: "Nova mesa" já abre a sala com o padrão (Commander, você + 3 bots) e tudo se ajusta numa tela só, que junta a configuração de hoje com a sala de espera: formato no topo, cada lugar alterna entre **Bot** e **Pessoa**, seu deck no seu lugar, deck/jeito/força de cada bot no lugar dele, convite sempre à mão, **Começar** embaixo.
+- Sala só com bots é **igual às outras**: pode ser pública e aparece na lista de Salas enquanto não começa, e alguém pode entrar no lugar de um bot antes de o anfitrião apertar Começar.
+- **Bot em sala pública pode**, à vista: o cartão da sala na página Salas mostra os lugares de bot.
+- **Completar com bots a qualquer momento**: o anfitrião troca lugares vazios por bots (e desfaz) enquanto a sala espera.
+- **Navegador primeiro**: o servidor ganha a sala com bots e continua aceitando o modo antigo, para a mesa no PC seguir funcionando até ser adaptada (item próprio, depois).
 
 Itens:
 
-- [ ] Passo 1: os dois cartões, a linha da mesa livre e o Jogar de novo. Um clique no cartão já avança.
-- [ ] Passo 2, contra o computador: formato (com a explicação de cada um), os lugares como assentos (o seu destacado, + e − para mudar o número), o jeito de jogar e a força dos decks dos bots à vista; deck de cada bot, "só da série do seu deck" e partida única ou melhor de três em "Ajustes dos bots", recolhido.
-- [ ] Passo 2, com outras pessoas: Criar uma sala ou Entrar com código, formato, seu nome, os lugares com **Pessoa** ou **Bot** em cada um, tipo de sala (pública ou privada) e partida; código escolhido e endereço do servidor em "Mais ajustes".
-- [ ] Passo 3: a estante na largura toda, só com os decks que servem no formato (os seus primeiro, depois os prontos), com busca e cores; embaixo, seu deck contra os oponentes e o botão final (Jogar, ou Criar sala, que também deixa seguir sem deck e escolher dentro da sala).
-- [ ] Servidor: sala com lugares de bot (deck aleatório ou escolhido, jeito de jogar e força), ocupados desde a criação, e a partida começando quando os lugares de pessoa se completam. O motor já aceita computadores junto de pessoas (`Session` monta os jogadores além dos assentos com `aiDecks`); falta a sala (`Rooms.java`) e o protocolo. É o C do item 33.
-- [ ] Sala de espera mostrando os lugares de bot e deixando o anfitrião trocar um lugar vazio por um bot (e desfazer) enquanto a partida não começa.
-- [ ] Celular: um passo por tela, pontinhos no topo no lugar da barra de passos, os lugares em lista e o botão de avançar fixo embaixo.
-- [ ] Link de convite (`?sala=`), "Criar sala" vindo da página Salas, o tour da primeira visita e o "Jogar de novo" abrindo no passo certo.
-- [ ] Novidades com prints de cada passo, e cenário de conferência no Laboratório para a mesa mista.
+- [ ] Tela inicial no desenho do Saguão: sem duplicados (estado do servidor, avisos e novidades num lugar só cada), com Nova mesa, Entrar com código, a sala mais perto de começar, a última partida com a imagem grande e Jogar de novo, as dicas em destaque e a mesa livre pequena.
+- [ ] Sala de preparação: formato, lugares com Pessoa ou Bot (deck aleatório ou escolhido, jeito de jogar e força), seu deck no seu lugar com a estante só dos decks que servem no formato, pública ou privada, partida única ou melhor de três, Completar com bots, convite e Começar.
+- [ ] Servidor: sala com lugares de bot, ocupados desde a criação ou a qualquer momento antes de começar, e a partida começando quando o anfitrião aperta Começar com os lugares de pessoa completos. O motor já aceita computadores junto de pessoas (`Session` monta os jogadores além dos assentos com `aiDecks`); falta a sala (`Rooms.java`) e o protocolo. É o C do item 33. O modo antigo continua para a mesa no PC. Primeira parte feita em 04/12/2026 (`RoomBots`): lugares de bot na criação (`host` com `seats`), `room-seat` e `room-bots` (só o anfitrião, antes de começar), quem entra toma primeiro um lugar vago e depois o do último bot, a sala começa com todos prontos (o Começar do anfitrião é o Pronto dele) e os bots viram os computadores com o deck escolhido ou sorteado, o jeito de jogar e a força; os bots aparecem na sala de espera (`room.bots`) e na lista de Salas. O `fill-computers` antigo continua igual. Falta o limite de bots (item 165).
+- [ ] Página Salas: lugares de bot no cartão da sala, e entrar no lugar de um bot.
+- [ ] Jogar de novo: refaz a mesma mesa (formato, lugares e decks) e começa.
+- [ ] Celular: a sala em lista (um lugar por linha), Começar fixo embaixo.
+- [ ] Link de convite (`?sala=`), "Criar sala" vindo da página Salas, as boas-vindas da primeira visita (os quatro decks, com a mesa de bots já montada) e o tour.
+- [ ] Novidades com prints da tela inicial e da sala, e cenário de conferência no Laboratório para a mesa mista.
+- [ ] Mesa no PC: mesma sala com bots, num item próprio depois desta entrega.
+- [ ] Limite de bots por mesa (item 165, "Limite de bots por mesa"): os lugares que não podem virar bot ficam indisponíveis na sala, com a explicação.
 
-A decidir antes de começar:
+Decidido também em 03/12/2026 (rodada 3):
 
-- As artes dos dois cartões (sugeridas: Cyberdrive Awakener para o computador, ou Liberty Prime, Recharged; You Meet in a Tavern para as pessoas).
-- Se cada lugar escolhe Pessoa ou Bot já ao criar a sala (desenho 2b, recomendado) ou se os bots só entram pela sala de espera.
-- Se a tela inicial abre direto no passo 1, com a estante "Meus decks / Decks prontos" só no passo 3 e na página Decks (recomendado), ou se a estante continua embaixo dos dois cartões.
-- Se o bot pode ocupar lugar em sala pública ou só em privada (pergunta que já estava no item 33).
+- Tela inicial: o **Saguão** (desenho A), com ajustes: a arte do "Monte sua mesa" é uma ilustração própria, não a arte de uma carta; "Sua última partida" mantém a imagem grande, como hoje; e as dicas (o banner rotativo da tela inicial) ganham mais destaque, como já estava planejado. Prévia com os ajustes antes de construir.
+- "Completar com bots a qualquer momento" vale **só antes de começar**. Um bot assumir o lugar de quem saiu no meio da partida fica para um item próprio, se for pedido.
+
+- Prévia do Saguão **aprovada** (rodada 4 de `docs/configurar-partida.html`): o "Monte sua mesa" com uma ilustração própria em SVG, a mesa de taverna sob o lampião com os quatro lugares (o seu em dourado, bot em azul, pessoa e lugar vago), os cinco símbolos de mana flutuando sobre ela (os mesmos desenhos da mesa), cartas, vela e dado de vida, e o lado do texto mais escuro para dar contraste; à direita, "Sua última partida" com a imagem grande; embaixo, as dicas na parte mais larga e, ao lado, pequenos, a sala mais perto de começar, o aviso em vigor (só quando há) e a novidade mais nova. A sala segue o desenho S da rodada 3.
 
 ## 159. Painel de avisos: comunicados, notícias e informações para os jogadores
 
@@ -1095,9 +1100,15 @@ Pontos a pesar: a maior parte de quem joga hoje joga contra o computador, então
 
 A decidir com a fila e o Monte Carlo: se entra, qual variação e se no lugar da fila ou junto dela. Decidido em 03/12/2026 que, se entrar, vale só para Bronze: Prata e Ouro continuam jogando contra o computador com o servidor cheio (item 162).
 
-**Ideia: no máximo um bot por partida, pelo nível e pela carga (03/12/2026, a discutir).**
+**Limite de bots por mesa, pela carga e pelo nível (decidido em 03/12/2026: entra em breve).**
 
-Refina a variação (c) acima: em vez de desligar o computador, as partidas novas contra o computador (e o "Completar com o computador" das salas) passam a ter **no máximo 1 bot** quando a carga pede, e o nível de conta (item 162) decide a partir de que estado do servidor (item 159). Proposta para discutir:
+Decidido em 03/12/2026: o número de bots por mesa vai ser **limitado em breve**, complementando o peso dos bots. O limite sai de três validações, lidas juntas:
+
+- **Uso de CPU** do servidor (a da ponte, a mesma que o estado do servidor do item 159 já usa).
+- **Quantidade de partidas** em jogo (as vagas ocupadas da `Capacity`, fase 1 da spec, sem a tela final).
+- **Nível do jogador** (item 162: Bronze sem conta, Prata com conta, Ouro marcado pelo admin); numa mesa com mais de uma pessoa, vale o maior nível entre elas.
+
+Com o item 158, "contra o computador" deixa de existir à parte: toda partida é uma sala, e os bots ocupam lugares. O limite vale então em **todo lugar que vira bot**: a sala criada com o padrão (você + 3 bots), trocar um lugar de Pessoa para Bot e o **Completar com bots**, que fica disponível a qualquer momento antes de começar. Refina a variação (c) acima: em vez de desligar o computador, a mesa sai com menos bots quando a carga pede, e os lugares que sobram ficam para pessoas. Proposta de tabela, a acertar com os números da parte 1 (as três validações podem virar um estado só, como o selo do item 159, ou limites próprios para CPU e para partidas):
 
 | Estado do servidor | Bronze (sem conta) | Prata | Ouro |
 | --- | --- | --- | --- |
@@ -1114,9 +1125,11 @@ Refina a variação (c) acima: em vez de desligar o computador, as partidas nova
 
 Tarefas (se entrar):
 
-- [ ] Servidor: limite de bots no `start` e no `fill-computers` pelo estado do servidor e pelo maior nível da mesa; recusa com motivo próprio (`mesa.requests.rejected`, motivo "limite-bots") e métrica de partidas que saíram com o limite.
-- [ ] Mesa do navegador e mesa no PC: os lugares do computador indisponíveis com a explicação e os atalhos; novidade nas duas mesas, com print.
-- [ ] Teste do servidor: limite por estado e por nível, partida já começada sem mudança, maior nível da mesa.
+- [ ] Servidor: `BotLimit` (novo) diz quantos bots uma mesa pode ter agora, pela CPU, pelas partidas em jogo e pelo maior nível das pessoas da mesa, com os limites ajustáveis na área de admin sem reiniciar (como os da `Capacity`). Conferido ao criar a sala com bots, ao trocar um lugar para Bot, no Completar com bots (`fill-computers`) e de novo ao Começar; no modo antigo (`start`, que a mesa no PC ainda usa até ser adaptada), na hora de começar. Recusa com motivo próprio (`mesa.requests.rejected`, motivo "limite-bots"), métrica de mesas que saíram com o limite e gauge de bots em jogo.
+- [ ] Protocolo: o limite atual no estado da sala (quantos lugares de bot ainda cabem e o motivo), para a mesa mostrar antes de o jogador tentar.
+- [ ] Mesa do navegador (sala do item 158) e mesa no PC: os lugares que não podem virar bot indisponíveis com a explicação ("Servidor movimentado: no máximo 1 bot por mesa") e os atalhos (entrar com a conta, convidar, salas públicas); novidade nas duas mesas, com print.
+- [ ] Área de admin e Grafana: os limites em uso, quantos pedidos de bot foram recusados por motivo (CPU, partidas, nível) e quantos bots estão em jogo.
+- [ ] Teste do servidor: limite por CPU, por partidas e por nível; maior nível da mesa; partida já começada sem mudança; Completar com bots respeitando o limite.
 
 Dúvidas anotadas:
 
@@ -1124,6 +1137,9 @@ Dúvidas anotadas:
 - [ ] Junto com o peso dos bots (1 bot Leve no Cheio é o caso mais barato) ou no lugar dele.
 - [ ] Junto com as variações (a) a (e) acima ou no lugar delas (por exemplo, para Bronze no Cheio, 1 bot em vez de nenhuma partida contra o computador).
 - [ ] Se vale também nas salas de teste do Laboratório.
+- [ ] Como as três validações se juntam: pelo estado do servidor (Tranquilo, Movimentado, Cheio, que já junta CPU e vagas) ou com limites próprios para a CPU e para as partidas.
+- [ ] O que acontece com o bot já sentado numa sala que ainda não começou quando a carga sobe: fica (o limite só vale para lugares novos) ou sai.
+- [ ] Se há também um teto de bots no servidor inteiro, além do limite por mesa.
 
 **Ideia alternativa e futura: um bot baseado em LLM (03/12/2026, a discutir).** Tira do servidor a parte cara da IA (o Monte Carlo) e troca CPU por custo de API; alternativas, riscos e dúvidas no item 163.
 

@@ -41,6 +41,14 @@ final class RoomListing {
             seats.add(seat(seat.index, room ? seat.name : host, seat.deck, seat.deck == null ? null : seat.cover, seat.bracket));
             forgeNames.add(seat.name);
         }
+        // Na sala de espera, os lugares de bot à vista (item 158), para quem entra saber que vai jogar com bots.
+        if (room && !started) for (Seat seat : s.seats) {
+            RoomBots.Slot bot = seat.bot;
+            if (bot == null || seat.taken) continue;
+            JsonObject p = seat(seat.index, "Bot " + (seat.index + 1), bot.deck(), null, bot.bracket());
+            p.addProperty("ai", true);
+            seats.add(p);
+        }
         if (started) {
             List<Deck> aiDecks = s.aiDecks();
             List<String> aiNames = s.aiNames();

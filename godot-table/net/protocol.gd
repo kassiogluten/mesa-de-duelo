@@ -18,6 +18,8 @@ const CLIENT_MESSAGES: PackedStringArray = [
 	"watchable",
 	"fill-computers",
 	"room-ready",
+	"room-seat",
+	"room-bots",
 	"validate-deck",
 	"lookup-room",
 	"list-rooms",
