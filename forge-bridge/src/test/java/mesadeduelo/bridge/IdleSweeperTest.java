@@ -39,6 +39,22 @@ public class IdleSweeperTest {
 
     private static boolean state(JsonObject j) { return j.has("session") && j.has("players"); }
 
+    /**
+     * Passa o vigia de novo a cada 100 ms até chegar a mensagem esperada: a decisão de abertura (mulligan ou quem começa),
+     * de que o relógio depende, pode demorar a aparecer com a máquina ocupada.
+     */
+    private static JsonObject sweepUntil(Rooms rooms, EmbeddedChannel ch, Predicate<JsonObject> test, long ms) throws InterruptedException {
+        long end = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < end) {
+            rooms.sweepIdle();
+            JsonObject found = until(ch, test, 100);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static boolean idleClosed(JsonObject j) { return j.has("type") && "idle-closed".equals(j.get("type").getAsString()); }
+
     private static final String START = "{\"type\":\"start\",\"config\":{\"format\":\"free\",\"matchLength\":\"bo1\"},\"you\":\"pauper-brasa\",\"opponent\":\"pauper-floresta\"}";
 
     @Test public void stuckGameAgainstTheComputerWarnsThenAnyMessageResetsThenItCloses() throws Exception {
@@ -48,9 +64,7 @@ public class IdleSweeperTest {
             rooms.onMessage(ch, START);
             assertNotNull("a partida começa", until(ch, IdleSweeperTest::state, 15_000));
             IdleSweeper.deadlines(FINAL, 300, 60_000);
-            Thread.sleep(400); // a mesa espera a decisão de abertura (mulligan ou quem começa)
-            rooms.sweepIdle();
-            JsonObject warned = until(ch, j -> state(j) && j.has("idle"), 3_000);
+            JsonObject warned = sweepUntil(rooms, ch, j -> state(j) && j.has("idle"), 15_000);
             assertNotNull("o estado traz o \"Ainda está aí?\"", warned);
             long left = warned.getAsJsonObject("idle").get("closesInMs").getAsLong();
             assertTrue("falta menos que o prazo inteiro: " + left, left > 0 && left < 60_000);
@@ -61,9 +75,7 @@ public class IdleSweeperTest {
             assertNull("logo depois da resposta, o aviso não volta", until(ch, j -> state(j) && j.has("idle"), 200));
 
             IdleSweeper.deadlines(FINAL, 100, 300);
-            Thread.sleep(400);
-            rooms.sweepIdle();
-            JsonObject closed = until(ch, j -> "idle-closed".equals(j.has("type") ? j.get("type").getAsString() : ""), 3_000);
+            JsonObject closed = sweepUntil(rooms, ch, IdleSweeperTest::idleClosed, 15_000);
             assertNotNull("a partida fecha", closed);
             assertEquals("ia-sem-jogada", closed.get("reason").getAsString());
             assertTrue(Metrics.scrape().contains("mesa_idle_closed_total{application=\"mesa-de-duelo\",reason=\"ia-sem-jogada\"}"));
@@ -80,11 +92,15 @@ public class IdleSweeperTest {
             rooms.onMessage(ch, START);
             assertNotNull(until(ch, IdleSweeperTest::state, 15_000));
             IdleSweeper.deadlines(FINAL, 200, 60_000);
-            Thread.sleep(300);
-            rooms.onMessage(ch, "{\"type\":\"ping\",\"requestId\":\"p\"}");
-            rooms.onMessage(ch, "{\"type\":\"preferences\",\"passResponses\":true}");
-            rooms.sweepIdle();
-            assertNotNull("o ping e as preferências não respondem o aviso", until(ch, j -> state(j) && j.has("idle"), 3_000));
+            // A cada volta chegam um ping e as preferências: se contassem como presença, o aviso nunca viria.
+            JsonObject warned = null;
+            for (long end = System.currentTimeMillis() + 15_000; warned == null && System.currentTimeMillis() < end; ) {
+                rooms.onMessage(ch, "{\"type\":\"ping\",\"requestId\":\"p\"}");
+                rooms.onMessage(ch, "{\"type\":\"preferences\",\"passResponses\":true}");
+                rooms.sweepIdle();
+                warned = until(ch, j -> state(j) && j.has("idle"), 100);
+            }
+            assertNotNull("o ping e as preferências não respondem o aviso", warned);
         } finally {
             rooms.onMessage(ch, "{\"type\":\"leave\"}");
             ch.finishAndReleaseAll();
@@ -103,9 +119,7 @@ public class IdleSweeperTest {
             rooms.sweepIdle();
             assertNull("dentro do prazo, a tela final fica", until(ch, j -> j.has("type") && "idle-closed".equals(j.get("type").getAsString()), 200));
             IdleSweeper.deadlines(100, WARN, AI);
-            Thread.sleep(200);
-            rooms.sweepIdle();
-            JsonObject closed = until(ch, j -> j.has("type") && "idle-closed".equals(j.get("type").getAsString()), 3_000);
+            JsonObject closed = sweepUntil(rooms, ch, IdleSweeperTest::idleClosed, 15_000);
             assertNotNull("a tela final parada fecha", closed);
             assertEquals("tela-final", closed.get("reason").getAsString());
         } finally {

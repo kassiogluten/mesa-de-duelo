@@ -677,6 +677,9 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         s.markDirty();
     }
 
+    /** A partida viva com este código, ou null (para os testes). */
+    Session session(String code) { return byCode.get(code); }
+
     /** Passa o vigia das vagas paradas agora (os testes não esperam o agendamento). */
     void sweepIdle() { idle.sweep(java.util.List.copyOf(byCode.values())); }
 

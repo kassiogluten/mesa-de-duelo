@@ -446,8 +446,21 @@ final class Session {
     synchronized void stop() {
         lifecycle.requestStop();
         releaseQuestions();
+        HostedMatch m = match;
+        if (m != null) endGame(m.getGame());
         match = null;
         for (Seat seat : seats) { seat.gui = null; seat.me = null; }
+    }
+
+    /**
+     * Termina o jogo do Forge que ainda corre. O pedido de parar só é lido quando o jogo espera uma pessoa decidir; sem
+     * nenhuma pessoa no jogo (no Commander contra o computador, depois que ela perde ou desiste), os computadores seguiam
+     * jogando entre si para sempre, com a partida já fechada, e a CPU do servidor ficava no limite sem ninguém jogando
+     * (produção, 04/12/2026). É o que a tela do próprio Forge faz quando quem perdeu sai: fim de jogo pela thread do jogo.
+     */
+    static void endGame(forge.game.Game game) {
+        if (game == null || game.isGameOver()) return;
+        game.getAction().invoke(() -> { if (!game.isGameOver()) game.setGameOver(forge.game.GameEndReason.AllHumansLost); });
     }
 
     private void releaseQuestions() {
