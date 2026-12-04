@@ -127,6 +127,9 @@ final class WebGuiGame extends ProtocolGuiGame {
         // O Forge dorme 400 ms a cada passe automático com a pilha cheia, por jogador, para a tela dele não pular: a
         // mesa já dá o ritmo de cada resolução (e o encurta quando a fila cresce), e 40 gatilhos não levam 30 s a mais.
         controller.applyYieldUpdate(new YieldUpdate.SetYieldPref(FPref.YIELD_SKIP_RESOLVE_DELAY, "true"));
+        // A mesma coisa entre as fases (200 ms por fase em que o jogador passa sozinho): o ritmo fica com a fila da mesa,
+        // e o servidor não perde ~0,8 s por turno de cada bot (item 124, decisão A).
+        controller.applyYieldUpdate(new YieldUpdate.SetYieldPref(FPref.YIELD_SKIP_PHASE_DELAY, "true"));
         // "Passar até o fim do turno" volta ao nível quando algo afeta o jogador: algo que mira ele ou as permanentes
         // dele, uma remoção em massa ou um ataque contra ele. Uma mágica qualquer do oponente não interrompe.
         controller.applyYieldUpdate(new YieldUpdate.SetYieldPref(FPref.YIELD_INTERRUPT_ON_TARGETING, "true"));

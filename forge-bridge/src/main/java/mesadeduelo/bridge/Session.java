@@ -76,6 +76,8 @@ final class Session {
     private final long createdAt = System.currentTimeMillis();
     /** Relógios da partida, métricas e a linha do histórico. */
     final MatchRecorder recorder = new MatchRecorder(this);
+    /** Peso dos bots desta partida e o teto do turno ({@link BotWeight}). */
+    final BotWeight.Pace pace = new BotWeight.Pace();
     /** Os cliques e comandos do navegador. */
     final ClientActions actions = new ClientActions(this);
     /** As perguntas que seguram a thread do jogo até o navegador responder. */
@@ -551,6 +553,16 @@ final class Session {
     void markDirty() { stateVersion.incrementAndGet(); dirty.set(true); }
 
     /** Chamado pelo publicador de {@link Rooms} a cada 50 ms. */
+    /** Aplica o peso dos bots (o do servidor, com o piso pelo nível de quem joga); partida sem computador não muda nada. */
+    void paceBots(BotWeight.Weight server, long now) {
+        HostedMatch m = match;
+        var game = m == null ? null : m.getGame();
+        if (game == null || aiDecks.isEmpty()) return;
+        boolean waiting = false;
+        for (Seat seat : seats) if (seat.taken && seat.pending() != null) { waiting = true; break; }
+        pace.tick(game, game.getPhaseHandler().getTurn(), waiting, BotWeight.floor(server, BotWeight.tier(seats)), now);
+    }
+
     void tick() {
         skips.tick();
         undo.tick();

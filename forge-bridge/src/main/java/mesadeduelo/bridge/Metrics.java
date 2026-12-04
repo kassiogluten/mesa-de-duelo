@@ -81,6 +81,10 @@ final class Metrics {
                 .record(java.time.Duration.ofMillis(System.currentTimeMillis() - startedAtMillis));
     }
 
+    static final Counter BOT_TURN_CAPPED = Counter.builder("mesa.bots.turn.capped")
+        .description("Turnos em que o pensamento dos bots passou do teto (5 s) e o resto do turno foi no peso leve").register(REGISTRY);
+    static void botTurnCapped() { BOT_TURN_CAPPED.increment(); }
+
     /** Quantas pessoas na mesa, como etiqueta fechada: 1 a 4, ou "5+". */
     static String people(int people) { return people >= 5 ? "5+" : String.valueOf(Math.max(1, people)); }
 

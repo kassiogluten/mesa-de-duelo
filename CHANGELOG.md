@@ -8,6 +8,13 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.269.0] - 2026-12-03
+
+### Mudou
+
+- **Computador mais rápido com o servidor cheio.** Quando o servidor está movimentado ou cheio, o computador pensa menos em cada jogada: as partidas andam mais rápido para todos, e ele fica um pouco mais fraco até o movimento baixar. Quem joga com a conta conectada continua com um oponente mais forte. A faixa do estado do servidor, na tela inicial, e o painel de avisos dizem quando isso está valendo.
+- **Turnos longos do computador.** Num turno em que o computador já pensou mais de 5 segundos (com a mesa cheia de permanentes, por exemplo), ele joga o resto do turno no modo mais rápido, para a partida não ficar parada esperando. Ele também não faz mais pausas entre as fases do turno: o ritmo das jogadas fica com a mesa.
+
 ## [0.268.0] - 2026-12-03
 
 ### Novo

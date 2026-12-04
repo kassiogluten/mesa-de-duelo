@@ -76,8 +76,15 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
         registerMetrics();
     }
 
+    /** Peso dos bots pela carga do servidor; sem o estado do servidor (testes), fica sempre Pesado. */
+    private volatile BotWeight bots = new BotWeight(() -> ServerStatus.Level.TRANQUILO, System::currentTimeMillis);
+    void bots(BotWeight weight) { bots = weight; }
+
     private void tick() {
+        BotWeight.Weight server = bots.server();
+        long now = System.currentTimeMillis();
         for (Session s : byCode.values()) {
+            try { s.paceBots(server, now); } catch (RuntimeException e) { Metrics.TICK_ERRORS.increment(); e.printStackTrace(); }
             // O estado de cada partida é montado aqui, no mesmo thread para todas: a CPU dele entra na conta da partida.
             MatchCpu.Meter meter = s.recorder.cpu();
             long before = meter != null ? MatchCpu.currentThreadCpu() : -1;
@@ -100,6 +107,9 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
                 () -> byCode.values().stream().filter(s -> s.isRoom() && format.equals(s.config.format()) && !s.started()).count(),
                 "format", format, "mode", Metrics.mode(true), "state", "aguardando");
         }
+        for (BotWeight.Weight w : BotWeight.Weight.values())
+            Metrics.gauge("mesa.bots.weight", "Partidas com bots em cada peso (pesado, medio, leve), contando o teto do turno",
+                () -> byCode.values().stream().filter(s -> s.started() && !s.matchOver() && s.pace.applied() == w).count(), "weight", w.id());
         Metrics.gauge("mesa.capacity.occupied", "Vagas ocupadas: partidas em jogo e salas aguardando jogadores (fora a tela final)", this, Rooms::occupied);
         Metrics.gauge("mesa.players.connected", "Jogadores humanos conectados a uma partida ou sala",
             () -> byCode.values().stream().mapToLong(s -> java.util.Arrays.stream(s.seats).filter(seat -> seat.channel != null).count()).sum());

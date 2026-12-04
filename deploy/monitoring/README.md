@@ -40,6 +40,8 @@ O serviço `cadvisor` roda com `privileged: true` e `devices: ["/dev/kmsg"]`: se
 | `mesa_sessions` | atual | `format`, `mode` (`ia`/`rede`), `state` (`jogando`/`encerrada`/`aguardando`; até dezembro de 2026 a tela final contava em `jogando`) |
 | `mesa_capacity_occupied` | atual | vagas ocupadas: partidas em jogo e salas aguardando, fora a tela final |
 | `mesa_match_cpu_used_seconds_total` | contador | `format`, `mode`, `players` (pessoas na mesa, `1` a `4` ou `5+`): CPU das partidas somada enquanto jogam, pela amostragem do JFR (o jogo e as threads da IA) mais o estado montado; desligue com `-Dmesa.cpuPartida=false` |
+| `mesa_bots_weight` | atual | `weight` (`pesado`/`medio`/`leve`): partidas em jogo com bots em cada peso, contando o teto do turno |
+| `mesa_bots_turn_capped_total` | contador | turnos em que o pensamento dos bots passou de 5 s e o resto do turno foi leve |
 | `mesa_match_cpu_seconds` | resumo | `format`, `mode`, `players`: CPU de cada partida inteira, anotada quando a série acaba |
 | `mesa_matches_started_total` | contador | `format`, `mode`, `players` |
 | `mesa_matches_ended_total`, `mesa_match_duration_seconds` | contador, tempo | `format`, `mode`, `outcome` (`concluida`/`abandonada`) |

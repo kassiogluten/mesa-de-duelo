@@ -1,4 +1,10 @@
 {
+  "0.269.0": {
+    "Computador mais rápido com o servidor cheio": [
+      { "img": "0.269.0/faixa-computador-leve.webp", "legenda": "Com o servidor cheio, a faixa da tela inicial avisa que o computador está mais rápido e um pouco mais fraco." },
+      { "img": "0.269.0/painel-computador-leve.webp", "legenda": "No painel de avisos, o estado do servidor explica que o computador pensa mais rápido até o movimento baixar." }
+    ]
+  },
   "0.268.0": {
     "Estado do servidor na tela inicial": [
       { "img": "0.268.0/faixa-tranquilo.webp", "legenda": "Servidor tranquilo: faixa verde, boa hora para jogar." },

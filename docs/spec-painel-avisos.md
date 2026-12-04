@@ -60,7 +60,7 @@ Todas em 03/12/2026, com o usuário.
 
 ```json
 {
-  "status": { "level": "movimentado", "since": 1796328000000 },
+  "status": { "level": "movimentado", "since": 1796328000000, "bots": "medio" },
   "notice": { "id": "...", "text": "...", "at": 1796330000000 },
   "posts": [ { "id": "...", "kind": "comunicado", "title": "...", "text": "...", "startsAt": 0, "pinned": true } ],
   "hours": { "load": [0.1, 0.05, "... 24 valores"], "quiet": "antes das 12h e depois das 22h" }

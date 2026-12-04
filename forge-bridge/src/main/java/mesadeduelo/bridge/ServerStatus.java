@@ -89,23 +89,37 @@ final class ServerStatus {
 
     synchronized Level level() { return level; }
 
-    /** {level, since}: o que a tela inicial recebe. */
-    synchronized JsonObject json() {
+    /** O peso dos bots de quem joga sem conta ({@link BotWeight}), para a mesa dizer quando o computador está mais leve. */
+    private volatile java.util.function.Supplier<BotWeight.Weight> bots;
+    void bots(java.util.function.Supplier<BotWeight.Weight> weight) { bots = weight; }
+
+    /** {level, since, bots?: "pesado"|"medio"|"leve"}: o que a tela inicial recebe. */
+    JsonObject json() {
+        var b = bots;
+        BotWeight.Weight w = b == null ? null : b.get();
         JsonObject o = new JsonObject();
-        o.addProperty("level", level.id());
-        o.addProperty("since", since);
+        synchronized (this) {
+            o.addProperty("level", level.id());
+            o.addProperty("since", since);
+        }
+        if (w != null) o.addProperty("bots", w.id());
         return o;
     }
 
-    /** O mesmo, mais os números e o porquê, para a área de admin. */
-    synchronized JsonObject adminJson() {
+    /**
+     * O mesmo, mais os números e o porquê, para a área de admin. O peso dos bots é lido antes, fora da trava: ele mesmo
+     * pergunta o nível a este objeto, e segurar as duas travas em ordens diferentes poderia travar o publicador.
+     */
+    JsonObject adminJson() {
         JsonObject o = json();
         int l = limit.getAsInt();
-        o.addProperty("cpu", Math.round(lastCpu * 100));
-        o.addProperty("occupied", lastOccupied);
-        o.addProperty("limit", l);
-        o.addProperty("reason", reason(l));
-        if (belowSince > 0) o.addProperty("calmingSince", belowSince);
+        synchronized (this) {
+            o.addProperty("cpu", Math.round(lastCpu * 100));
+            o.addProperty("occupied", lastOccupied);
+            o.addProperty("limit", l);
+            o.addProperty("reason", reason(l));
+            if (belowSince > 0) o.addProperty("calmingSince", belowSince);
+        }
         return o;
     }
 

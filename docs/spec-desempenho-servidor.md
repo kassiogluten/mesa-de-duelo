@@ -159,6 +159,8 @@ Cada fase é um commit (ou mais) e só passa para a próxima com os testes verde
 
 Fora desta spec, no item 165 do `ROADMAP.md` ("Peso dos bots em 3 níveis") e nas partes 2 e 3 do item 124: o peso Pesado, Médio ou Leve pelo estado do servidor, com piso pelo nível de conta, a pausa do Forge fora do servidor e o teto do turno do bot (5 s de pensamento no mesmo turno; depois, o resto do turno no Leve). A CPU por partida da fase 1 mede o ganho, de antes para depois.
 
+**Feito em 03/12/2026** (`BotWeight`, detalhes no item 165 do `ROADMAP.md`). Medido em 03/12/2026 (local, Commander com 3 bots e sempre os mesmos 3 decks prontos, a pessoa passando a vez, 20 turnos, a CPU por partida da fase 1): **Pesado 2,25 s de CPU por turno** (82 s para os 20 turnos; o teto de 5 s entrou 3 vezes), **Médio 1,76 s** (−22%, 53 s) e **Leve 0,75 s** (−67%, 34 s). O Leve corta dois terços, como o estudo previa; o Médio corta menos que o esperado. Uma rodada de cada; a produção, com a CPU por partida, confirma.
+
 ### Fase 2: vagas paradas
 
 Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala parada (só com a fila ligada, então a regra entra desligada até a fase 3) e a votação para tirar. Novidades nas duas mesas, prints e cenário no Laboratório para a votação. Depois do deploy, o admin publica o comunicado "Partidas paradas agora liberam espaço" (ver "Avisos para os jogadores").

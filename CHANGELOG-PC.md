@@ -2,6 +2,13 @@
 
 As mudanças que você sente na mesa no PC (o aplicativo para Windows e Linux). O número de cada versão é o mesmo da mesa do navegador; uma versão aparece aqui quando traz alguma coisa para a mesa no PC.
 
+## [0.269.0] - 2026-12-03
+
+### Mudou
+
+- **Computador mais rápido com o servidor cheio.** Quando o servidor está movimentado ou cheio, o computador pensa menos em cada jogada: as partidas andam mais rápido para todos, e ele fica um pouco mais fraco até o movimento baixar. Quem joga com a conta conectada continua com um oponente mais forte. A página de avisos (o botão Avisos da tela inicial) diz quando isso está valendo.
+- **Turnos longos do computador.** Num turno em que o computador já pensou mais de 5 segundos (com a mesa cheia de permanentes, por exemplo), ele joga o resto do turno no modo mais rápido, para a partida não ficar parada esperando. Ele também não faz mais pausas entre as fases do turno: o ritmo das jogadas fica com a mesa.
+
 ## [0.268.0] - 2026-12-03
 
 ### Novo

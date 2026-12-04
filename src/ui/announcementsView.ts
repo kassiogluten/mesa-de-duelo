@@ -1,5 +1,5 @@
 // HTML do painel de avisos: a faixa do estado do servidor, a barra dos melhores horários, as publicações e o bloco da tela inicial.
-import type { BoardData, BoardHours, BoardPost, BoardStatus, PostKind, StatusLevel } from './noticeBoard';
+import type { BoardData, BoardHours, BoardPost, BoardStatus, BotWeight, PostKind, StatusLevel } from './noticeBoard';
 import { esc } from './cardtext';
 import { ICON_PIN } from './icons';
 import { clockTime, countdown, noticeAlive, noticeText } from './serverNotice';
@@ -23,12 +23,26 @@ export const LEVEL_TEXT: Record<StatusLevel, { name: string; line: string; long:
   },
 };
 
+/** Quando o computador pensa menos para aliviar o servidor: a frase da faixa e a do painel. Pesado (o normal) não diz nada. */
+export const BOTS_TEXT: Record<Exclude<BotWeight, 'pesado'>, { line: string; long: string }> = {
+  medio: {
+    line: 'O computador está um pouco mais rápido e mais fraco.',
+    long: 'Servidor movimentado: o computador pensa um pouco mais rápido, e fica um pouco mais fraco, até o movimento baixar.',
+  },
+  leve: {
+    line: 'O computador está mais rápido e um pouco mais fraco.',
+    long: 'Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar.',
+  },
+};
+
+const botsText = (status: BoardStatus) => status.bots && status.bots !== 'pesado' ? BOTS_TEXT[status.bots] : null;
+
 export const KIND_LABEL: Record<PostKind, string> = { aviso: 'Aviso', comunicado: 'Comunicado', noticia: 'Notícia', informacao: 'Informação' };
 
 /** A linha da faixa da tela inicial: bolinha, nível, frase e "Saiba mais" (que abre o painel). */
 export function stripHTML(status: BoardStatus) {
-  const t = LEVEL_TEXT[status.level];
-  return `<span class="status-dot" aria-hidden="true"></span><span class="status-text"><b>${t.name}<span class="status-colon">:</span></b> <span class="status-line">${esc(t.line)}</span></span>`
+  const t = LEVEL_TEXT[status.level], bots = botsText(status);
+  return `<span class="status-dot" aria-hidden="true"></span><span class="status-text"><b>${t.name}<span class="status-colon">:</span></b> <span class="status-line">${esc(t.line)}${bots ? ` <span class="status-bots">${esc(bots.line)}</span>` : ''}</span></span>`
     + `<button type="button" class="status-more" data-avisos-open>Saiba mais</button>`;
 }
 
@@ -84,7 +98,7 @@ export function panelHTML(data: BoardData, read: readonly string[], now: number)
   if (data.status) {
     const t = LEVEL_TEXT[data.status.level];
     parts.push(`<section class="avisos-status" data-level="${data.status.level}">
-      <h3><span class="status-dot" aria-hidden="true"></span>Servidor agora: ${t.name}</h3><p>${esc(t.long)}</p>
+      <h3><span class="status-dot" aria-hidden="true"></span>Servidor agora: ${t.name}</h3><p>${esc(t.long)}</p>${botsText(data.status) ? `<p class="avisos-bots">${esc(botsText(data.status)!.long)}</p>` : ''}
     </section>`);
   }
   parts.push(`<section class="avisos-horas"><h3>Melhores horários para jogar</h3>${data.hours

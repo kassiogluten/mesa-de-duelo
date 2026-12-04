@@ -4,7 +4,9 @@ import { KEYS, loadJSON, saveJSON } from '../storage';
 import { serverNotice } from './serverNotice';
 
 export type StatusLevel = 'tranquilo' | 'movimentado' | 'cheio';
-export interface BoardStatus { level: StatusLevel; since: number }
+/** O peso do pensamento do computador pela carga do servidor: pesado é o normal; médio e leve pensam menos. */
+export type BotWeight = 'pesado' | 'medio' | 'leve';
+export interface BoardStatus { level: StatusLevel; since: number; bots?: BotWeight }
 export type PostKind = 'aviso' | 'comunicado' | 'noticia' | 'informacao';
 export interface BoardPost { id: string; kind: PostKind; title: string; text: string; startsAt: number; endsAt?: number; pinned?: boolean }
 /** load: as 24 horas de 0 a 1 (1 é a hora mais cheia da última semana); quiet: "das 22h às 12h". */
@@ -16,6 +18,7 @@ const POLL_MS = 2 * 60_000;
 /** Quantos ids de publicações lidas o aparelho guarda. */
 const MAX_READ = 100;
 const LEVELS: readonly StatusLevel[] = ['tranquilo', 'movimentado', 'cheio'];
+const WEIGHTS: readonly BotWeight[] = ['pesado', 'medio', 'leve'];
 const KINDS: readonly PostKind[] = ['aviso', 'comunicado', 'noticia', 'informacao'];
 
 export const EMPTY_BOARD: BoardData = { status: null, notice: null, posts: [], hours: null };
@@ -24,7 +27,8 @@ export const EMPTY_BOARD: BoardData = { status: null, notice: null, posts: [], h
 export function parseBoard(body: unknown): BoardData {
   const o = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const s = o.status as Partial<BoardStatus> | null | undefined;
-  const status = s && LEVELS.includes(s.level as StatusLevel) ? { level: s.level as StatusLevel, since: Number(s.since) || 0 } : null;
+  const status: BoardStatus | null = s && LEVELS.includes(s.level as StatusLevel) ? { level: s.level as StatusLevel, since: Number(s.since) || 0 } : null;
+  if (status && WEIGHTS.includes(s?.bots as BotWeight)) status.bots = s!.bots;
   const n = o.notice as ServerNoticeData | null | undefined;
   const notice = n && typeof n.id === 'string' && typeof n.text === 'string' ? n : null;
   const posts = (Array.isArray(o.posts) ? o.posts : []).filter((p): p is BoardPost =>

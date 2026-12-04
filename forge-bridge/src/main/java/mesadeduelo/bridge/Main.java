@@ -128,6 +128,9 @@ public final class Main {
             server.notice(notice);
             admin.notice(notice, server::clientCount);
             ServerStatus status = new ServerStatus(ServerStatus::processCpu, rooms::occupied, ServerStatus::configuredLimit, System::currentTimeMillis);
+            BotWeight bots = new BotWeight(status::level, System::currentTimeMillis);
+            rooms.bots(bots);
+            status.bots(bots::server);
             NoticeBoard board = new NoticeBoard(Announcements.inDir(store.dir().getParent()), status, notice, history, System::currentTimeMillis);
             server.board(board);
             admin.board(board);
