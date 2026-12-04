@@ -103,6 +103,9 @@ public final class Main {
             Benchmarks benchmarks = Benchmarks.inDir(store.dir().getParent());
             server.benchmarks(benchmarks);
             admin.benchmarks(benchmarks);
+            Opinions opinions = Opinions.inDir(store.dir().getParent());
+            server.opinions(opinions);
+            admin.opinions(opinions);
             Accounts accounts = Accounts.fromEnvironment(store.dir().getParent());
             server.accounts(accounts);
             admin.accounts(accounts);

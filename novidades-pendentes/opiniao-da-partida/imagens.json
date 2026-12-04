@@ -1,0 +1,6 @@
+{
+  "Como foi esta partida?": [
+    { "img": "pergunta.webp", "legenda": "Embaixo das saídas do resultado, a pergunta com as três zonas: Campo (gostei), Cemitério (não gostei) e Exílio (mais ou menos)." },
+    { "img": "comentario.webp", "legenda": "Depois do voto, a zona escolhida fica marcada e abre o comentário opcional." }
+  ]
+}

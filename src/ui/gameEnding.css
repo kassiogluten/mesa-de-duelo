@@ -22,3 +22,44 @@
 .gh-replay { flex: none; display: inline-flex; align-items: center; gap: 6px; }
 .gh-replay > svg { width: 18px; height: 18px; }
 @media (prefers-reduced-motion: reduce) { .ending-title.comeback > b > span, .ending-title.comeback::before, .ending-title.thread > b > svg { animation: none; } }
+
+/* "Como foi esta partida?": três zonas pequenas embaixo das saídas, e o comentário opcional depois do voto. */
+.match-opinion { flex-basis: 100%; display: grid; justify-items: center; gap: 8px; margin-top: 18px; }
+.match-opinion p { margin: 0; }
+.mo-question { color: var(--ink); font: 600 15px var(--display); }
+.mo-zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mo-zone {
+  --z: var(--heal);
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px; min-width: 132px; padding: 7px 14px 7px 10px;
+  border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; background: rgb(255 255 255 / .04); color: var(--ink); text-align: left; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s, opacity .15s;
+}
+.mo-zone.z-cemiterio { --z: var(--red); }
+.mo-zone.z-exilio { --z: #8fb8ff; }
+.mo-zone svg { grid-row: 1 / 3; width: 24px; height: 24px; fill: none; stroke: var(--z); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mo-zone strong { font: 600 14px/1.1 var(--display); }
+.mo-zone small { color: var(--muted); font: 500 12px/1.2 var(--body); }
+.mo-zone:not(:disabled):hover, .mo-zone:focus-visible { border-color: var(--z); background: color-mix(in srgb, var(--z) 14%, transparent); transform: translateY(-1px); }
+.mo-zone[aria-pressed="true"] { border-color: var(--z); background: color-mix(in srgb, var(--z) 18%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--z) 30%, transparent); }
+.mo-zone:disabled { cursor: default; }
+.mo-zone:disabled:not([aria-pressed="true"]) { opacity: .4; }
+.mo-status { color: var(--muted); font-size: 13px; }
+.mo-note { display: grid; gap: 6px; width: min(460px, 100%); text-align: left; }
+.mo-note label { font: 600 14px var(--display); }
+.mo-note label span { color: var(--muted); font: 500 12.5px var(--body); }
+.mo-note textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgb(0 0 0 / .3); color: var(--ink); font: 500 14px/1.4 var(--body); resize: vertical; }
+.mo-note textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.mo-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--red); font-size: 13px; }
+.match-opinion.done p { color: var(--heal); font: 600 14px var(--display); }
+@media (max-height: 520px) {
+  .match-opinion { margin-top: 8px; gap: 6px; }
+  .mo-zone { min-width: 0; padding: 5px 10px 5px 8px; }
+  .mo-zone small { display: none; }
+  .mo-zone svg { grid-row: auto; width: 20px; height: 20px; }
+  .mo-question, .mo-note label { font-size: 13px; }
+  .mo-note { grid-template-columns: 1fr auto; align-items: end; gap: 4px 8px; }
+  .mo-note label { grid-column: 1 / -1; }
+  .mo-note textarea { padding: 6px 8px; font-size: 13px; }
+  .mo-note-foot { flex-direction: column-reverse; align-items: stretch; }
+  .mo-note-foot .arena-btn { padding: 8px 14px; }
+}

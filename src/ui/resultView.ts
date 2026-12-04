@@ -94,13 +94,14 @@ export function endingHTML(titles: EndingTitle[], highlight: GameHighlight | nul
 }
 
 /** A janela do fim do jogo: quem venceu, os títulos e o destaque, o resumo (gráfico de vida), a revanche e as saídas. */
-export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; ending?: string }) {
+export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; ending?: string; opinion?: string }) {
   return `<div role="dialog" aria-modal="true" aria-label="Resultado da partida" class="result ${o.result.tone}${o.summary ? ' has-summary' : ''}${o.still ? ' still' : ''}">
     <h2>${o.result.title}</h2><p>${o.result.detail}</p>
     ${o.ending ?? ''}
     ${o.summary}
     ${rematchNote(s)}
     <div class="result-btns">${rematchButton(s)}<button class="arena-btn secondary" data-ui="observe">${ICON_EYE}Ver campo de batalha</button>${o.lab ? `<button class="arena-btn secondary" data-ui="lab-close">${ICON_HOME}Laboratório</button>` : `<button class="arena-btn secondary" data-ui="exit">${ICON_HOME}Início</button>`}</div>
+    ${o.opinion ?? ''}
     ${reportButton(o.feedback)}
   </div>`;
 }

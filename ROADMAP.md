@@ -909,6 +909,7 @@ Sem custo de servidor (reconhecimento e conveniência):
 - **Relatos com prioridade** na área de admin (marcados como de conta Ouro).
 - **Molduras, tapetes ou capas** de deck exclusivas.
 - **Bot com LLM** (item 163), se o custo por partida não couber para todos.
+- **Ouro de 1 dia para quem responde o Pacote de opinião** (item 167; pedido em 04/12/2026, a avaliar ao fazer este item): ver se compensa como incentivo, sem atrair respostas apressadas só pelo prêmio (por exemplo, só com o pacote inteiro respondido e no máximo uma vez por semana). Exigiria dar Ouro sem o admin (hoje decidido: só o admin marca) e ligar a resposta à conta: hoje as opiniões vão anônimas (sem conta, IP nem aparelho), então isso mudaria também a política de privacidade.
 
 Fica para depois também: aviso ao jogador quando o Ouro estiver para vencer.
 
@@ -1230,3 +1231,19 @@ Todo deploy reconstrói e reinicia o servidor, o que derruba as partidas e salas
 - [ ] Horário: o mais vazio do painel de melhores horários (item 159), em UTC no `cron` do workflow.
 - [ ] Aviso antes: publicar um aviso do servidor alguns minutos antes do deploy ("A mesa vai reiniciar às 5h para atualizar"), pela área de admin, e esperar as partidas abertas acabarem ou um tempo máximo.
 - [ ] Decidir: deploy agendado (uma vez por dia, no horário vazio) ou **Automatic Deployment** do Coolify a cada push na `main` (mais simples, mas reinicia a qualquer hora). Recomendado o agendado, pelo motivo acima.
+
+## 167. Pacote de opinião: a versão completa da opinião dos jogadores
+
+Pedido e aprovado em 04/12/2026. Para começar entrou a versão mínima: "Como foi esta partida?" na janela do fim do jogo, com Campo (gostei), Cemitério (não gostei) ou Exílio (mais ou menos) e um comentário opcional, anônima, com a aba **Opiniões** na área de admin. A versão completa já está pronta e testada na branch **`pacote-de-opiniao-completo`** (commit `b33b8f93`), feita sobre a 0.276.0, para trazer quando a mínima mostrar o que precisa:
+
+- **Pacote de opinião**: 5 cartas, cada uma uma parte da mesa (o computador, o ritmo, o visual, os controles, as regras, as salas, os decks prontos, o construtor, a mesa cheia, o celular, a fluidez, o saguão, aprender a jogar e rever partidas; em `shared/opinion-aspects.json`, com a arte de `public/sobre` e `public/cartas`), mandadas para o Campo (gostei), o Cemitério (não gostei) ou o Exílio (não usei), arrastando, tocando ou com as teclas 1, 2 e 3, com Desfazer. As cartas se revezam entre os pacotes e começam pelas da partida que acabou.
+- **Texto de lembrete** ("O que tiraria esta carta do cemitério?") e **placar da comunidade** dos últimos 90 dias depois de responder.
+- **Convite** na janela do fim do jogo a partir da 3ª partida, a cada 5 e nunca na semana de uma resposta; sempre no menu ⋯. Sem conexão, a resposta fica no aparelho e vai depois.
+- Aba Opiniões com a aprovação de cada carta por versão; prints e novidade prontos em `novidades-pendentes/pacote-de-opiniao/`.
+
+Ao trazer:
+
+- [ ] Decidir se a pergunta do fim da partida continua junto com o pacote ou se o convite do pacote toma o lugar dela.
+- [ ] Juntar as duas rotas em `/api/opinioes` (a mínima guarda `zona` por partida; a completa, `cartas` por parte da mesa) e as duas abas do admin numa só.
+- [ ] Trazer a branch para a `main` de então (os conflitos devem ficar no `Opinions.java`, no `adminOpinions.ts`, no `resultView.ts` e no `tableOverlay.ts`), refazer os prints e rodar os testes.
+- [ ] Avaliar o Ouro de 1 dia para quem responde (item 162).

@@ -19,6 +19,9 @@ import type { createTableSettings } from './tableSettings';
 import type { createTurnBuzz } from './turnBuzz';
 import type { createTurnNotice } from './turnNotice';
 import { undoButtonState } from './undo';
+import { sendComment, voteOn } from './matchOpinion';
+import { gameResult } from './resultView';
+import type { Zone } from '../opinion';
 
 export type UiAction = (t: HTMLElement, e: MouseEvent, ui: string) => void;
 export type UiTable = Record<string, UiAction>;
@@ -154,6 +157,20 @@ export function createUiActions(d: UiActionDeps) {
     'feedback': () => { d.setMenu(false); d.opts.onFeedback?.({ kind: 'sugestao' }); },
     'watchable': () => { d.setMenu(false); const client = d.client(); const listed = !!client?.state?.audience?.listed; client?.send({ type: 'watchable', on: !listed }); },
     'result-report': () => { d.opts.onFeedback?.({ kind: 'erro' }); },
+    'opinion-vote': (t) => {
+      const key = t.closest<HTMLElement>('[data-opinion-key]')?.dataset.opinionKey, zone = t.closest<HTMLElement>('[data-opinion-zone]')?.dataset.opinionZone as Zone | undefined;
+      const s = d.state();
+      if (!key || !zone || !s) return;
+      const tone = gameResult(s).tone;
+      void voteOn(key, zone, {
+        v: 1, versao: VERSION, formato: s.config?.format, jogadores: s.players.length, bots: s.players.some(p => p.ai),
+        resultado: tone === 'win' ? 'vitoria' : tone === 'lose' ? 'derrota' : 'empate', toque: matchMedia('(pointer: coarse)').matches,
+      }, () => d.renderTable());
+    },
+    'opinion-note': (t) => {
+      const box = t.closest<HTMLElement>('[data-opinion-key]');
+      if (box?.dataset.opinionKey) void sendComment(box.dataset.opinionKey, box.querySelector<HTMLTextAreaElement>('[data-opinion-draft]')?.value, () => d.renderTable());
+    },
     'errors-report': () => { d.opts.onFeedback?.({ kind: 'erro', attach: true, diagnostics: d.errors.report() }); },
     'errors-download': () => { d.errors.download(); },
     'errors-clear': () => { d.errors.clear(); },

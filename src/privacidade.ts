@@ -13,7 +13,7 @@ iniciarTema();
  * endereço cadastrado na tela de consentimento do Google. Precisa acompanhar o código: o que muda no que o jogo guarda
  * ou envia muda aqui também, com a data no topo.
  */
-const UPDATED = '2 de dezembro de 2026';
+const UPDATED = '4 de dezembro de 2026';
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const whatsapp = ext(WHATSAPP.link, `WhatsApp ${WHATSAPP.label}`);
 
@@ -65,6 +65,7 @@ app.innerHTML = `
         <li><strong>O resumo de cada partida concluída:</strong> formato, nomes dos jogadores, nomes dos decks, quem venceu, número de turnos e duração. Esse resumo é usado para acompanhar o funcionamento do jogo e não é mostrado a outros jogadores, a não ser no <strong>Ranking</strong> (abaixo, em Conta com Google), que só conta quem joga com a conta. Se você estiver com a conta conectada, ele guarda também o código da sua conta e qual deck salvo você usou, para a partida aparecer em <strong>Minhas partidas</strong>.</li>
         <li><strong>Contagem de visitas:</strong> quando você abre a mesa, o jogo avisa o servidor só de que tipo de lugar a visita veio (Instagram, TikTok, YouTube, uma busca, WhatsApp, outro site ou direto), sem o endereço da página de origem; e quando você toca em Jogar na página de apresentação, escolhe um deck ou começa uma partida (contra o computador ou numa sala), só qual desses passos aconteceu. Cada um conta uma vez por aba. O servidor soma um no número da semana e não guarda mais nada: nem IP, nem nome, nem deck, nem identificador do aparelho (para limitar abusos, só o resumo do IP descrito abaixo fica na memória por alguns minutos). Não há cookies nem ferramentas de outras empresas nisso. Os números servem para saber de onde vêm os visitantes e quantos conseguem começar a jogar.</li>
         <li><strong>Teste de desempenho:</strong> quando você roda o <strong>Teste de desempenho</strong> (menu ⋯), o resultado vai para o servidor: a nota, os quadros por segundo de cada parte da partida simulada, a opção de efeitos e o que o navegador conta do aparelho (sistema, navegador, modelo do celular, placa de vídeo, tamanho da tela, núcleos e memória). Não vão nome, conta, IP nem identificador do aparelho. Os resultados servem para saber em quais aparelhos a mesa precisa ficar mais leve; o servidor guarda só os 1.000 mais recentes.</li>
+        <li><strong>Opinião sobre a partida:</strong> quando você responde "Como foi esta partida?" no fim do jogo, vão para o servidor a zona que você escolheu (Campo, Cemitério ou Exílio), o comentário, se você escrever um, a versão da mesa, o formato, quantos jogadores havia, se a partida teve bot, se você venceu ou perdeu e se o aparelho é de toque. Não vão nome, conta, IP nem identificador do aparelho, então não escreva no comentário nada que identifique você. As opiniões servem para saber o que melhorar na mesa.</li>
         <li><strong>Registros técnicos:</strong> como em qualquer site, o servidor anota o endereço IP, o horário e o que foi pedido. Esses registros servem para segurança e para encontrar erros, e são apagados pela própria hospedagem depois de algum tempo. Para limitar abusos (como tentar muitos códigos de sala), o servidor guarda, só na memória, um resumo do IP que não permite voltar ao endereço.</li>
       </ul>
       <p>As mensagens entre jogadores na sala são frases prontas; o jogo não tem chat livre.</p>
@@ -124,6 +125,7 @@ app.innerHTML = `
         <li><strong>Relatos:</strong> até 90 dias.</li>
         <li><strong>Partida em andamento:</strong> enquanto existir, e pouco tempo depois do fim.</li>
         <li><strong>Resultados do Teste de desempenho:</strong> os 1.000 mais recentes; os mais antigos saem sozinhos.</li>
+        <li><strong>Opiniões sobre as partidas:</strong> sem prazo, para comparar as versões da mesa ao longo do tempo; não levam a você.</li>
         <li><strong>Contagem de visitas por semana:</strong> sem prazo; são só números, sem nada que leve a você.</li>
         <li><strong>Resumo das partidas concluídas:</strong> sem prazo, para acompanhar o funcionamento do jogo ao longo do tempo. Ao apagar a conta, a ligação dele com ela some na hora. Você também pode pedir que as partidas com o seu nome sejam apagadas.</li>
       </ul>
@@ -134,7 +136,7 @@ app.innerHTML = `
       <ul>
         <li><strong>Para entregar o que você pediu</strong> (art. 7º, V, da LGPD): rodar a partida, guardar a conta e sincronizar os decks, o nome e as preferências.</li>
         <li><strong>Por interesse legítimo</strong> (art. 7º, IX): manter o jogo seguro, evitar abusos e corrigir erros, usando o mínimo de dados; e mostrar no Ranking quem mais venceu com a conta, com a opção de esconder o nome a qualquer momento.</li>
-        <li><strong>Com o seu consentimento</strong> (art. 7º, I): os relatos e as partidas anexadas a eles, que só são enviados quando você escolhe.</li>
+        <li><strong>Com o seu consentimento</strong> (art. 7º, I): os relatos e as partidas anexadas a eles, e as opiniões sobre as partidas, que só são enviados quando você escolhe.</li>
       </ul>
     </section>
 
