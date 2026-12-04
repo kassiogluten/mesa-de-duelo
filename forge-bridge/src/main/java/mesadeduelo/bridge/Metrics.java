@@ -81,6 +81,23 @@ final class Metrics {
                 .record(java.time.Duration.ofMillis(System.currentTimeMillis() - startedAtMillis));
     }
 
+    /** Quantas pessoas na mesa, como etiqueta fechada: 1 a 4, ou "5+". */
+    static String people(int people) { return people >= 5 ? "5+" : String.valueOf(Math.max(1, people)); }
+
+    /** CPU que as partidas gastaram, somada aos poucos enquanto jogam ({@link MatchCpu}): a taxa é quantos núcleos cada tipo usa. */
+    static void matchCpuUsed(String format, boolean room, int people, double seconds) {
+        Counter.builder("mesa.match.cpu.used").baseUnit("seconds")
+            .description("CPU gasta pelas partidas (o jogo e a IA, pela amostragem do JFR, e o estado montado), por formato, modo e pessoas na mesa")
+            .tags("format", format(format), "mode", mode(room), "players", people(people)).register(REGISTRY).increment(seconds);
+    }
+
+    /** CPU de cada partida inteira, anotada quando a série acaba (concluída ou abandonada). */
+    static void matchCpu(String format, boolean room, int people, double seconds) {
+        DistributionSummary.builder("mesa.match.cpu").baseUnit("seconds")
+            .description("CPU de cada partida inteira, por formato, modo e pessoas na mesa")
+            .tags("format", format(format), "mode", mode(room), "players", people(people)).register(REGISTRY).record(seconds);
+    }
+
     /** Pedidos da tela inicial e da sala que têm nome próprio na métrica; os de dentro da partida contam como "partida". */
     static final Set<String> REQUEST_TYPES = Set.of("validate-deck", "fetch-deck", "similar-cards", "lookup-room", "list-rooms",
         "start", "host", "lab-host", "join", "room-deck", "watch", "watch-player", "watchable", "fill-computers", "room-ready",

@@ -181,7 +181,7 @@
     {
       "type": "stat",
       "title": "Partidas em andamento",
-      "description": "",
+      "description": "Partidas em jogo, sem as que estão na tela final (desde a fase 1 do desempenho do servidor, dezembro de 2026; antes elas contavam aqui).",
       "id": 4,
       "datasource": {
         "type": "prometheus",
@@ -520,7 +520,7 @@
     {
       "type": "timeseries",
       "title": "Partidas em andamento por formato",
-      "description": "",
+      "description": "Desde dezembro de 2026, as partidas na tela final aparecem à parte (antes contavam junto das em jogo).",
       "id": 10,
       "datasource": {
         "type": "prometheus",
@@ -550,6 +550,15 @@
           "expr": "sum(mesa_sessions{state=\"aguardando\"})",
           "legendFormat": "salas aguardando",
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(mesa_sessions{state=\"encerrada\"})",
+          "legendFormat": "na tela final",
+          "refId": "C"
         }
       ],
       "fieldConfig": {
@@ -767,6 +776,277 @@
     },
     {
       "type": "row",
+      "title": "Custo das partidas",
+      "id": 46,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU por tipo de partida (núcleos)",
+      "description": "Quantos núcleos cada tipo de partida usa: o jogo, a IA do computador e o estado montado para a mesa (amostragem do JFR). A máquina tem 2 núcleos; a diferença para a ponte inteira é rede, coleta de lixo, painel e o que não é de partida nenhuma.",
+      "id": 47,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (mode, players) (rate(mesa_match_cpu_used_seconds_total[5m]))",
+          "legendFormat": "{{mode}} · {{players}} pessoa(s)",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(process_cpu_usage{job=\"bridge\"}) * max(system_cpu_count{job=\"bridge\"})",
+          "legendFormat": "ponte inteira",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Núcleos por partida em jogo",
+      "description": "Quanto cada partida em jogo custa, em média: 2 núcleos divididos por este número dão quantas partidas desse tipo a máquina aguenta. Pela regressão de 03/12/2026 (Commander): ~0,15 contra o computador e ~0,06 em rede.",
+      "id": 48,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (mode) (rate(mesa_match_cpu_used_seconds_total[5m])) / sum by (mode) (mesa_sessions{state=\"jogando\"})",
+          "legendFormat": "{{mode}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU por partida inteira (média da última hora)",
+      "description": "CPU de cada partida do começo ao fim da série (concluída ou abandonada), por modo e pessoas na mesa.",
+      "id": 49,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 31
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (mode, players) (increase(mesa_match_cpu_seconds_sum[1h])) / sum by (mode, players) (increase(mesa_match_cpu_seconds_count[1h]))",
+          "legendFormat": "{{mode}} · {{players}} pessoa(s)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Vagas ocupadas e tela final",
+      "description": "Vagas ocupadas: partidas em jogo e salas aguardando jogadores, o que a fila de espera vai contar. As partidas na tela final não ocupam vaga.",
+      "id": 50,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 31
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(mesa_capacity_occupied)",
+          "legendFormat": "vagas ocupadas",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(mesa_sessions{state=\"encerrada\"})",
+          "legendFormat": "na tela final",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
       "title": "Como se joga",
       "id": 34,
       "collapsed": false,
@@ -774,7 +1054,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 39
       },
       "panels": []
     },
@@ -791,7 +1071,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 40
       },
       "targets": [
         {
@@ -851,7 +1131,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 40
       },
       "targets": [
         {
@@ -911,7 +1191,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 40
       },
       "targets": [
         {
@@ -971,7 +1251,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 48
       },
       "targets": [
         {
@@ -1031,7 +1311,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 48
       },
       "targets": [
         {
@@ -1091,7 +1371,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 31
+        "y": 48
       },
       "targets": [
         {
@@ -1156,7 +1436,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 56
       },
       "panels": []
     },
@@ -1173,7 +1453,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1233,7 +1513,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1320,7 +1600,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1380,7 +1660,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 40
+        "y": 57
       },
       "targets": [
         {
@@ -1436,7 +1716,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 65
       },
       "panels": []
     },
@@ -1453,7 +1733,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 49
+        "y": 66
       },
       "targets": [
         {
@@ -1530,7 +1810,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 49
+        "y": 66
       },
       "targets": [
         {
@@ -1598,7 +1878,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 49
+        "y": 66
       },
       "targets": [
         {
@@ -1657,7 +1937,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 57
+        "y": 74
       },
       "targets": [
         {
@@ -1725,7 +2005,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 57
+        "y": 74
       },
       "targets": [
         {
@@ -1811,7 +2091,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 57
+        "y": 74
       },
       "targets": [
         {
@@ -1876,7 +2156,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 82
       },
       "panels": []
     },
@@ -1893,7 +2173,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 66
+        "y": 83
       },
       "targets": [
         {
@@ -1953,7 +2233,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 66
+        "y": 83
       },
       "targets": [
         {
@@ -2013,7 +2293,7 @@
         "h": 8,
         "w": 4,
         "x": 16,
-        "y": 66
+        "y": 83
       },
       "targets": [
         {
@@ -2080,7 +2360,7 @@
         "h": 8,
         "w": 4,
         "x": 20,
-        "y": 66
+        "y": 83
       },
       "targets": [
         {
@@ -2136,7 +2416,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 74
+        "y": 91
       },
       "panels": []
     },
@@ -2153,7 +2433,7 @@
         "h": 8,
         "w": 4,
         "x": 0,
-        "y": 75
+        "y": 92
       },
       "targets": [
         {
@@ -2213,7 +2493,7 @@
         "h": 8,
         "w": 4,
         "x": 4,
-        "y": 75
+        "y": 92
       },
       "targets": [
         {
@@ -2273,7 +2553,7 @@
         "h": 8,
         "w": 16,
         "x": 8,
-        "y": 75
+        "y": 92
       },
       "targets": [
         {
@@ -2338,7 +2618,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 100
       },
       "panels": []
     },
@@ -2355,7 +2635,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 84
+        "y": 101
       },
       "targets": [
         {
@@ -2414,7 +2694,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 84
+        "y": 101
       },
       "targets": [
         {
@@ -2473,7 +2753,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 84
+        "y": 101
       },
       "targets": [
         {

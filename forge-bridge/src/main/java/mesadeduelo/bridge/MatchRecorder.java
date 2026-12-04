@@ -35,12 +35,30 @@ final class MatchRecorder {
     /** Duração de cada jogo já terminado da partida atual, na ordem, para o histórico. */
     private final List<Long> gameDurations = new ArrayList<>();
 
+    /** CPU da partida atual ({@link MatchCpu}); null com a medição desligada. */
+    private volatile MatchCpu.Meter cpu;
+
     MatchRecorder(Session session) { this.session = session; }
 
-    /** Partida nova: nada gravado ainda e nenhum jogo terminado. */
+    /** Partida nova: nada gravado ainda, nenhum jogo terminado e a CPU contando do zero. */
     void reset() {
         recorded = false;
         gameDurations.clear();
+        closeCpu();
+        cpu = MatchCpu.SHARED.open(session.config.format(), session.isRoom(), session.seats.length);
+    }
+
+    MatchCpu.Meter cpu() { return cpu; }
+
+    /** Chamado na thread do jogo, a cada jogo que começa: ela e as threads que a IA criar contam para esta partida. */
+    void bindCpu() { MatchCpu.SHARED.bind(cpu); }
+
+    /** A série acabou (concluída ou abandonada): anota a CPU da partida inteira. A tela final quase não gasta e fica de fora. */
+    private void closeCpu() {
+        MatchCpu.Meter m = cpu;
+        if (m == null || m.closed()) return;
+        double seconds = MatchCpu.SHARED.close(m);
+        Metrics.matchCpu(m.format, m.room, m.people, seconds);
     }
 
     /** A partida acabou de começar com {@code players} jogadores. */
@@ -56,6 +74,7 @@ final class MatchRecorder {
     void abandoned(boolean finished) {
         if (startedAt > 0 && !finished) Metrics.matchEnded(session.config.format(), session.isRoom(), "abandonada", startedAt);
         startedAt = 0;
+        closeCpu();
     }
 
     /** Fim de um jogo: guarda a duração e, se a série acabou (ou foi abandonada), grava a linha do histórico. */
@@ -65,6 +84,7 @@ final class MatchRecorder {
         session.stats.gameEnded(ended.getGame());
         if (ended.getMatch() != null) gameMetrics(ended.getMatch());
         gameDurations.add(gameMs);
+        if (ended.getMatch() != null && ended.getMatch().isMatchOver()) closeCpu();
         if (ended.getMatch() != null && ended.getMatch().isMatchOver()) record(ended.getMatch(), null, null, null);
         else if (session.abandoned) unfinished(session.conceder);
         if (startedAt > 0 && ended.getMatch() != null && ended.getMatch().isMatchOver()) { Metrics.matchEnded(session.config.format(), session.isRoom(), "concluida", startedAt); startedAt = 0; }
@@ -127,6 +147,7 @@ final class MatchRecorder {
      * jogou com a conta conectada (veja {@link AccountMatches}); apagar a conta os tira ({@link MatchHistory#forget}).
      *
      * {id, startedAt, endedAt, ms, format, length, mode:"ia"|"rede", public?, end, winner: índice|null,
+     *  cpu?: segundos de CPU da partida inteira ({@link MatchCpu}),
      *  players:[{name?, ai, account?, deckId?, deck, colors, commander?, wins, stats?: {números de MatchStats, damageTo:[por índice]}}],
      *  games:[{winner: índice|null, turns, ms?, end, result:["win"|"draw"|"playing"|motivo da derrota do Forge], mull:[n]}]}
      */
@@ -148,6 +169,8 @@ final class MatchRecorder {
         o.addProperty("format", session.config.format()); o.addProperty("length", session.config.matchLength());
         o.addProperty("mode", Metrics.mode(session.isRoom()));
         if (session.isRoom()) o.addProperty("public", session.isPublic());
+        MatchCpu.Meter m = cpu;
+        if (m != null) o.addProperty("cpu", Math.round(m.seconds() * 10) / 10.0);
         List<RegisteredPlayer> order = fm.getPlayers();
         int quit = quitter == null ? -1 : order.indexOf(quitter.registered);
         JsonArray games = new JsonArray();

@@ -10,7 +10,7 @@ Impedir que o servidor do jogo passe do ponto em que todas as mesas ficam lentas
 2. Pôr uma fila de espera para quem joga sem conta quando a máquina está cheia.
 3. Liberar as vagas que ninguém está usando (tela final, partida contra o computador abandonada, sala parada, jogador ausente em rede).
 
-A IA com menos Monte Carlo, que é o que mais sobe a capacidade, é a parte 3 do item 124 e vem logo depois desta spec (ver "Depois desta spec").
+A IA com menos Monte Carlo (o peso dos bots em 3 níveis, item 165, com as partes 2 e 3 do item 124), que é o que mais sobe a capacidade, entra entre a fase 1 e a fase 2 desta spec (ver "Ordem" e "Fases").
 
 ## Por que agora: a medição de 03/12/2026
 
@@ -38,7 +38,8 @@ Todas em 03/12/2026, com o usuário.
 - **Recarregar na fila**: o lugar fica guardado por 60 s, com um token da fila, como a volta à partida.
 - **Laboratório**: as salas de teste (`lab-host`) passam direto pela fila, mas contam como vaga.
 - **Votação para tirar**: aparece quando a vez do mesmo jogador já foi pulada 2 vezes na partida.
-- **Ordem** (revista no mesmo dia): primeiro os avisos para os jogadores (item 159, com a contagem de vagas ocupadas da fase 1), para terem paciência enquanto a otimização é feita; depois as fases desta spec (métricas, vagas paradas, fila); depois o Monte Carlo; máquina maior só se não bastar.
+- **Ordem** (revista no mesmo dia, duas vezes): primeiro os avisos para os jogadores (item 159, com a contagem de vagas ocupadas da fase 1), para terem paciência enquanto a otimização é feita; depois a fase 1 (métricas); depois o peso dos bots em 3 níveis (item 165), medido com a fase 1; depois as fases 2 e 3 (vagas paradas, fila); máquina maior só se não bastar. O peso dos bots veio para a frente porque as vagas paradas quase não gastam CPU e a fila só impede que piore: nenhuma das duas deixa as partidas mais rápidas.
+- **Pausa do Forge** (decisão A do item 124): sai do servidor (`YIELD_SKIP_PHASE_DELAY` ligado, como o `YIELD_SKIP_RESOLVE_DELAY`), e o ritmo fica com a fila de animações da mesa. Vai junto do peso dos bots.
 
 ## Como é hoje
 
@@ -144,13 +145,55 @@ Cada fase é um commit (ou mais) e só passa para a próxima com os testes verde
 - Gauge de vagas ocupadas (`Capacity.occupied`, já com a regra nova).
 - Consertar o cAdvisor para mostrar cada container (hoje só a máquina inteira).
 
+**Feita em 03/12/2026** (branch `desempenho-servidor`):
+
+- `mesa.sessions` ganhou `state="encerrada"` (a tela final), e `jogando` passou a ser só a partida em jogo. O painel mostra a tela final à parte e anota a data da mudança.
+- **CPU por partida pelo JFR, não pelo `ThreadMXBean`** (decidido no mesmo dia): a IA do Forge pensa em threads de vida curta, uma `Game AI Eval` nova a cada decisão (`AiController`) e um grupo de threads a cada ataque (`AiAttackController`), todas criadas pela thread do jogo e encerradas em milissegundos. A CPU de uma thread some quando ela morre, então ler a CPU de cada thread de tempos em tempos perderia justamente o pensamento do bot. `MatchCpu` liga o perfilador do Java (`jdk.ExecutionSample` a cada 20 ms, mais `jdk.ThreadStart` com a thread que criou cada uma e `jdk.ThreadEnd`). A thread do jogo se liga à partida no começo de cada jogo (o `startGameHook`), e cada amostra vai para a partida da thread ou de quem a criou, até 4 níveis. A cada 5 s, a CPU do processo nesse intervalo é dividida pela parte das amostras de cada partida, e o que não é de partida nenhuma (rede, painel, `BridgeEDT`) fica de fora. O estado montado no `BridgePublisher` é medido à parte, exato, em volta do `tick` de cada partida.
+- Métricas: `mesa.match.cpu.used` (contador, somado enquanto a partida joga: a taxa é quantos núcleos cada tipo usa) e `mesa.match.cpu` (resumo da partida inteira, quando a série acaba), as duas por formato, modo e pessoas na mesa (`1` a `4`, `5+`). O histórico ganhou `cpu` (segundos). `-Dmesa.cpuPartida=false` desliga; sem o JFR na JRE, as partidas ficam sem a CPU e nada mais muda.
+- Limites: a amostragem é estatística (num teste, ~43% dos intervalos de uma thread ocupada viraram amostra), mas a divisão pela parte das amostras corrige a escala, e a soma bate com a CPU do processo. A coleta de lixo entra dividida na mesma proporção; a compilação do Java (JIT) é descontada da CPU do processo antes da divisão, porque logo depois de subir ela iria toda para as primeiras partidas (na conferência local, a primeira partida deu 38 s de CPU em 15 s de jogo; com o desconto, 1,3 s, igual às seguintes). Os primeiros instantes de cada jogo (o mulligan do computador), antes do gancho, ficam com a partida anterior da thread, que já fechou e não conta.
+- Grafana, seção nova **Custo das partidas**: núcleos por tipo de partida contra a ponte inteira, núcleos por partida em jogo, CPU média de uma partida inteira e as vagas ocupadas com a tela final.
+- cAdvisor: `privileged: true` e `/dev/kmsg` no `docker-compose.yml`, como o README já sugeria; falta conferir no ar, depois do deploy, se os gráficos por container voltaram.
+- Ficaram para a sonda de carga (parte 1 do item 165): bytes mandados e estados montados por partida, e a memória por partida.
+
+### Entre a fase 1 e a fase 2: peso dos bots
+
+Fora desta spec, no item 165 do `ROADMAP.md` ("Peso dos bots em 3 níveis") e nas partes 2 e 3 do item 124: o peso Pesado, Médio ou Leve pelo estado do servidor, com piso pelo nível de conta, a pausa do Forge fora do servidor e o teto do turno do bot (5 s de pensamento no mesmo turno; depois, o resto do turno no Leve). A CPU por partida da fase 1 mede o ganho, de antes para depois.
+
 ### Fase 2: vagas paradas
 
-Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala parada (só com a fila ligada, então a regra entra desligada até a fase 3) e a votação para tirar. Novidades nas duas mesas, prints e cenário no Laboratório para a votação.
+Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala parada (só com a fila ligada, então a regra entra desligada até a fase 3) e a votação para tirar. Novidades nas duas mesas, prints e cenário no Laboratório para a votação. Depois do deploy, o admin publica o comunicado "Partidas paradas agora liberam espaço" (ver "Avisos para os jogadores").
 
 ### Fase 3: fila
 
-`Capacity`, `MatchQueue`, protocolo, telas nas duas mesas, área de admin, painel e alerta. Novidades nas duas mesas, com print da tela de espera.
+`Capacity`, `MatchQueue`, protocolo, telas nas duas mesas, área de admin, painel e alerta. Novidades nas duas mesas, com print da tela de espera. Depois do deploy, o admin publica o comunicado "Fila de espera quando a mesa estiver cheia" e fixa a informação "Como funciona a fila" (ver "Avisos para os jogadores").
+
+### Avisos para os jogadores (rascunhos)
+
+Publicados pelo admin no painel de avisos (item 159), **só depois** do deploy de cada fase, para o painel não prometer o que ainda não está na mesa. O comunicado geral "Estamos melhorando o servidor" está em `docs/spec-painel-avisos.md`. Títulos até 80 caracteres e textos até 1.000; revisar os números se os limites mudarem na área de admin.
+
+**Antes de cada deploy (fases 2 e 3):** o aviso do servidor que já existe (a faixa, com horário), porque reiniciar derruba as partidas abertas:
+
+> Reinício do servidor às 6h para melhorias de desempenho. Partidas abertas nesse horário serão encerradas.
+
+**Fase 2, comunicado:**
+
+> **Partidas paradas agora liberam espaço**
+>
+> Para sobrar lugar para quem quer jogar: a tela de resultado fecha depois de 10 minutos sem ação. Contra o computador, se você ficar 13 minutos sem jogar, a mesa pergunta "Ainda está aí?"; sem resposta, a partida termina aos 15. Em rede, quem tiver a vez pulada 2 vezes pode ser tirado da partida por votação dos outros jogadores. Pensar numa jogada não conta: o tempo só corre quando a mesa está esperando você.
+
+**Fase 3, comunicado:**
+
+> **Fila de espera quando a mesa estiver cheia**
+>
+> Quando o servidor chegar ao limite, novas partidas contra o computador e novas salas entram numa fila, em vez de deixar todo mundo lento. Quem já está jogando nunca é afetado, e entrar na sala de um amigo, voltar à partida, revanche e assistir não esperam. A partida começa sozinha, com som, quando chegar a sua vez.
+
+**Fase 3, informação fixada:**
+
+> **Como funciona a fila**
+>
+> Sem conta, você espera a partir de 10 partidas abertas. Com conta, só quando a mesa enche de vez, e na frente de quem está sem conta. Na tela de espera você vê sua posição e a estimativa, e pode entrar com a conta para passar na frente. Se recarregar a página, seu lugar fica guardado por 1 minuto.
+
+(Se o X for mudar com frequência, tirar o "10" do texto: "Sem conta, você espera quando a mesa está movimentada.")
 
 ## Testes
 
@@ -172,12 +215,12 @@ Tela final, contra o computador sem jogada (com o "Ainda está aí?"), sala para
 
 ## Decisões em aberto
 
-1. **Monte Carlo (próxima spec)**: a decisão B do item 124 (modo de celular nos estilos atuais e a força máxima num estilo à parte, recomendado; manter; ou desligar).
+1. ~~Monte Carlo~~: resolvido em 03/12/2026 pelo peso dos bots em 3 níveis (item 165).
 2. **Visual da tela de espera, do "Ainda está aí?" e do aviso de fechamento**: com prévias, antes de construir.
 
 ## Depois desta spec
 
-- IA com menos Monte Carlo (item 124, parte 3), com a sonda `AiSpeedProbe` e a CPU por partida da fase 1 mostrando o ganho; depois, subir X e o teto.
+- Com o ganho do peso dos bots medido (sonda `AiSpeedProbe` e CPU por partida da fase 1), subir X e o teto.
 - Painel de avisos com o selo do estado do servidor (item 159), que usa a `Capacity` desta spec.
 - Teste de carga e relatório da parte 1 do item 165.
 - Máquina maior ou mais de um servidor (item 160), só se a CPU continuar no limite.

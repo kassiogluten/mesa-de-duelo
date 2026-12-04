@@ -367,11 +367,13 @@ final class Session {
         match = m;
         m.setEndGameHook(() -> ended(m));
         var hook = startHook;
-        if (hook != null) {
-            // Só no primeiro jogo: numa melhor de três, os jogos seguintes começam normalmente.
-            AtomicBoolean applied = new AtomicBoolean();
-            m.setStartGameHook(() -> { if (applied.compareAndSet(false, true)) hook.accept(m.getGame()); });
-        }
+        // Só no primeiro jogo: numa melhor de três, os jogos seguintes começam normalmente.
+        AtomicBoolean applied = new AtomicBoolean();
+        m.setStartGameHook(() -> {
+            // Roda na thread do jogo, a cada jogo: é ela (e as threads da IA que ela cria) que a CPU da partida segue.
+            recorder.bindCpu();
+            if (hook != null && applied.compareAndSet(false, true)) hook.accept(m.getGame());
+        });
         m.startMatch(lab != null ? Lab.rules() : config.rules(), null, players, guis, null);
         recorder.started(players.size());
         Log.of(this).info("Nova partida%s: %s", room ? " na sala " + code : "",

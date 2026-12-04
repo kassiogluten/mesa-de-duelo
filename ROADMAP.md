@@ -499,21 +499,21 @@ As decisões A, B e C (no fim do item) são perguntadas ao usuário, com as alte
 
 **2. Ritmo: o servidor não dorme, a mesa segura (depende da decisão A).**
 
-- [ ] Ligar `YIELD_SKIP_PHASE_DELAY` (no `WebGuiGame.openView`, ao lado do `YIELD_SKIP_RESOLVE_DELAY`), para o Forge não dormir 200 ms por fase quando o humano passa sozinho. O `YIELD_SKIP_RESOLVE_DELAY` (400 ms por item da pilha) foi ligado em 15/11/2026 (`novidades-pendentes/pilha-rapida`), pedido para as pilhas longas de ganho de vida; a decisão A segue aberta só para a pausa das fases.
+- [ ] Ligar `YIELD_SKIP_PHASE_DELAY` (no `WebGuiGame.openView`, ao lado do `YIELD_SKIP_RESOLVE_DELAY`), para o Forge não dormir 200 ms por fase quando o humano passa sozinho. O `YIELD_SKIP_RESOLVE_DELAY` (400 ms por item da pilha) foi ligado em 15/11/2026 (`novidades-pendentes/pilha-rapida`), pedido para as pilhas longas de ganho de vida. Decisão A resolvida em 03/12/2026: ligar também a pausa das fases (tirar a pausa do servidor e deixar o ritmo com a fila da mesa).
 - [x] Na mesa, a fila de animações acompanhar sem pular jogadas: com a fila crescendo, encurtar os passos (como o "Rápido sem resposta") antes de chegar ao limite de 12, e só pular para o fim em último caso. Feito em 14/11/2026 (o limite passou a 60, para o loop do computador; ver o item 114). Casa com o item de fila de animações do 114 e com as animações do computador repetindo jogadas do 113.
 - [ ] Medir com `-Dmesa.semPausa=true` e `scripts/medir-apresentacao.mjs` que a mesa mostra as jogadas (quase) todas e termina perto do servidor.
 
 **3. Força da IA (depende da decisão B).**
 
 - [ ] Escolher o modo do Monte Carlo por estilo do computador (`AiStyle`, S12): por exemplo, equilibrado/cauteloso/agressivo no modo de celular do Forge (até 600 ms por decisão e 2,5 s por turno) e um estilo "forte" na força máxima. O `HostedMatch` decide pela tela (`GuiBase.isMobile()`), então a ponte precisa acertar o `Game` depois de criado (`AI_FLAT_MONTE_CARLO_MAX`/`_LITE`) ou um override por jogador (`flatMcMaxOverride` do `AiController`).
-- [ ] Com o campo cheio, um teto para o turno do bot (tempo de IA por turno), para nenhum turno passar de alguns segundos; junto com o teto por turno do item 113.
+- [ ] Com o campo cheio, um teto para o turno do bot (tempo de IA por turno), para nenhum turno passar de alguns segundos; junto com o teto por turno do item 113. Decisão C resolvida em 03/12/2026: **5 s** de pensamento do bot no mesmo turno; passou disso, o resto do turno ele joga no peso Leve (sem Monte Carlo), sem passar a vez à força. Vale para todo turno (com campo normal quase nunca chega lá) e por cima do peso escolhido pelo estado do servidor e do piso pelo nível de conta.
 - [ ] Item nas novidades se o jogador perceber (bots mais rápidos, estilo novo) e, se mudar a lista de estilos, print do menu.
 
 **4. Mesa com campo cheio.**
 
 - [ ] Os itens "Atualizar só o que mudou a cada `state`" e "Cartas fora da tela... sem montar elementos" do 114, medidos com `scripts/medir-desenho.mjs` (hoje: 9 ms com o campo vazio, ~55 ms com 100–160 permanentes, ~80 ms com 240, num computador rápido).
 
-- [ ] Decisão B resolvida em 03/12/2026 pelo peso dos bots em 3 níveis (item 165): Pesado, Médio ou Leve pela carga do servidor, com piso pelo nível de conta. Decidir antes de fazer: (A) a pausa do Forge: tirar do servidor e deixar o ritmo com a fila da mesa (recomendado: a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio), só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto.
+- [ ] Decisão B resolvida em 03/12/2026 pelo peso dos bots em 3 níveis (item 165): Pesado, Médio ou Leve pela carga do servidor, com piso pelo nível de conta. Decisão A resolvida em 03/12/2026: tirar a pausa do Forge do servidor e deixar o ritmo com a fila da mesa (a mesa já tem fila e modo rápido, e o servidor deixa de perder ~0,8 s por turno de bot e muito mais com campo cheio). Ficam: (A, histórico) a pausa do Forge: tirar do servidor, só encurtar, ou manter; (B) o Monte Carlo: modo de celular nos estilos atuais e a força máxima num estilo à parte (recomendado), manter a força máxima para todos, ou desligar (bots mais fracos); (C) o teto de tempo do turno do bot com campo cheio, e de quanto: resolvida em 03/12/2026, 5 s e depois o peso Leve até o fim do turno (parte 3).
 
 ## 125. Efeitos da mesa em WebGL
 
@@ -961,13 +961,14 @@ Dúvidas anotadas:
 
 Pedido em 03/12/2026. Com a mesa ficando popular, o servidor (`forge-bridge`, um processo Java com `-Xmx4g` que roda o Forge inteiro de cada partida) virou gargalo. Este item junta o trabalho de desempenho do servidor: **medir** o que pesa, **proteger** a máquina (fila de espera e vagas paradas liberadas) e **otimizar** o que a medição apontar. Hoje o painel do Grafana já mostra partidas vivas por formato e modo (`mesa.sessions`), jogadores e conexões, CPU, heap e GC da JVM e o tempo do `tick` que publica o estado de todas as partidas a cada 50 ms (`Metrics.TICK`); não mostra quanto **cada** partida custa. Ligado aos itens 19 (limites; a linha "limite de partidas e salas abertas ao mesmo tempo" passa a ser feita aqui), 124 (bots mais rápidos), 113 (loops) e 66 (Postgres, se um dia houver mais de um servidor).
 
-Ordem (decidida em 03/12/2026, revista no mesmo dia para pôr os avisos na frente, para os jogadores terem paciência enquanto a otimização é feita):
+Ordem (decidida em 03/12/2026, revista no mesmo dia para pôr os avisos na frente, para os jogadores terem paciência enquanto a otimização é feita, e de novo para pôr o peso dos bots logo depois das métricas, porque as vagas paradas e a fila protegem a máquina mas não deixam as partidas mais rápidas):
 
 1. **Já, sem código**: o aviso do servidor que existe hoje (área de admin → Aviso, sem horário) com um texto curto sobre o movimento e a lentidão nos horários de pico, até o painel do item 159 sair.
 2. **Primeiro pacote do item 159** (painel de avisos, selo do estado do servidor, comunicado sobre a melhoria e melhores horários para jogar), com a contagem de vagas ocupadas da fase 1 da spec, que o selo usa.
-3. **Fases 1 a 3 da spec** (`docs/spec-desempenho-servidor.md`): métricas, vagas paradas e a fila (X = 10, teto 12).
-4. **IA com menos Monte Carlo** (item 124, parte 3 e decisão B), que é o que mais sobe a capacidade (o limite é a CPU das partidas contra o computador).
-5. Máquina maior ou mais de um servidor (item 160) só se não bastar.
+3. **Fase 1 da spec** (`docs/spec-desempenho-servidor.md`): métricas, para medir o ganho do passo seguinte, de antes para depois.
+4. **Peso dos bots em 3 níveis** (abaixo; item 124, partes 2 e 3, com as decisões A e B), que é o que mais sobe a capacidade (o limite é a CPU das partidas contra o computador) e a primeira melhoria que o jogador sente.
+5. **Fases 2 e 3 da spec**: vagas paradas e a fila (X = 10, teto 12), como proteção.
+6. Máquina maior ou mais de um servidor (item 160) só se não bastar.
 
 A sonda de carga e o relatório da parte 1 vêm depois e ajustam o X.
 
@@ -998,14 +999,14 @@ Avaliação de quanto a otimização pode subir o X (pelo código e pela mediç�
 A pergunta: uma partida de Commander com 1 pessoa e 3 bots usa mais o servidor que uma com 4 pessoas? A suspeita é que o bot gaste muito mais CPU por minuto (IA e Monte Carlo pensando, item 124) mas dure menos, e que a de 4 pessoas fique parada a maior parte do tempo, mas por muito mais tempo, segurando memória e mandando o estado para 4 conexões. A resposta precisa vir em números, por partida e por minuto de partida:
 
 - [x] Primeira resposta, por média, com os dados de produção (03/12/2026, "Medição em produção" acima): Commander contra o computador ~0,15 núcleo por partida, Commander com 4 pessoas ~0,06. Falta confirmar por partida (abaixo).
-- [ ] Consertar o cAdvisor para o painel mostrar a CPU e a memória de cada container (hoje só a máquina inteira).
+- [ ] Consertar o cAdvisor para o painel mostrar a CPU e a memória de cada container (hoje só a máquina inteira). Feito no `docker-compose.yml` em 03/12/2026 (`privileged` e `/dev/kmsg`); falta conferir no ar depois do deploy.
 - [ ] Explicar a queda da CPU a quase zero às 15h50 de 03/12/2026 com 9 partidas vivas (travamento? todas as partidas esperando alguém?).
-- [ ] Descobrir quais threads trabalham para cada partida (o laço do jogo do Forge, a IA e o Monte Carlo, o `BridgeEDT` do `UiDispatcher`, o `BridgePublisher`) para somar a CPU de cada uma (`ThreadMXBean.getThreadCpuTime`) na partida certa.
-- [ ] Métricas por partida no servidor, com etiquetas fechadas: CPU gasta (`mesa.match.cpu.seconds`, por formato, modo e quantas pessoas na mesa: 1 a 4), duração, bytes mandados aos navegadores e quantos estados foram montados; no fim de cada partida, também anotados no histórico (`MatchHistory`) para comparar depois.
+- [x] Descobrir quais threads trabalham para cada partida (o laço do jogo do Forge, a IA e o Monte Carlo, o `BridgeEDT` do `UiDispatcher`, o `BridgePublisher`) para somar a CPU de cada uma (`ThreadMXBean.getThreadCpuTime`) na partida certa. Feito em 03/12/2026: a IA pensa em threads de vida curta criadas pela thread do jogo (uma `Game AI Eval` por decisão, um grupo por ataque), então a conta passou a ser pela amostragem do JFR (spec, fase 1).
+- [ ] Métricas por partida no servidor, com etiquetas fechadas: CPU gasta (`mesa.match.cpu.seconds`, por formato, modo e quantas pessoas na mesa: 1 a 4), duração, bytes mandados aos navegadores e quantos estados foram montados; no fim de cada partida, também anotados no histórico (`MatchHistory`) para comparar depois. A CPU foi feita em 03/12/2026 (`mesa.match.cpu.used`, `mesa.match.cpu` e `cpu` no histórico; a duração já existia); faltam bytes e estados montados.
 - [ ] Memória por partida: medir quanto o heap cresce com 1, 5 e 10 partidas de cada tipo abertas (no teste de carga abaixo), já que a JVM não diz a memória de cada partida em produção.
 - [ ] Sonda de carga reproduzível (no molde do `AiSpeedProbe`, fora do `mvn test`): N partidas simultâneas de Commander com 1 humano automático + 3 bots, e N com 4 humanos automáticos que respondem no ritmo de gente (esperas sorteadas entre as jogadas, não "passa tudo" na hora); anota CPU do processo, heap depois do GC, tempo do `tick` e atraso das respostas.
-- [ ] Separar no `mesa.sessions` as partidas na tela final (`state="encerrada"`) das que estão em jogo, para o painel e a fila contarem certo.
-- [ ] Painel no Grafana, seção nova **Custo das partidas**: CPU por minuto de partida e por partida inteira, por modo e pessoas na mesa; bytes por minuto; partidas vivas × CPU da máquina.
+- [x] Separar no `mesa.sessions` as partidas na tela final (`state="encerrada"`) das que estão em jogo, para o painel e a fila contarem certo. Feito em 03/12/2026.
+- [ ] Painel no Grafana, seção nova **Custo das partidas**: CPU por minuto de partida e por partida inteira, por modo e pessoas na mesa; bytes por minuto; partidas vivas × CPU da máquina. Feita em 03/12/2026 sem os bytes (que esperam a métrica deles).
 - [ ] Relatório com os números e a resposta (em `docs/carga-servidor-<data>.html`, como os outros relatórios), e quantas partidas de cada tipo a máquina de produção aguenta com folga: é com esse número que o limite da fila (parte 2) é ajustado.
 
 **2. Fila de espera para quem joga sem conta, quando a mesa está cheia.**
@@ -1064,13 +1065,20 @@ O Forge já tem os botões para isso, por bot e lidos a cada decisão (`AiContro
 - **O jogador sabe**, de forma discreta: uma linha na escolha da partida e no painel de avisos ("Servidor cheio: o computador pensa mais rápido, e fica um pouco mais fraco, até o movimento baixar").
 - Resolve a decisão B do item 124 (o Monte Carlo) e é a variação (d) da ideia abaixo, agora para todos com o piso por nível.
 - **Efeito esperado no servidor (estimativa de 03/12/2026, a medir)**: a diferença medida em produção entre Commander contra o computador (~0,15 núcleo) e com 4 pessoas (~0,06) é, quase toda, o pensamento dos bots; no estudo do item 124, o Monte Carlo era ~1,1–1,3 s do turno de cada bot e o resto do Forge ~0,26 s (a pausa do Forge é espera, não gasta CPU). Então o Leve deve deixar a partida contra o computador perto do custo da de pessoas, e a mesma máquina de 2 núcleos passaria de ~12 para algo como 20–25 partidas contra o computador; o Médio fica no meio. Menos simulações também criam menos lixo na memória (menos coleta). Os números certos saem da medição abaixo.
+- **Teto do turno** (decisão C do item 124, 03/12/2026): passou de 5 s de pensamento no mesmo turno, o bot joga o resto do turno no Leve, qualquer que seja o peso ou o piso.
+- **Pausa do Forge** (decisão A do item 124, 03/12/2026): sai do servidor junto com o peso dos bots; o ritmo fica com a fila da mesa.
 - **Cuidado com o vaivém**: o peso baixa a CPU, e a CPU é uma das entradas do estado do servidor. Com o servidor cheio, os bots ficam leves, a CPU cai, o estado volta a Movimentado, os bots ficam pesados e a CPU sobe de novo. Para não oscilar, o peso deve subir de volta mais devagar do que o estado (por exemplo, 10 minutos calmos em vez de 3) e o estado pode pesar mais as vagas ocupadas do que a CPU na hora de baixar.
 
 Tarefas:
 
+- [ ] Servidor: tirar a pausa do Forge (`YIELD_SKIP_PHASE_DELAY`, item 124 parte 2) e o teto de 5 s por turno caindo para o Leve (item 124 parte 3).
 - [ ] Servidor: aplicar o peso aos bots de cada partida ao começar e a cada mudança do `ServerStatus` (os overrides do `AiController` de cada jogador do computador e o `AI_FLAT_MONTE_CARLO_LITE` do jogo), com o piso pelo nível das pessoas da mesa; métrica do peso em uso (partidas por peso).
 - [ ] Medir com a `AiSpeedProbe` e a CPU por partida (spec do item 165, fase 1) o custo de cada peso, para ajustar os limites de vagas e a tabela acima.
 - [ ] Mesa: a linha na escolha da partida (com o estado do servidor) e no painel de avisos; novidade nas duas mesas, com print.
+- [ ] Depois do deploy (antes dele, o aviso do servidor com o horário do reinício), o admin publica o comunicado no painel de avisos (rascunho):
+  > **Com o servidor cheio, o computador joga mais rápido**
+  >
+  > Quando o servidor está cheio, o computador pensa menos em cada jogada: as partidas ficam rápidas para todos, e ele fica um pouco mais fraco até o movimento baixar. Quem tem conta mantém um oponente mais forte.
 - [ ] Teste do servidor: peso por estado e por nível, troca no meio da partida valendo na decisão seguinte, piso pelo maior nível da mesa.
 
 **Ideia alternativa: desativar os bots enquanto o servidor estiver cheio (03/12/2026, a discutir).**

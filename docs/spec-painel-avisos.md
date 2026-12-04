@@ -112,7 +112,9 @@ Primeiro pacote: a mesma faixa do estado na tela inicial (`godot-table/menu/`), 
 
 > **Estamos melhorando o servidor**
 >
-> A mesa ficou popular, e nos horários de mais movimento, principalmente à tarde, as partidas podem ficar lentas. Já sabemos o porquê e estamos trabalhando nisso: computadores mais leves nas partidas contra a IA, partidas abandonadas liberando espaço mais rápido, e, se precisar, um servidor maior. Enquanto isso, a faixa no alto da tela inicial mostra como o servidor está agora, e este painel mostra os horários mais tranquilos para jogar. Obrigado pela paciência!
+> A mesa ficou popular, e nos horários de mais movimento, principalmente à tarde, as partidas podem ficar lentas. Já sabemos o porquê e estamos trabalhando nisso: o computador vai pensar de um jeito mais leve quando o servidor estiver cheio, e as partidas abandonadas vão liberar espaço mais rápido. Enquanto isso, a faixa no alto da tela inicial mostra como o servidor está agora, e este painel mostra os horários mais tranquilos para jogar. Obrigado pela paciência!
+
+Revisto em 03/12/2026: sem "um servidor maior" (primeiro vem o Monte Carlo; a máquina maior só se não bastar) e sem citar a fila, que ainda não existe. Os comunicados de cada fase do item 165 (vagas paradas, fila) estão em `docs/spec-desempenho-servidor.md`, "Avisos para os jogadores"; o do peso dos bots, no item 165 do `ROADMAP.md`.
 
 ## Fases
 

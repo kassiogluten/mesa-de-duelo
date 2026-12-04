@@ -18,12 +18,13 @@ Consumo aproximado: Prometheus 150–300 MB de RAM, Grafana ~100 MB, cAdvisor ~5
 2. Em **Domains**, dê um domínio ao serviço `grafana` apontando para a porta 3000, por exemplo `https://grafana.seudominio.com:3000`. Não ponha domínio em `prometheus`, `cadvisor` nem `bridge`.
 3. Faça o deploy. O painel abre direto na tela inicial do Grafana (pasta **Mesa de Duelo**).
 
-Se os gráficos da seção **Containers do servidor** ficarem vazios, o Docker do servidor não está deixando o cAdvisor ler os cgroups. Acrescente `privileged: true` e `devices: ["/dev/kmsg"]` ao serviço `cadvisor`.
+O serviço `cadvisor` roda com `privileged: true` e `devices: ["/dev/kmsg"]`: sem isso, o Docker do servidor (cgroup v2) só deixava ler a máquina inteira (`id="/"`) e os gráficos da seção **Containers do servidor** ficavam vazios. Se continuarem vazios, confira no Prometheus se `container_cpu_usage_seconds_total` traz as etiquetas `container_label_com_docker_compose_service`.
 
 ## O painel
 
 - **Agora**: jogadores conectados, conexões abertas (inclui quem está só no lobby), partidas em andamento, salas aguardando, jogadores reconectando e há quanto tempo a ponte está no ar.
 - **Uso ao longo do tempo**: jogadores e partidas por formato (Pauper, Commander, livre) e modo (contra a IA ou em rede), partidas iniciadas e encerradas por hora (concluídas ou abandonadas) e duração média.
+- **Custo das partidas**: quantos núcleos cada tipo de partida usa (contra a IA ou em rede, por pessoas na mesa) contra a CPU da ponte inteira, núcleos por partida em jogo (2 núcleos divididos por ele dão quantas partidas a máquina aguenta), CPU média de uma partida inteira e as vagas ocupadas (o que a fila vai contar) com as partidas na tela final.
 - **Como se joga**: tamanho das mesas (quantos jogadores, contando o computador), parte das partidas abandonadas por formato, jogos terminados por hora, turnos por jogo, por que os jogadores perdem (vida, comandante, grimório, veneno, carta, concessão) e quanto as pessoas vencem do computador, por estilo.
 - **Cartas e pedidos recusados**: acerto do cache de cartas do servidor, cartas que precisaram do Scryfall e as falhas dele, e pedidos recusados por motivo (deck inválido, sala que não existe, IP bloqueado por códigos errados, recusa, falha inesperada) e por pedido.
 - **Ponte**: memória da JVM contra o limite `-Xmx`, CPU, pausas de coleta de lixo, tempo para publicar o estado das partidas (acima de 50 ms a mesa atrasa), mensagens e erros, threads.
@@ -36,7 +37,10 @@ Se os gráficos da seção **Containers do servidor** ficarem vazios, o Docker d
 |---|---|---|
 | `mesa_ws_connections` | atual | |
 | `mesa_players_connected`, `mesa_players_reconnecting` | atual | |
-| `mesa_sessions` | atual | `format`, `mode` (`ia`/`rede`), `state` (`jogando`/`aguardando`) |
+| `mesa_sessions` | atual | `format`, `mode` (`ia`/`rede`), `state` (`jogando`/`encerrada`/`aguardando`; até dezembro de 2026 a tela final contava em `jogando`) |
+| `mesa_capacity_occupied` | atual | vagas ocupadas: partidas em jogo e salas aguardando, fora a tela final |
+| `mesa_match_cpu_used_seconds_total` | contador | `format`, `mode`, `players` (pessoas na mesa, `1` a `4` ou `5+`): CPU das partidas somada enquanto jogam, pela amostragem do JFR (o jogo e as threads da IA) mais o estado montado; desligue com `-Dmesa.cpuPartida=false` |
+| `mesa_match_cpu_seconds` | resumo | `format`, `mode`, `players`: CPU de cada partida inteira, anotada quando a série acaba |
 | `mesa_matches_started_total` | contador | `format`, `mode`, `players` |
 | `mesa_matches_ended_total`, `mesa_match_duration_seconds` | contador, tempo | `format`, `mode`, `outcome` (`concluida`/`abandonada`) |
 | `mesa_games_finished_total` | contador | `format`, `mode` (cada jogo de uma melhor de três) |

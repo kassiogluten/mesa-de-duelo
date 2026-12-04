@@ -78,17 +78,25 @@ final class Rooms implements BridgeServer.Listener, Feedback.Journals {
 
     private void tick() {
         for (Session s : byCode.values()) {
+            // O estado de cada partida é montado aqui, no mesmo thread para todas: a CPU dele entra na conta da partida.
+            MatchCpu.Meter meter = s.recorder.cpu();
+            long before = meter != null ? MatchCpu.currentThreadCpu() : -1;
             try { s.tick(); } catch (RuntimeException e) { Metrics.TICK_ERRORS.increment(); e.printStackTrace(); }
+            if (before >= 0) MatchCpu.SHARED.addExact(meter, MatchCpu.currentThreadCpu() - before);
         }
     }
 
     /** Contagens lidas na hora da coleta, direto das partidas vivas. */
     private void registerMetrics() {
         for (String format : Metrics.FORMATS) for (boolean room : new boolean[]{false, true}) {
-            Metrics.gauge("mesa.sessions", "Partidas vivas: jogando ou, em rede, sala aguardando jogadores",
-                () -> byCode.values().stream().filter(s -> s.isRoom() == room && format.equals(s.config.format()) && s.started()).count(),
+            // Desde a fase 1 da spec do desempenho (dezembro de 2026), "jogando" não conta a tela final, que vira "encerrada".
+            Metrics.gauge("mesa.sessions", "Partidas vivas: jogando, na tela final (encerrada) ou, em rede, sala aguardando jogadores",
+                () -> byCode.values().stream().filter(s -> s.isRoom() == room && format.equals(s.config.format()) && s.started() && !s.matchOver()).count(),
                 "format", format, "mode", Metrics.mode(room), "state", "jogando");
-            if (room) Metrics.gauge("mesa.sessions", "Partidas vivas: jogando ou, em rede, sala aguardando jogadores",
+            Metrics.gauge("mesa.sessions", "Partidas vivas: jogando, na tela final (encerrada) ou, em rede, sala aguardando jogadores",
+                () -> byCode.values().stream().filter(s -> s.isRoom() == room && format.equals(s.config.format()) && s.started() && s.matchOver()).count(),
+                "format", format, "mode", Metrics.mode(room), "state", "encerrada");
+            if (room) Metrics.gauge("mesa.sessions", "Partidas vivas: jogando, na tela final (encerrada) ou, em rede, sala aguardando jogadores",
                 () -> byCode.values().stream().filter(s -> s.isRoom() && format.equals(s.config.format()) && !s.started()).count(),
                 "format", format, "mode", Metrics.mode(true), "state", "aguardando");
         }

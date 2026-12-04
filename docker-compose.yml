@@ -65,9 +65,13 @@ services:
       - grafana-data:/var/lib/grafana
     restart: unless-stopped
 
-  # CPU, memória e rede de cada container do servidor (só leitura do Docker do host).
+  # CPU, memória e rede de cada container do servidor (só leitura do Docker do host). Sem o privileged e o /dev/kmsg,
+  # o Docker do servidor (cgroup v2) só deixava ler a máquina inteira, e os gráficos por container ficavam vazios.
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    devices:
+      - /dev/kmsg
     command:
       - --docker_only=true
       - --housekeeping_interval=15s
