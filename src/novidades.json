@@ -1,4 +1,14 @@
 {
+  "0.273.0": {
+    "Dicas da mesa na tela inicial": [
+      { "img": "0.273.0/dicas-coluna.webp", "legenda": "As dicas embaixo de Avisos e Novidades, aqui a de escolher a arte de cada carta, com cinco artes do Anel Solar, e as setas e as bolinhas para passar." },
+      { "img": "0.273.0/dicas-celular.webp", "legenda": "No celular, a dica da análise do deck, com o botão que abre a análise do deck escolhido." }
+    ],
+    "Instagram nas dicas, fora do topo": [
+      { "img": "0.273.0/topo-sem-instagram.webp", "legenda": "O alto da tela inicial sem o botão do Instagram: só as abas, Avisos, Novidades e o menu ⋯." },
+      { "img": "0.273.0/dica-instagram.webp", "legenda": "A dica do Instagram, com o botão Seguir, que abre o @mesao.online numa aba nova." }
+    ]
+  },
   "0.271.0": {
     "\"Ainda está aí?\" contra o computador": [
       { "img": "0.271.0/ainda-esta-ai.webp", "legenda": "Depois de 13 minutos sem jogada, a janela no centro mostra quanto falta para a partida terminar." }

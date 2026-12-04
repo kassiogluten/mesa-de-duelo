@@ -1,4 +1,4 @@
-// Blocos da tela inicial ao lado da última partida: a sala esperando jogadores (quando há), Avisos e Novidades.
+// Blocos da tela inicial ao lado da última partida: a sala esperando jogadores (quando há), Avisos, Novidades e as dicas dos recursos da mesa.
 import { noticeBoard, readIds, unreadCount } from './noticeBoard';
 import { shortcutHTML } from './announcementsView';
 import { RELEASES, releaseTitle, shotsOf, shotSrc, newsUnseen } from './changelog';
@@ -9,6 +9,7 @@ import { cacheGet, fetchByNames } from '../scryfall';
 import { atalhoSalasHTML, cartasDasSalas, esperando, type Arte } from '../salas/view';
 import { ICON_MEGAPHONE } from './icons';
 import './announcements.css';
+import { mountHomeTips, type TipAction } from './homeTips';
 
 /** O item que o bloco de Novidades mostra: o primeiro da versão mais nova que tenha print, ou o primeiro dela. */
 export function newestNews() {
@@ -38,14 +39,20 @@ const arte: Arte = carta => {
  * Monta os blocos no fim de `host` (o .home-intro). No celular deitado viram dois botões pequenos (CSS), no fim de
  * `compactHost` (a faixa do estado do servidor), para não gastar mais uma linha da tela.
  */
-export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLElement; openAnnouncements(): void; openNews(): void; openRoom(code: string): void }) {
+export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLElement; openAnnouncements(): void; openNews(): void; openRoom(code: string): void; onTip(action: TipAction): void }) {
   const el = document.createElement('aside');
   el.className = 'home-shortcuts';
-  el.setAttribute('aria-label', 'Salas, avisos e novidades');
+  el.setAttribute('aria-label', 'Salas, avisos, novidades e dicas');
   el.innerHTML = `<section class="atalho atalho-salas" aria-label="Salas esperando jogadores" hidden></section>
     <section class="atalho atalho-avisos" hidden></section>
     <section class="atalho atalho-news">${newsHTML()}</section>`;
   host.append(el);
+  // As dicas ficam embaixo dos blocos; no celular em pé, onde os blocos viram botões, descem para depois das boas-vindas.
+  const tips = mountHomeTips({ onAction: opts.onTip });
+  const phone = matchMedia('(max-width: 700px) and (min-height: 501px)');
+  const placeTips = () => (phone.matches ? host : el).append(tips.el);
+  placeTips();
+  phone.addEventListener('change', placeTips);
   const compact = document.createElement('div');
   compact.className = 'atalho-compact';
   compact.innerHTML = `<a class="atalho-pill atalho-pill-salas" href="/salas" hidden><span>Salas</span><span class="atalho-badge"></span></a>

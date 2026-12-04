@@ -1,0 +1,69 @@
+/* Carrossel de dicas da tela inicial (homeTips.ts): o bloco na coluna dos atalhos, com a faixa da imagem, o texto e a navegação. */
+.atalho.dicas { --dica-dir: 1; container-type: inline-size; padding: 0 0 8px; }
+/* As dicas ficam umas sobre as outras na mesma célula: o bloco tem a altura da mais alta e não pula ao trocar. */
+.dicas-trilho { display: grid; touch-action: pan-y; }
+.dica {
+  grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0;
+  opacity: 0; visibility: hidden; transform: translateX(calc(var(--dica-dir) * 18px));
+  transition: opacity 320ms ease, transform 420ms var(--ease-out-strong, ease-out), visibility 0s 420ms;
+}
+.dica.atual { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.dica-arte { position: relative; height: 92px; overflow: hidden; background: var(--azul-0a1020, #0a1020); }
+/* A imagem se dissolve no fundo do bloco, para o texto começar sem corte. */
+.dica-arte::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--azul-0d1626, #0d1626)); pointer-events: none; }
+.dica-img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.dica.atual .dica-img { animation: dica-zoom 9s ease-out both; }
+@keyframes dica-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+/* Sem print (o Instagram): a faixa colorida com o ícone grande. */
+.dica-img-icone {
+  display: grid; place-items: center; opacity: 1; color: #fff;
+  background: radial-gradient(circle at 25% 110%, #fdd56b 0 18%, #f77737 34%, #e1306c 55%, #a334c2 78%, #5b51d8);
+}
+.dica-img-icone svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.6; filter: drop-shadow(0 2px 6px #0006); }
+.dica-corpo { display: flex; flex: 1; flex-direction: column; padding: 4px 16px 0; }
+.dicas .atalho-eyebrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.home-intro .dica-texto { margin: 0; color: var(--azul-d8dfec, #d8dfec); font-size: 13.5px; line-height: 1.4; }
+.home-intro .dica-foot { display: flex; align-items: center; gap: 12px; margin: auto 0 0; padding-top: 6px; font-size: 13px; }
+.dica-extra { color: var(--muted); font-weight: 600; text-decoration: none; }
+.dica-extra:hover { color: var(--ink); text-decoration: underline; }
+.dica-cta { text-decoration: none; }
+
+.dicas-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px 0; }
+.dicas-seta {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.dicas-seta:hover { background: #ffffff10; color: var(--ink); }
+.dicas-seta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dicas-pontos { display: flex; gap: 2px; }
+/* A bolinha é pequena, mas o alvo do toque tem 20px. */
+.dicas-ponto { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dicas-ponto::before { content: ''; width: 6px; height: 6px; border-radius: 3px; background: #ffffff38; transition: width 200ms ease, background 200ms ease; }
+.dicas-ponto:hover::before { background: #ffffff70; }
+.dicas-ponto[aria-current='true']::before { width: 16px; background: var(--gold); }
+.dicas-ponto[aria-current='true'] { width: 26px; }
+
+/* Bloco largo (tela média, celular em pé): a imagem à esquerda e o texto ao lado. */
+@container (min-width: 440px) {
+  .dica { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+  .dica-arte { height: auto; min-height: 120px; }
+  /* A imagem acompanha a altura do texto, sem puxar o bloco pelo tamanho do print. */
+  .dica-img { position: absolute; inset: 0; }
+  .dica-arte::after { background: linear-gradient(90deg, transparent 45%, var(--azul-0d1626, #0d1626)); }
+  .dica-corpo { padding: 14px 16px 0 6px; }
+  .dicas-nav { justify-content: flex-end; }
+  .dicas-nav .dicas-pontos { order: -1; margin-right: auto; padding-left: calc(38% + 4px); }
+}
+
+/* Tela média: os atalhos ficam lado a lado, e as dicas ganham a linha toda embaixo deles. */
+@media (max-width: 960px) {
+  .home-shortcuts:has(> .dicas) { flex-wrap: wrap; }
+  .home-shortcuts > .dicas { flex: 1 1 100%; }
+}
+/* Celular em pé: os atalhos viram botões na faixa do alto, e as dicas descem para depois das boas-vindas (homeShortcuts.ts). */
+.home-intro > .dicas { margin-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dica { transform: none; transition: opacity 200ms ease, visibility 0s 200ms; }
+  .dica.atual .dica-img { animation: none; }
+}

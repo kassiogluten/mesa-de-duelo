@@ -41,7 +41,8 @@ export interface DeckViewOptions {
   /** A tela passou a mostrar outro deck (a cópia recém-feita): o endereço acompanha. */
   onRouteChange(): void;
 }
-type Tab = 'overview' | 'cards' | 'hand';
+export type DeckTab = 'overview' | 'cards' | 'hand';
+type Tab = DeckTab;
 type Source = 'own' | 'builtin' | 'public';
 
 export function mountDeckView(root: HTMLElement, opts: DeckViewOptions) {
@@ -252,8 +253,8 @@ export function mountDeckView(root: HTMLElement, opts: DeckViewOptions) {
 
   return {
     /** Abre um deck já carregado, com as ações da tela de onde veio. */
-    openDeck(d: DeckData, from?: DeckViewActions) {
-      actions = from; tab = 'overview';
+    openDeck(d: DeckData, from?: DeckViewActions, openTab: Tab = 'overview') {
+      actions = from; tab = openTab;
       const own = !d.builtin && loadUserDecks().some(x => x.id === d.id);
       show(d, own ? 'own' : 'builtin');
     },

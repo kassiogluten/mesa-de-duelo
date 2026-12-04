@@ -8,6 +8,16 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.273.0] - 2026-12-04
+
+### Novo
+
+- **Dicas da mesa na tela inicial.** Embaixo de Avisos e Novidades, um bloco de dicas mostra recursos que talvez você ainda não conheça: baixar a mesa no PC (no Windows e no Linux), o teste de desempenho, o Instagram que ensina a jogar com comandantes, como relatar um problema, como trocar a arte de cada carta, a análise do deck, rever as suas partidas e o ranking com os torneios. Cada visita começa por uma dica sorteada, e elas trocam sozinhas a cada poucos segundos (param com o mouse em cima). Dá para passar pelas setas, pelas bolinhas, pelas setas do teclado ou arrastando no celular, e cada dica tem o botão que leva direto ao recurso: Ver a análise e Abrir meu deck abrem o deck escolhido já na Visão geral ou nas Cartas. No celular em pé, as dicas aparecem logo depois das boas-vindas.
+
+### Mudou
+
+- **Instagram nas dicas, fora do topo.** O botão "Como jogar com comandantes" saiu do alto da tela inicial e de Meus decks: o Instagram que ensina a jogar com comandantes agora aparece nas dicas da tela inicial (e continua no contato do rodapé).
+
 ## [0.272.0] - 2026-12-04
 
 ### Mudou
