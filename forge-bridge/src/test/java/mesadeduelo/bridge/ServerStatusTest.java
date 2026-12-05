@@ -9,7 +9,7 @@ import com.google.common.util.concurrent.AtomicDouble;
 
 import org.junit.Test;
 
-/** Estado do servidor na tela inicial: pela CPU média e pelas vagas, sobe na hora e desce só depois de 3 minutos. */
+/** Estado do servidor na tela inicial: pela CPU média e pelas vagas, sobe na hora e desce só depois de 2 minutos. */
 public class ServerStatusTest {
     private final AtomicLong now = new AtomicLong(1_000_000L);
     private final AtomicDouble cpu = new AtomicDouble(0.2);
@@ -24,9 +24,10 @@ public class ServerStatusTest {
 
     @Test public void levelsComeFromTheCpuOrTheSeats() {
         assertEquals(ServerStatus.Level.TRANQUILO, ServerStatus.target(0.5, 5, 10));
-        assertEquals(ServerStatus.Level.MOVIMENTADO, ServerStatus.target(0.7, 0, 10));
-        assertEquals(ServerStatus.Level.MOVIMENTADO, ServerStatus.target(0.1, 6, 10));
-        assertEquals(ServerStatus.Level.CHEIO, ServerStatus.target(0.9, 0, 10));
+        assertEquals(ServerStatus.Level.TRANQUILO, ServerStatus.target(0.74, 6, 10));
+        assertEquals(ServerStatus.Level.MOVIMENTADO, ServerStatus.target(0.75, 0, 10));
+        assertEquals(ServerStatus.Level.MOVIMENTADO, ServerStatus.target(0.1, 7, 10));
+        assertEquals(ServerStatus.Level.CHEIO, ServerStatus.target(0.95, 0, 10));
         assertEquals(ServerStatus.Level.CHEIO, ServerStatus.target(0.1, 10, 10));
     }
 
@@ -42,19 +43,20 @@ public class ServerStatusTest {
         assertEquals(ServerStatus.Level.CHEIO, s.level());
     }
 
-    @Test public void goesUpAtOnceButDownOnlyAfterThreeCalmMinutes() {
+    @Test public void goesUpAtOnceButDownOnlyAfterTwoCalmMinutes() {
         ServerStatus s = status();
         occupied.set(10);
         tick(s, 1);
         assertEquals(ServerStatus.Level.CHEIO, s.level());
         long since = s.json().get("since").getAsLong();
+        int calm = (int) (ServerStatus.CALM_DOWN_MS / ServerStatus.SAMPLE_MS);
         occupied.set(2);
-        tick(s, 11);
-        assertEquals("ainda não passaram 3 minutos", ServerStatus.Level.CHEIO, s.level());
+        tick(s, calm - 1);
+        assertEquals("ainda não passaram 2 minutos", ServerStatus.Level.CHEIO, s.level());
         occupied.set(10);
         tick(s, 1);
         occupied.set(2);
-        tick(s, 12);
+        tick(s, calm);
         assertEquals("voltar a encher zera a espera", ServerStatus.Level.CHEIO, s.level());
         assertEquals(since, s.json().get("since").getAsLong());
         tick(s, 1);
@@ -64,13 +66,13 @@ public class ServerStatusTest {
 
     @Test public void adminSeesTheNumbersAndWhy() {
         ServerStatus s = status();
-        cpu.set(0.95);
+        cpu.set(0.98);
         tick(s, 4);
         var o = s.adminJson();
         assertEquals("cheio", o.get("level").getAsString());
-        assertEquals(95, o.get("cpu").getAsInt());
+        assertEquals(98, o.get("cpu").getAsInt());
         assertEquals(10, o.get("limit").getAsInt());
-        assertTrue(o.get("reason").getAsString().contains("CPU acima de 90%"));
+        assertTrue(o.get("reason").getAsString().contains("CPU acima de 95%"));
     }
 
     @Test public void unknownCpuDoesNotCount() {

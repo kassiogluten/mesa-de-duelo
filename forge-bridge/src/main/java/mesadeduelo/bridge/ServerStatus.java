@@ -22,13 +22,13 @@ final class ServerStatus {
         String id() { return name().toLowerCase(); }
     }
 
-    static final double BUSY_CPU = 0.70;
-    static final double FULL_CPU = 0.90;
+    static final double BUSY_CPU = 0.75;
+    static final double FULL_CPU = 0.95;
     /** Movimentado a partir desta fração do limite de vagas. */
-    static final double BUSY_SHARE = 0.6;
+    static final double BUSY_SHARE = 0.7;
     /** Leituras na média da CPU: 4 de 15 s, o último minuto. */
     static final int CPU_SAMPLES = 4;
-    static final long CALM_DOWN_MS = 3 * 60_000L;
+    static final long CALM_DOWN_MS = 2 * 60_000L;
     static final long SAMPLE_MS = 15_000L;
 
     private final DoubleSupplier cpu;
@@ -123,14 +123,16 @@ final class ServerStatus {
         return o;
     }
 
+    private static long pct(double share) { return Math.round(share * 100); }
+
     private String reason(int l) {
         long cpuPct = Math.round(lastCpu * 100);
         String numbers = "CPU da ponte em " + cpuPct + "% no último minuto e " + lastOccupied + " de " + l + " vagas ocupadas";
         Level t = target(lastCpu, lastOccupied, l);
-        if (t.compareTo(level) < 0) return numbers + ": já abaixo do nível, que desce depois de 3 minutos assim.";
+        if (t.compareTo(level) < 0) return numbers + ": já abaixo do nível, que desce depois de " + CALM_DOWN_MS / 60_000 + " minutos assim.";
         return switch (level) {
-            case CHEIO -> numbers + (lastCpu >= FULL_CPU ? ": CPU acima de 90%." : ": vagas no limite.");
-            case MOVIMENTADO -> numbers + (lastCpu >= BUSY_CPU ? ": CPU acima de 70%." : ": vagas acima de 60% do limite.");
+            case CHEIO -> numbers + (lastCpu >= FULL_CPU ? ": CPU acima de " + pct(FULL_CPU) + "%." : ": vagas no limite.");
+            case MOVIMENTADO -> numbers + (lastCpu >= BUSY_CPU ? ": CPU acima de " + pct(BUSY_CPU) + "%." : ": vagas acima de " + pct(BUSY_SHARE) + "% do limite.");
             case TRANQUILO -> numbers + ".";
         };
     }
