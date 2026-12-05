@@ -103,11 +103,15 @@ public final class Main {
             Benchmarks benchmarks = Benchmarks.inDir(store.dir().getParent());
             server.benchmarks(benchmarks);
             admin.benchmarks(benchmarks);
+            Poll poll = Poll.inDir(store.dir().getParent());
+            server.poll(poll);
+            admin.poll(poll);
             Accounts accounts = Accounts.fromEnvironment(store.dir().getParent());
             server.accounts(accounts);
             admin.accounts(accounts);
             feedback.authors(accounts::reportAuthor);
             accounts.history(history);
+            poll.accounts(accounts::accountOfToken);
             PublicRanking ranking = new PublicRanking(history, accounts::rankingName, System::currentTimeMillis);
             server.ranking(ranking);
             accounts.ranking(ranking);

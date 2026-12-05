@@ -270,3 +270,13 @@ body { min-height: 100%; height: auto; }
 .adm-posts-old summary { cursor: pointer; color: var(--muted); }
 .adm-posts-old .adm-posts { margin-top: 8px; }
 
+/* Aba Enquete: uma barra por opção, da mais votada à menos, e os textos de Recurso novo e Outro. */
+.adm-poll { display: grid; gap: 10px; margin: 0 0 24px; padding: 16px; list-style: none; }
+.adm-poll-row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 80px; align-items: center; gap: 12px; }
+.adm-poll-bar { height: 12px; border-radius: 6px; background: #ffffff10; overflow: hidden; }
+.adm-poll-bar > span { display: block; height: 100%; border-radius: 6px; background: var(--gold); }
+.adm-poll-n { text-align: right; }
+.adm-poll-texts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.adm-poll-text p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.adm-poll-text .adm-kind { margin-right: 6px; }
+.adm-poll-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }

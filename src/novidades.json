@@ -1,4 +1,12 @@
 {
+  "0.279.0": {
+    "Enquete: o que devemos melhorar?": [
+      { "img": "0.279.0/enquete-bloco.webp", "legenda": "O bloco da enquete na tela inicial, com o Votar que abre a página." },
+      { "img": "0.279.0/enquete-opcoes.webp", "legenda": "As opções da enquete: marque quantas quiser e, em Outro, escreva o que é." },
+      { "img": "0.279.0/enquete-janela.webp", "legenda": "No fim da primeira partida, a enquete abre sozinha numa janela, com o Agora não para votar depois." },
+      { "img": "0.279.0/enquete-fim-da-partida.webp", "legenda": "No fim da partida, o link da enquete ao lado de Relatar um problema." }
+    ]
+  },
   "0.278.0": {
     "Arte nova do Monte sua mesa": [
       { "img": "0.278.0/monte-sua-mesa.webp", "legenda": "O Monte sua mesa na tela inicial, com a taverna pintada de novo atrás de Nova mesa." }

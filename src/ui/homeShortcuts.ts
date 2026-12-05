@@ -1,4 +1,4 @@
-// Blocos da tela inicial ao lado da última partida: a sala esperando jogadores (quando há), Avisos, Novidades e as dicas dos recursos da mesa.
+// Blocos da tela inicial ao lado da última partida: a sala esperando jogadores (quando há), Avisos, Novidades, a Enquete e as dicas dos recursos da mesa.
 import { noticeBoard, readIds, unreadCount } from './noticeBoard';
 import { shortcutHTML } from './announcementsView';
 import { RELEASES, releaseTitle, shotsOf, shotSrc, newsUnseen } from './changelog';
@@ -8,6 +8,9 @@ import type { PublicRoom } from '../forge/client';
 import { cacheGet, fetchByNames } from '../scryfall';
 import { atalhoSalasHTML, cartasDasSalas, esperando, type Arte } from '../salas/view';
 import { ICON_MEGAPHONE } from './icons';
+import { loadMyVote, myVote } from '../poll';
+import { contaSessao, contasLigadas, onContaChange } from '../conta/session';
+import { LOCK_HTML, lockedAttrs } from './loginGate';
 import './announcements.css';
 import { mountHomeTips, type TipAction } from './homeTips';
 
@@ -18,6 +21,19 @@ export function newestNews() {
   const item = release.items.find(i => shotsOf(release.version, i.title).length) ?? release.items[0];
   if (!item) return null;
   return { release, item, shot: shotsOf(release.version, item.title)[0] };
+}
+
+/** Como a enquete aparece: sem conta (com o cadeado, abre o login), já votou (atalho para mudar) ou ainda não votou. */
+export type PollState = 'locked' | 'voted' | 'open';
+export const pollState = (): PollState => !contaSessao() ? 'locked' : myVote() ? 'voted' : 'open';
+
+/** O bloco da enquete: o convite para votar, ou, depois do voto, o atalho para mudar. */
+export function pollHTML(state: PollState = pollState()) {
+  const voted = state === 'voted', locked = state === 'locked';
+  const more = locked ? 'Só com a conta' : voted ? 'Você já votou' : 'Leva menos de um minuto';
+  return `<p class="atalho-eyebrow"><span>Enquete</span></p>
+    <h2 class="atalho-title">O que devemos melhorar?</h2>
+    <p class="atalho-foot"><span class="atalho-more">${more}</span><a class="atalho-link" href="/enquete${voted ? '#mudar' : ''}"${locked ? lockedAttrs('enquete') : ''}>${locked ? LOCK_HTML : ''}${voted ? 'Mudar voto ›' : 'Votar ›'}</a></p>`;
 }
 
 function newsHTML() {
@@ -42,10 +58,14 @@ const arte: Arte = carta => {
 export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLElement; openAnnouncements(): void; openNews(): void; openRoom(code: string): void; onTip(action: TipAction): void; /** Onde as dicas ficam, quando a tela tem um lugar próprio para elas (o Saguão, item 158). */ tipsHost?: HTMLElement }) {
   const el = document.createElement('aside');
   el.className = 'home-shortcuts';
-  el.setAttribute('aria-label', 'Salas, avisos, novidades e dicas');
+  el.setAttribute('aria-label', 'Salas, avisos, novidades, enquete e dicas');
+  // Quem ainda não votou vê a enquete antes de Novidades, à vista sem rolar; depois do voto, ela desce para o fim. Com as
+  // contas desligadas no servidor, ninguém vota: o bloco não aparece.
+  const voted = pollState() === 'voted';
+  const poll = contasLigadas() ? `<section class="atalho atalho-enquete">${pollHTML()}</section>` : '';
   el.innerHTML = `<section class="atalho atalho-salas" aria-label="Salas esperando jogadores" hidden></section>
     <section class="atalho atalho-avisos" hidden></section>
-    <section class="atalho atalho-news">${newsHTML()}</section>`;
+    ${voted ? '' : poll}<section class="atalho atalho-news">${newsHTML()}</section>${voted ? poll : ''}`;
   host.append(el);
   // As dicas ficam embaixo dos blocos; no celular em pé, onde os blocos viram botões, descem para depois das boas-vindas.
   const tips = mountHomeTips({ onAction: opts.onTip });
@@ -57,8 +77,20 @@ export function mountHomeShortcuts(host: HTMLElement, opts: { compactHost: HTMLE
   compact.className = 'atalho-compact';
   compact.innerHTML = `<a class="atalho-pill atalho-pill-salas" href="/salas" hidden><span>Salas</span><span class="atalho-badge"></span></a>
     <button type="button" class="atalho-pill" data-avisos-open>${ICON_MEGAPHONE}<span>Avisos</span><span class="atalho-badge" hidden></span></button>
-    <button type="button" class="atalho-pill" data-news-open><span>Novidades</span><span class="atalho-dot" ${newsUnseen() ? '' : 'hidden'}></span></button>`;
+    <button type="button" class="atalho-pill" data-news-open><span>Novidades</span><span class="atalho-dot" ${newsUnseen() ? '' : 'hidden'}></span></button>
+    ${contasLigadas() ? `<a class="atalho-pill atalho-pill-enquete" href="/enquete"><span>Enquete</span><span class="atalho-dot" ${pollState() === 'open' ? '' : 'hidden'}></span></a>` : ''}`;
   opts.compactHost.append(compact);
+  // O voto feito em outro aparelho vem do servidor; ao entrar ou sair da conta, o bloco muda junto.
+  const drawPoll = () => {
+    const block = el.querySelector<HTMLElement>('.atalho-enquete');
+    if (block) block.innerHTML = pollHTML();
+    const dot = compact.querySelector<HTMLElement>('.atalho-pill-enquete .atalho-dot');
+    if (dot) dot.hidden = pollState() !== 'open';
+  };
+  if (contasLigadas()) {
+    void loadMyVote().then(drawPoll);
+    onContaChange(() => { drawPoll(); void loadMyVote().then(drawPoll); });
+  }
   const avisos = el.querySelector<HTMLElement>('.atalho-avisos')!;
   const badge = compact.querySelector<HTMLElement>('[data-avisos-open] .atalho-badge')!;
   const salas = el.querySelector<HTMLElement>('.atalho-salas')!, salasPill = compact.querySelector<HTMLAnchorElement>('.atalho-pill-salas')!;

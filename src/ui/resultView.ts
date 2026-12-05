@@ -6,7 +6,7 @@ import { tablePlayers } from './commanderTable';
 import { lossReasonText } from './lossReason';
 import { gameSummaryHTML } from './lifeChart';
 import { turnTimeText } from './phaseHud';
-import { ICON_FLAG, ICON_EYE, ICON_HOME, ICON_REPLAY } from './icons';
+import { ICON_CHART, ICON_FLAG, ICON_EYE, ICON_HOME, ICON_REPLAY } from './icons';
 import type { EndingTitle, GameHighlight } from './gameEnding';
 import './gameEnding.css';
 
@@ -77,6 +77,15 @@ export function reportButton(feedback: boolean) {
   return feedback ? `<button class="result-report" data-ui="result-report" aria-haspopup="dialog">${ICON_FLAG}Relatar um problema</button>` : '';
 }
 
+/**
+ * A enquete "O que devemos melhorar?" no fim do jogo, só para quem entrou na conta: abre a página numa aba nova (a
+ * partida e a revanche continuam aqui), já no formulário com as respostas para mudar, se a pessoa já votou.
+ */
+export function pollLink(poll?: 'voted' | 'open') {
+  if (!poll) return '';
+  return `<a class="result-report result-poll" href="/enquete${poll === 'voted' ? '#mudar' : ''}" target="_blank" rel="noopener">${ICON_CHART}Enquete: o que devemos melhorar? <b>${poll === 'voted' ? 'Mudar meu voto' : 'Votar'}</b></a>`;
+}
+
 export function lifeDetails(s: FState, open: boolean, ptName: (name: string) => string) {
   const summary = gameSummaryHTML(s, ptName);
   return summary ? `<details class="life-details" data-life-details${open ? ' open' : ''}><summary>Ver gráfico de vida</summary>${summary}</details>` : '';
@@ -94,14 +103,14 @@ export function endingHTML(titles: EndingTitle[], highlight: GameHighlight | nul
 }
 
 /** A janela do fim do jogo: quem venceu, os títulos e o destaque, o resumo (gráfico de vida), a revanche e as saídas. */
-export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; ending?: string }) {
+export function resultHTML(s: FState, o: { result: ReturnType<typeof gameResult>; summary: string; still: boolean; lab: boolean; feedback: boolean; ending?: string; poll?: 'voted' | 'open' }) {
   return `<div role="dialog" aria-modal="true" aria-label="Resultado da partida" class="result ${o.result.tone}${o.summary ? ' has-summary' : ''}${o.still ? ' still' : ''}">
     <h2>${o.result.title}</h2><p>${o.result.detail}</p>
     ${o.ending ?? ''}
     ${o.summary}
     ${rematchNote(s)}
     <div class="result-btns">${rematchButton(s)}<button class="arena-btn secondary" data-ui="observe">${ICON_EYE}Ver campo de batalha</button>${o.lab ? `<button class="arena-btn secondary" data-ui="lab-close">${ICON_HOME}Laboratório</button>` : `<button class="arena-btn secondary" data-ui="exit">${ICON_HOME}Início</button>`}</div>
-    ${reportButton(o.feedback)}
+    <div class="result-links">${reportButton(o.feedback)}${pollLink(o.poll)}</div>
   </div>`;
 }
 /** A conexão caiu e o navegador tenta voltar sozinho. */

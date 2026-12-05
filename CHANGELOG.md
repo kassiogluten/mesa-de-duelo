@@ -8,6 +8,12 @@ Todas as mudanças que você sente na mesa. As versões seguem o formato **X.Y.Z
 
 As versões anteriores à 0.100.0 estão em [docs/changelog-antigo.md](docs/changelog-antigo.md).
 
+## [0.279.0] - 2026-12-04
+
+### Novo
+
+- **Enquete: o que devemos melhorar?** Quem entrou na conta pode votar no que deixaria a mesa melhor: desempenho, recurso novo, bots mais espertos, mais decks prontos, mais formatos, jogar no celular, visual e efeitos, corrigir regras e cartas, torneios e ranking, a mesa no PC ou outro, com espaço para escrever. Marque quantas opções quiser. No fim da primeira partida, ela abre sozinha numa janela sobre o resultado (uma vez só; Agora não fecha). Depois disso, fica num bloco da tela inicial (no celular deitado, o botão Enquete) e num link embaixo da janela do fim da partida, que abre numa aba nova sem tirar você da sala. O voto fica na sua conta: para mudá-lo, em qualquer aparelho, toque em Mudar voto e as suas respostas já aparecem marcadas. Sem a conta, o bloco aparece com o cadeado e abre o login.
+
 ## [0.278.0] - 2026-12-04
 
 ### Mudou

@@ -148,3 +148,8 @@
 /* Página /avisos (a mesa no PC abre esta): o mesmo conteúdo do painel, numa coluna. */
 .avisos-pagina .avisos-content { max-width: 640px; font-size: 15px; line-height: 1.5; }
 .avisos-pagina .avisos-content > section:first-child { padding-top: 0; }
+/* Enquete: o bloco inteiro abre a página, e o botão pequeno do celular é um link. */
+.atalho-enquete .atalho-link::after { content: ''; position: absolute; inset: 0; }
+.atalho-enquete .atalho-link { text-decoration: none; }
+.atalho-enquete:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+a.atalho-pill { text-decoration: none; }

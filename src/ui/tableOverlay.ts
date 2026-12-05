@@ -6,6 +6,9 @@ import { statsDetailsHTML, statsHighlightsHTML } from './matchStats';
 import { disconnectedHTML, endingHTML, gameResult, lifeDetails, reconnectingHTML, resultHTML } from './resultView';
 import { endingTitles, type GameHighlight } from './gameEnding';
 import { createSideboardPanel } from './sideboardPanel';
+import { contaSessao } from '../conta/session';
+import { myVote } from '../poll';
+import { openPollOnce } from './pollDialog';
 import type { TableCtx } from './tableContext';
 
 export type OverlayDeps = Pick<TableCtx, 'root' | '$' | 'setHTML' | 'opts' | 'state' | 'match' | 'timeline' | 'motion' | 'render' | 'syncModal' | 'image'> & {
@@ -62,9 +65,14 @@ export function createTableOverlay(d: OverlayDeps) {
       // A virada, a vitória por um fio e o destaque do jogo (gameEnding.ts).
       const best = d.highlight(), card = best?.card;
       const ending = endingHTML(endingTitles(s), best, card ? card.image ?? d.image(card.name, 'small', card.print) : undefined);
-      const html = resultHTML(s, { result, summary, ending, still: !ov.hidden, lab: !!s.room?.lab && !!d.opts.onLabClose, feedback: !!d.opts.onFeedback });
+      const lab = !!s.room?.lab && !!d.opts.onLabClose;
+      // A enquete, só para quem entrou na conta e fora do Laboratório.
+      const poll = !lab && contaSessao() ? (myVote() ? 'voted' : 'open') : undefined;
+      const html = resultHTML(s, { result, summary, ending, still: !ov.hidden, lab, feedback: !!d.opts.onFeedback, poll });
       if (ov.hidden || ov.dataset.html !== html) { ov.innerHTML = html; ov.dataset.html = html; }
       ov.hidden = false;
+      // Na primeira partida que termina depois da enquete existir, ela abre sozinha (uma vez por conta); depois, fica o link.
+      if (poll === 'open') openPollOnce(() => !ov.hidden && !!ov.querySelector('.result'));
     } else if (!match.disconnected) { ov.hidden = true; ov.dataset.html = ''; }
   }
 

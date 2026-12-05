@@ -1435,3 +1435,9 @@ button svg { flex-shrink: 0; }
 .exile-card .zone-tag.foretold { bottom: 30px; }
 /* Avisos da tela inicial: presos à janela, acima da tela e dos menus. */
 .toasts.lobby-toasts { position: fixed; z-index: 1000; top: 12vh; text-align: center; }
+/* Relatar um problema e a enquete, lado a lado embaixo da janela do resultado. */
+.result-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+.result-links:empty { display: none; }
+.result-poll { text-decoration: none; }
+.result-poll b { color: var(--gold); font-weight: 600; }
+.result-poll svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }

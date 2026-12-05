@@ -134,6 +134,10 @@ export const KEYS = {
   avisosLidos: 'mesa:avisos-lidos',
   /** Última versão do painel Novidades que o jogador viu. Tela inicial. */
   novidades: 'mesa:novidades',
+  /** Cópia do voto da conta na enquete "O que devemos melhorar?" (o voto fica no servidor): a conta e o voto (JSON). Enquete, tela inicial e fim da partida. */
+  enquete: 'mesa:enquete',
+  /** As contas que já viram a enquete abrir sozinha no fim da partida, para abrir uma vez só (JSON). Fim da partida. */
+  enqueteAberta: 'mesa:enquete:aberta',
   /** Relatos enviados por este aparelho: código, chave para ver a resposta e servidor (JSON, até 50). Meus relatos. */
   meusRelatos: 'mesa:relatos:meus',
   /** Novidades dos relatos já vistas em Meus relatos e já avisadas na tela inicial (JSON). Meus relatos. */

@@ -193,7 +193,7 @@ async function sources(dir) {
   }
   return out;
 }
-const SITE_PAGES = ['salas', 'partidas', 'torneios', 'ranking', 'contador', 'rever', 'novidades', 'avisos', 'privacidade', 'vincular', 'baixar'];
+const SITE_PAGES = ['salas', 'partidas', 'torneios', 'ranking', 'contador', 'rever', 'novidades', 'avisos', 'privacidade', 'vincular', 'baixar', 'enquete'];
 
 test('links to the other pages use the address without .html', async () => {
   const old = new RegExp(`["'\`}/](${SITE_PAGES.join('|')})\\.html`);

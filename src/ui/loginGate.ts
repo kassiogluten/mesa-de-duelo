@@ -12,6 +12,7 @@ const GATES = {
   partidas: { title: 'Minhas partidas', text: 'Entre com a sua conta para ver todas as partidas que você jogou, em qualquer aparelho, com as vitórias por formato, deck e oponente.' },
   torneios: { title: 'Criar torneio', text: 'Entre com a sua conta para criar torneios presenciais e lançar os placares. Para acompanhar um torneio, basta o link que o organizador compartilhou.' },
   silenciados: { title: 'Jogadores silenciados', text: 'Entre com a sua conta para silenciar jogadores no chat e ver quem você silenciou.' },
+  enquete: { title: 'Enquete', text: 'Entre com a sua conta para votar no que devemos melhorar. O voto fica na sua conta, e dá para mudá-lo depois, em qualquer aparelho.' },
   ranking: { title: 'Aparecer no ranking', text: 'Entre com a sua conta e jogue: as vitórias com a conta conectada passam a contar no ranking, e você escolhe se o seu nome aparece.' },
 } as const;
 export type GateKey = keyof typeof GATES;
